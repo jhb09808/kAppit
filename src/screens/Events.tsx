@@ -1,7 +1,8 @@
 import { useMemo, useState } from "react";
 import { EVENT_CATEGORY_LABEL, Icon } from "../components/Icon";
-import { events } from "../lib/seed";
-import type { EventCategory } from "../lib/types";
+import FoodShareForm from "../components/FoodShareForm";
+import { events as seedEvents } from "../lib/seed";
+import type { Event, EventCategory } from "../lib/types";
 import "./Events.css";
 
 const CATS: (EventCategory | "all")[] = ["all", "food_share", "birthday", "karaoke", "sports", "church", "outdoors", "gathering"];
@@ -9,24 +10,40 @@ const when = (iso: string) => `${new Date(iso).toLocaleDateString(undefined, { w
 
 export default function Events() {
   const [cat, setCat] = useState<EventCategory | "all">("all");
-  const [hosting, setHosting] = useState(false);
-  const list = useMemo(() => events.filter((e) => cat === "all" || e.category === cat).sort((a, b) => a.starts_at.localeCompare(b.starts_at)), [cat]);
+  const [sheet, setSheet] = useState<"pick" | "food" | null>(null);
+  const [all, setAll] = useState<Event[]>(seedEvents);
+
+  const list = useMemo(
+    () => all.filter((e) => cat === "all" || e.category === cat).sort((a, b) => a.starts_at.localeCompare(b.starts_at)),
+    [cat, all],
+  );
+
+  const create = (e: Event) => {
+    setAll((prev) => [e, ...prev]);
+    setSheet(null);
+    setCat("food_share");
+  };
 
   return (
     <div className="events">
       <header className="ehead">
         <h1 className="t-title">Events</h1>
-        <button className="btn btn-host btn-sm" onClick={() => setHosting(true)}><Icon name="plus" size={16} stroke={2.4} />Host</button>
+        <button className="btn btn-host btn-sm" onClick={() => setSheet("pick")}>
+          <Icon name="plus" size={16} stroke={2.4} />Host
+        </button>
       </header>
       <div className="chips cats">
-        {CATS.map((c) => <button key={c} className={`chip${cat === c ? " on" : ""}`} onClick={() => setCat(c)}>{c === "all" ? "All" : EVENT_CATEGORY_LABEL[c]}</button>)}
+        {CATS.map((c) => (
+          <button key={c} className={`chip${cat === c ? " on" : ""}`} onClick={() => setCat(c)}>
+            {c === "all" ? "All" : EVENT_CATEGORY_LABEL[c]}
+          </button>
+        ))}
       </div>
 
       <div className="elist">
         {list.map((e) => {
           const food = e.category === "food_share";
           const seats = e.seats_total != null ? `${e.seats_total - e.seats_taken} of ${e.seats_total} seats left` : `${e.seats_taken} going`;
-          const host = e.host_id;
           return (
             <article key={e.id} className="ecard">
               <div className={`ebn ${food ? "food" : ""}`}>
@@ -41,7 +58,7 @@ export default function Events() {
                   <span className="eseats">{seats}</span>
                   <button className={`btn btn-sm ${food ? "btn-sakay" : "btn-primary"}`}>Sakay na</button>
                 </div>
-                <div className="ehost">Konduktor · {host}</div>
+                <div className="ehost">Konduktor · {e.host_id}</div>
               </div>
             </article>
           );
@@ -49,15 +66,19 @@ export default function Events() {
         {!list.length && <div className="empty"><div className="t-card">Quiet in this category.</div><p className="t-caption">Be the first — host one.</p></div>}
       </div>
 
-      {hosting && (
-        <div className="sheetwrap" onClick={() => setHosting(false)}>
+      {sheet === "pick" && (
+        <div className="sheetwrap" onClick={() => setSheet(null)}>
           <div className="hostsheet" onClick={(e) => e.stopPropagation()}>
             <div className="grip"><i /></div>
             <h2 className="t-card">What are you hosting?</h2>
             <p className="t-caption">Food share is the quick one — a dish, a time, a few seats.</p>
             <div className="hostgrid">
               {(["food_share", "birthday", "karaoke", "sports", "church", "outdoors", "gathering"] as EventCategory[]).map((c) => (
-                <button key={c} className={`hostopt${c === "food_share" ? " food" : ""}`} onClick={() => setHosting(false)}>
+                <button
+                  key={c}
+                  className={`hostopt${c === "food_share" ? " food" : ""}`}
+                  onClick={() => setSheet(c === "food_share" ? "food" : null)}
+                >
                   <Icon name={c} size={22} stroke={1.8} /><span>{EVENT_CATEGORY_LABEL[c]}</span>
                 </button>
               ))}
@@ -65,6 +86,8 @@ export default function Events() {
           </div>
         </div>
       )}
+
+      {sheet === "food" && <FoodShareForm onCancel={() => setSheet(null)} onCreate={create} />}
     </div>
   );
 }

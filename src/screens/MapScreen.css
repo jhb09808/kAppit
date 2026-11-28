@@ -43,7 +43,7 @@
 
 /* desktop: rail | sidebar | map */
 @media (min-width: 1100px) {
-  .mapscreen { display: grid; grid-template-columns: var(--panel-w) 1fr; }
+  .mapscreen { display: grid; grid-template-columns: var(--panel-w) 1fr; grid-template-rows: minmax(0, 1fr); }
   .mapscreen > .handrail { grid-column: 1; }
   .mapmain { position: relative; grid-column: 2; }
   .brand { display: flex; }

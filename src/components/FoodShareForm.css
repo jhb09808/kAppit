@@ -1,0 +1,35 @@
+.fsform { max-height: 86vh; overflow-y: auto; }
+.fsf { display: grid; gap: 6px; margin-top: 14px; }
+.fsf > span { font: 600 12.5px var(--font-sans); color: var(--ink-dim); }
+.fsf > span i { font-style: normal; font-weight: 400; color: var(--ink-faint); }
+.fsf input {
+  width: 100%; border: 1px solid var(--line); border-radius: var(--radius-md);
+  background: var(--abaca); padding: 11px 13px;
+  font: 400 15px var(--font-sans); color: var(--ink);
+}
+.fsf input:focus { outline: none; border-color: var(--ube); }
+.fsf input::placeholder { color: var(--ink-faint); }
+
+.fsrow { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: end; }
+.fstime input { min-width: 122px; }
+.fsseg { display: flex; gap: 6px; }
+.fsseg button {
+  flex: 1; padding: 11px 14px; border-radius: var(--radius-md);
+  border: 1px solid var(--line); background: var(--abaca);
+  font: 600 13.5px var(--font-sans); color: var(--ink-dim); white-space: nowrap;
+}
+.fsseg button.on { background: var(--ube); border-color: var(--ube); color: #fff; }
+
+.fsstep { display: inline-flex; align-items: center; gap: 4px; }
+.fsstep button {
+  width: 42px; height: 42px; border-radius: 50%; line-height: 1;
+  border: 1px solid var(--line); background: var(--abaca);
+  font: 400 19px var(--font-sans); color: var(--ink);
+}
+.fsstep button:hover { border-color: var(--ube); color: var(--ube); }
+.fsstep b { min-width: 46px; text-align: center; font: 400 20px var(--font-serif); }
+
+.fsacts { display: flex; gap: 10px; justify-content: flex-end; margin-top: 22px; }
+.fsacts .ghost { background: transparent; border: 1px solid var(--line); color: var(--ink-dim); }
+.fsacts .ghost:hover { border-color: var(--ube); color: var(--ube); }
+.fsacts .btn[disabled] { opacity: .45; pointer-events: none; }

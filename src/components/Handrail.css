@@ -58,7 +58,7 @@
 
 /* desktop: permanent sidebar (the shell places it in the grid) */
 @media (min-width: 1100px) {
-  .handrail { position: relative; left: auto; right: auto; bottom: auto; width: auto; max-height: none; border-radius: 0; transform: none !important; box-shadow: none; border-right: 1px solid var(--line); background: var(--linen); }
+  .handrail { position: relative; left: auto; right: auto; bottom: auto; width: auto; max-height: none; min-height: 0; border-radius: 0; transform: none !important; box-shadow: none; border-right: 1px solid var(--line); background: var(--linen); }
   .grip { display: none; }
   .phead { cursor: default; padding: 22px 20px 16px; background: var(--ube); }
   .phead .chev { display: none; }
