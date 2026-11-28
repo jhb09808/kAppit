@@ -16,3 +16,21 @@
 .premium { background: var(--ube); color: #fff; border-radius: var(--radius-lg); padding: 20px; background-image: var(--weave); }
 .premium .t-caption { color: rgba(255,255,255,.82); margin: 8px 0 14px; }
 .ver { margin-top: 36px; text-align: center; font-size: 12px; color: var(--ink-faint); }
+
+/* Desktop: fill the width by flowing sections into columns, instead of one
+   narrow strip. Text keeps a readable measure because each column is capped. */
+@media (min-width: 1100px) {
+  .settings {
+    max-width: 1240px;
+    padding-left: 40px; padding-right: 40px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+    gap: 0 48px;
+    align-content: start;
+  }
+  .settings > .shead,
+  .settings > .prohead,
+  .settings > .prosave,
+  .settings > .ver { grid-column: 1 / -1; }
+  .settings section { margin-top: 22px; }
+}
