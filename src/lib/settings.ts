@@ -1,7 +1,12 @@
 import { useSyncExternalStore } from "react";
+import type { PersonType } from "./types";
 
 /** User settings that live on the device until auth + Supabase profile sync exist. */
 export interface Settings {
+  displayName: string;
+  regionPh: string;          // where in the Philippines they are from
+  bio: string;
+  primaryType: PersonType;   // the badge on their pin
   visible: boolean;          // appear on the map for others
   askedVisibility: boolean;  // the one-time prompt was answered
   openToFriends: boolean;
@@ -11,7 +16,7 @@ export interface Settings {
 }
 
 const KEY = "kappit.settings";
-const DEFAULTS: Settings = { visible: false, askedVisibility: false, openToFriends: true, openToDating: false, blocked: [], premium: false };
+const DEFAULTS: Settings = { displayName: "", regionPh: "", bio: "", primaryType: "friends", visible: false, askedVisibility: false, openToFriends: true, openToDating: false, blocked: [], premium: false };
 
 let state: Settings = (() => { try { return { ...DEFAULTS, ...JSON.parse(localStorage.getItem(KEY) ?? "{}") }; } catch { return DEFAULTS; } })();
 const subs = new Set<() => void>();
