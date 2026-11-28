@@ -48,7 +48,7 @@
   --shadow-host: 0 6px 16px rgba(242, 169, 59, 0.45);
 
   /* layout */
-  --nav-h: 74px;
+  --nav-h: 60px;
   --rail-w: 84px;
   --panel-w: 400px;
   --safe-b: env(safe-area-inset-bottom, 0px);

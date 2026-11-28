@@ -1,0 +1,16 @@
+{
+  "name": "kAppit",
+  "short_name": "kAppit",
+  "description": "A map of the kababayan, the shared meals, and the Filipino businesses already around you.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f5f0e3",
+  "theme_color": "#f5f0e3",
+  "categories": ["social", "lifestyle", "food"],
+  "icons": [
+    { "src": "/brand/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/brand/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
