@@ -1,6 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import * as maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
+// MapLibre resolves its tile-decoding worker from import.meta.url at runtime, which the
+// bundler cannot see, so the file is never emitted. Import it as a bundled worker asset
+// and tell MapLibre where it landed. Without this the basemap is blank in production.
+import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
+
+maplibregl.setWorkerUrl(workerUrl);
 import type { MapItem } from "../lib/types";
 import { GLYPH } from "./Icon";
 import "./MapView.css";

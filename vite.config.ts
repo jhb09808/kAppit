@@ -25,6 +25,7 @@ function spaFallback() {
 export default defineConfig({
   base: pages ? "/kAppit/" : "/",
   plugins: [react(), ...(https ? [basicSsl()] : []), ...(pages ? [spaFallback()] : [])],
+  worker: { format: "es" },
   server: { host: true },
   optimizeDeps: { exclude: ["maplibre-gl"] },
 });
