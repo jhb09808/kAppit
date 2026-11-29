@@ -7,6 +7,9 @@ import { HOME, seedItems } from "../lib/seed";
 import type { MapItem } from "../lib/types";
 import { useSettings } from "../lib/settings";
 import { milesBetween } from "../lib/geo";
+import { NO_FILTERS, activeCount, matchesAdv, type AdvFilters } from "../lib/filters";
+import { useSocial } from "../lib/social";
+import FilterSheet from "../components/FilterSheet";
 import "./MapScreen.css";
 
 type Filter = "all" | "people" | "events" | "food" | "businesses" | "new" | "near";
@@ -48,6 +51,16 @@ export default function MapScreen() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
+  const [adv, setAdv] = useState<AdvFilters>(NO_FILTERS);
+  const [sheet, setSheet] = useState(false);
+  const social = useSocial();
+  const dating = settings.openToDating;
+  const advCount = activeCount(adv, dating);
+  /** Every home region actually present, so the chips never offer an empty filter. */
+  const regions = useMemo(
+    () => [...new Set(items.flatMap((it) => (it.kind === "person" && it.data.region_ph ? [it.data.region_ph] : [])))].sort(),
+    [items],
+  );
   const query = q.trim().toLowerCase();
 
   const toggle = (f: Filter) => setFilters((s) => {
@@ -69,9 +82,10 @@ export default function MapScreen() {
         || (filters.has("businesses") && it.kind === "business")
         || (filters.has("new") && it.kind === "person" && it.data.is_new_arrival)
       )) return false;
+      if (!matchesAdv(it, adv, social, dating)) return false;
       return !query || haystack(it).includes(query);
     });
-  }, [items, filters, query, center]);
+  }, [items, filters, query, center, adv, social, dating]);
 
   const heading = query
     ? `${shown.length} ${shown.length === 1 ? "result" : "results"} for \u201c${q.trim()}\u201d`
@@ -115,9 +129,23 @@ export default function MapScreen() {
             </button>
           </div>
           <div className="chips">
+            <button className="filterbtn" onClick={() => setSheet(true)}>
+              Filters{advCount > 0 && <span className="fbn">{advCount}</span>}
+            </button>
             {FILTERS.map((f) => <button key={f.id} className={`chip${filters.has(f.id) ? " on" : ""}`} onClick={() => toggle(f.id)}>{f.label}</button>)}
           </div>
         </div>
+
+        {sheet && (
+          <FilterSheet
+            value={adv}
+            regions={regions}
+            dating={dating}
+            resultCount={shown.length}
+            onChange={setAdv}
+            onClose={() => setSheet(false)}
+          />
+        )}
 
         {!settings.askedVisibility && (
           <div className="visprompt">

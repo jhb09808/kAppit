@@ -3,7 +3,7 @@ import type { MapItem } from "../lib/types";
 import { milesBetween } from "../lib/geo";
 import { BUSINESS_CATEGORY_LABEL, EVENT_CATEGORY_LABEL, GLYPH, Icon, PERSON_TYPE_LABEL } from "./Icon";
 import { useNavigate } from "react-router-dom";
-import { ensureDm, ensureEventThread, kapit, sabit, sabitPlace, sakay, useSocial } from "../lib/social";
+import { ME, closeSabitList, ensureDm, ensureEventThread, kapit, needsSabitDecision, openSabitList, sabit, sabitIsOpen, sabitPlace, sakay, useSocial } from "../lib/social";
 import "./Handrail.css";
 
 interface Props {
@@ -105,7 +105,7 @@ export default function Handrail({ items, center, heading, selectedId, open, onO
               <div className="hostrow">
                 <div className="av">{selected.data.host.display_name.slice(0, 2).toUpperCase()}</div>
                 <div className="hn">Konduktor: {selected.data.host.display_name}<small>{selected.data.host.is_verified ? "Verified · " : ""}{selected.data.host.region_ph}</small></div>
-                <button
+                {selected.data.host_id !== ME && <button
                   className="btn btn-outline btn-sm"
                   style={{ marginLeft: "auto" }}
                   onClick={() => {
@@ -113,7 +113,7 @@ export default function Handrail({ items, center, heading, selectedId, open, onO
                     // a seat puts you in the event thread; without one it's a one-shot request
                     nav(`/chats/${social.seats[e.id] ? ensureEventThread(e.id) : ensureDm(e.host_id)}`);
                   }}
-                >Message</button>
+                >Message</button>}
               </div>
             )}
             {selected.kind === "business" && (
@@ -137,7 +137,24 @@ export default function Handrail({ items, center, heading, selectedId, open, onO
                   <button className="btn btn-outline btn-block" onClick={() => nav(`/chats/${ensureEventThread(e.id)}`)}>Open the thread</button>
                 </>
               );
-              if (full) return <button className="btn btn-outline btn-block" onClick={() => sabit(e.id)}>Join the sabit list</button>;
+
+              // the host's own view: they decide whether a queue forms behind a full table
+              if (e.host_id === ME) {
+                if (needsSabitDecision(e, social)) return (
+                  <div className="sabitask">
+                    <p className="t-caption">Your table is full. Open a sabit list so people can wait for a seat?</p>
+                    <div className="sabitrow">
+                      <button className="btn btn-host" onClick={() => openSabitList(e.id)}>Open the sabit list</button>
+                      <button className="btn btn-ghost" onClick={() => closeSabitList(e.id)}>Not this time</button>
+                    </div>
+                  </div>
+                );
+                return <button className="btn btn-outline btn-block" onClick={() => nav(`/chats/${ensureEventThread(e.id)}`)}>You're hosting — open the thread</button>;
+              }
+
+              if (full) return sabitIsOpen(e, social)
+                ? <button className="btn btn-outline btn-block" onClick={() => sabit(e.id)}>Join the sabit list</button>
+                : <button className="btn btn-outline btn-block" disabled>This one's full</button>;
               return <button className="btn btn-sakay btn-block" onClick={() => nav(`/chats/${sakay(e.id)}`)}>Sakay na{seats ? ` — ${seats.total - seats.taken} seats left` : ""}</button>;
             })()}
 

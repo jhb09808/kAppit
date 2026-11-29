@@ -11,6 +11,9 @@ create extension if not exists postgis;
 -- ---------- profiles ----------
 create type person_type as enum ('new_arrival','friends','dating','cook','student','ate_kuya','free_now','konduktor');
 
+-- Dating layer only. Never returned by public_profiles; see public_dating_profiles.
+create type gender_t as enum ('woman','man','nonbinary');
+
 create table profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   display_name text not null,
@@ -20,6 +23,9 @@ create table profiles (
   primary_type person_type not null default 'friends',
   open_to_friends boolean not null default true,
   open_to_dating boolean not null default false,
+  -- dating layer only; both columns are withheld from public_profiles
+  gender gender_t,
+  birth_year int check (birth_year between 1900 and extract(year from now())::int - 18),
   is_new_arrival boolean not null default false,
   is_verified boolean not null default false,
   is_visible boolean not null default false,   -- hidden until they say yes
@@ -41,6 +47,8 @@ create table events (
   venue text,
   open_to_everyone boolean not null default true,
   seats_total int check (seats_total between 1 and 200),   -- null = unlimited
+  sabit_open boolean not null default false,        -- host opens the queue once the seats go
+
   exact_location geography(point, 4326) not null,   -- NEVER exposed
   approx_location geography(point, 4326) not null,
   address text,                                     -- released only to confirmed guests
@@ -171,9 +179,21 @@ create view public_profiles as
          st_x(approx_location::geometry) as approx_lng, st_y(approx_location::geometry) as approx_lat
   from profiles where is_visible;
 
+-- Gender and age are deliberately absent from public_profiles above. They are served
+-- only here, and only to a viewer who has opted into dating themselves, which is the
+-- same rule the dating badge follows. Enforcing it in SQL means the UI cannot leak it.
+create view public_dating_profiles as
+  select p.id, p.gender, p.birth_year,
+         extract(year from now())::int - p.birth_year as age
+  from profiles p
+  where p.is_visible
+    and p.open_to_dating
+    and exists (select 1 from profiles me where me.id = auth.uid() and me.open_to_dating);
+
 create view public_events as
   select e.id, e.host_id, e.category, e.title, e.description, e.starts_at, e.venue, e.open_to_everyone, e.seats_total,
          (select count(*) from rsvps r where r.event_id = e.id and r.status = 'confirmed')::int as seats_taken,
+         e.sabit_open,
          (e.starts_at::date = (now() at time zone 'utc')::date) as is_live,
          st_x(e.approx_location::geometry) as approx_lng, st_y(e.approx_location::geometry) as approx_lat
   from events e where e.starts_at > now() - interval '3 hours';
