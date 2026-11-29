@@ -63,3 +63,8 @@
   .phead { cursor: default; padding: 22px 20px 16px; background: var(--ube); }
   .phead .chev { display: none; }
 }
+
+/* nothing matched the search or the filters */
+.handrail .empty { display: grid; justify-items: center; text-align: center; gap: 6px; padding: 34px 26px 42px; }
+.handrail .empty img { width: 96px; height: auto; opacity: .9; margin-bottom: 4px; }
+.handrail .empty .t-caption { max-width: 30ch; }

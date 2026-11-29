@@ -64,3 +64,11 @@
 .locbar.denied, .locbar.insecure { border-color: var(--flan); }
 @media (min-width: 768px) { .locbar { left: 24px; } }
 @media (min-width: 1100px) { .locbar { top: 122px; } }
+
+/* clear-the-search button, only present while there is something to clear */
+.clearq {
+  position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+  width: 26px; height: 26px; border: 0; border-radius: 50%; background: transparent;
+  color: var(--ink-faint); font-size: 19px; line-height: 1; cursor: pointer;
+}
+.clearq:hover { background: var(--line); color: var(--ink); }

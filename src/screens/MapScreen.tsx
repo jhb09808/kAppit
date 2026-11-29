@@ -1,11 +1,12 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import MapView, { type LocStatus, type Located } from "../components/MapView";
 import Handrail from "../components/Handrail";
-import { Icon, Wordmark } from "../components/Icon";
+import { BUSINESS_CATEGORY_LABEL, EVENT_CATEGORY_LABEL, Icon, PERSON_TYPE_LABEL, Wordmark } from "../components/Icon";
 import { HOME, seedItems } from "../lib/seed";
 import type { MapItem } from "../lib/types";
 import { useSettings } from "../lib/settings";
+import { milesBetween } from "../lib/geo";
 import "./MapScreen.css";
 
 type Filter = "all" | "people" | "events" | "food" | "businesses" | "new" | "near";
@@ -13,6 +14,20 @@ const FILTERS: { id: Filter; label: string }[] = [
   { id: "all", label: "All" }, { id: "people", label: "People" }, { id: "events", label: "Events" },
   { id: "food", label: "Food share" }, { id: "businesses", label: "Businesses" }, { id: "new", label: "New arrivals" }, { id: "near", label: "Within 1 mi" },
 ];
+
+/** Everything a person could reasonably type to find this thing. */
+function haystack(it: MapItem): string {
+  if (it.kind === "person") {
+    const p = it.data;
+    return [p.display_name, p.bio, p.region_ph, PERSON_TYPE_LABEL[p.primary_type], p.is_new_arrival ? "new arrival" : ""].filter(Boolean).join(" ").toLowerCase();
+  }
+  if (it.kind === "event") {
+    const e = it.data;
+    return [e.title, e.description, e.venue, EVENT_CATEGORY_LABEL[e.category], e.host?.display_name, e.is_live ? "tonight live" : ""].filter(Boolean).join(" ").toLowerCase();
+  }
+  const b = it.data;
+  return [b.name, b.description, b.address, BUSINESS_CATEGORY_LABEL[b.category], b.is_filipino_owned ? "filipino-owned" : ""].filter(Boolean).join(" ").toLowerCase();
+}
 
 export default function MapScreen() {
   const nav = useNavigate();
@@ -27,11 +42,13 @@ export default function MapScreen() {
   }, []);
   // granted before → ask the browser silently this time
   useEffect(() => { try { if (localStorage.getItem("kappit.location.granted") === "1") requestLocation(); } catch { /* ignore */ } }, [requestLocation]);
-  const center: [number, number] = me ? [me.lng, me.lat] : HOME;
+  const center = useMemo<[number, number]>(() => (me ? [me.lng, me.lat] : HOME), [me]);
   const [items] = useState<MapItem[]>(() => seedItems());
   const [filters, setFilters] = useState<Set<Filter>>(new Set(["all"]));
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
+  const [q, setQ] = useState("");
+  const query = q.trim().toLowerCase();
 
   const toggle = (f: Filter) => setFilters((s) => {
     const n = new Set(s);
@@ -40,22 +57,36 @@ export default function MapScreen() {
     return n.size ? n : new Set<Filter>(["all"]);
   });
 
-  const shown = useMemo(() => items.filter((it) => {
-    if (filters.has("all")) return true;
-    const kinds = ["people", "events", "food", "businesses", "new"].some((k) => filters.has(k as Filter));
-    if (!kinds) return true;
-    return (filters.has("people") && it.kind === "person")
-      || (filters.has("events") && it.kind === "event")
-      || (filters.has("food") && it.kind === "event" && it.data.category === "food_share")
-      || (filters.has("businesses") && it.kind === "business")
-      || (filters.has("new") && it.kind === "person" && it.data.is_new_arrival);
-  }), [items, filters]);
+  const shown = useMemo(() => {
+    const c = { lng: center[0], lat: center[1] };
+    const byKind = (["people", "events", "food", "businesses", "new"] as Filter[]).some((k) => filters.has(k));
+    return items.filter((it) => {
+      if (filters.has("near") && milesBetween(it, c) > 1) return false;
+      if (byKind && !(
+        (filters.has("people") && it.kind === "person")
+        || (filters.has("events") && it.kind === "event")
+        || (filters.has("food") && it.kind === "event" && it.data.category === "food_share")
+        || (filters.has("businesses") && it.kind === "business")
+        || (filters.has("new") && it.kind === "person" && it.data.is_new_arrival)
+      )) return false;
+      return !query || haystack(it).includes(query);
+    });
+  }, [items, filters, query, center]);
+
+  const heading = query
+    ? `${shown.length} ${shown.length === 1 ? "result" : "results"} for \u201c${q.trim()}\u201d`
+    : filters.has("near") ? "Within 1 mile of you"
+    : "See who's near you tonight";
+
+  // starting a search should reveal the results on a phone, but not fight you if you close it
+  const hadQuery = useRef(false);
+  useEffect(() => { if (query && !hadQuery.current) setOpen(true); hadQuery.current = !!query; }, [query]);
 
   const onSelect = useCallback((id: string | null) => setSelectedId(id), []);
 
   return (
     <div className="mapscreen">
-      <Handrail items={shown} center={center} selectedId={selectedId} open={open} onOpenChange={setOpen} onSelect={onSelect} />
+      <Handrail items={shown} center={center} heading={heading} selectedId={selectedId} open={open} onOpenChange={setOpen} onSelect={onSelect} />
       <main className="mapmain">
         <MapView items={shown} center={HOME} selectedId={selectedId} viewerOptedIntoDating={settings.openToDating} wantLocation={wantLocation} onSelect={(id) => { setSelectedId(id); setOpen(true); }} onLocation={onLocation} />
 
@@ -73,7 +104,11 @@ export default function MapScreen() {
         <div className="top">
           <div className="searchrow">
             <div className="brand"><Wordmark size={18} /></div>
-            <div className="search"><Icon name="search" size={17} stroke={1.9} /><input placeholder="Search people, events, businesses…" aria-label="Search" /></div>
+            <div className="search">
+              <Icon name="search" size={17} stroke={1.9} />
+              <input value={q} onChange={(e) => { setQ(e.target.value); setSelectedId(null); }} placeholder="Search people, events, businesses…" aria-label="Search" />
+              {q && <button className="clearq" aria-label="Clear search" onClick={() => setQ("")}>×</button>}
+            </div>
             <button className="settingsbtn" aria-label="Settings" onClick={() => nav("/settings")}>
               <Icon name="settings" size={20} stroke={1.8} />
               <i className={`dot${settings.visible ? " on" : ""}`} title={settings.visible ? "You're visible" : "You're hidden"} />

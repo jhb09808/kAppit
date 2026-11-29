@@ -7,6 +7,7 @@ import "./Handrail.css";
 interface Props {
   items: MapItem[];
   center: [number, number];
+  heading: string;
   selectedId: string | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -34,7 +35,7 @@ export function thumbClass(it: MapItem) {
   return it.kind === "person" ? "person" : it.kind === "event" ? (it.data.category === "food_share" ? "food" : "event") : "business";
 }
 
-export default function Handrail({ items, center, selectedId, open, onOpenChange, onSelect }: Props) {
+export default function Handrail({ items, center, heading, selectedId, open, onOpenChange, onSelect }: Props) {
   const [y0, setY0] = useState<number | null>(null);
   const c = { lng: center[0], lat: center[1] };
   const sorted = useMemo(() => [...items].sort((a, b) => milesBetween(a, c) - milesBetween(b, c)), [items, center]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -55,13 +56,21 @@ export default function Handrail({ items, center, selectedId, open, onOpenChange
         <i />
       </div>
       <div className="phead" onClick={() => onOpenChange(!open)}>
-        <h3>See who's near you tonight</h3>
+        <h3>{heading}</h3>
         <span className="cnt">{items.length}</span>
         <Icon name="chevron" className="chev" size={18} />
       </div>
 
       <div className="pbody">
-        {!selected && (
+        {!selected && sorted.length === 0 && (
+          <div className="empty">
+            <img src={`${import.meta.env.BASE_URL}brand/kap.png`} alt="" />
+            <p className="t-card">Nothing here right now</p>
+            <p className="t-caption">Try a different search, or turn off a filter to widen the net.</p>
+          </div>
+        )}
+
+        {!selected && sorted.length > 0 && (
           <div className="list">
             {sorted.map((it) => (
               <div key={it.id} className="row" onClick={() => onSelect(it.id)}>
