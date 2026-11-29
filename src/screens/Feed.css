@@ -25,8 +25,9 @@
 .pn .badge { margin-left: 8px; font-size: 9px; padding: 2px 6px; }
 .pm { font-size: 12px; color: var(--ink-faint); }
 .more { margin-left: auto; background: none; border: none; color: var(--ink-faint); font-size: 18px; letter-spacing: 1px; padding: 4px 6px; }
-.pbody { margin: 10px 0 0; font-size: 15px; white-space: pre-wrap; word-break: break-word; }
-.pbody a { color: var(--ube); }
+/* scoped to .post: the handrail's panel body is also .pbody, and this CSS is global */
+.post .pbody { margin: 10px 0 0; font-size: 15px; white-space: pre-wrap; word-break: break-word; }
+.post .pbody a { color: var(--ube); }
 
 /* media grid: 1, 2, 3, 4 */
 .pmedia { margin-top: 12px; display: grid; gap: 3px; border-radius: var(--radius-md); overflow: hidden; background: var(--abaca-2); }
