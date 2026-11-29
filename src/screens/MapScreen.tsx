@@ -123,11 +123,11 @@ export default function MapScreen() {
               <input value={q} onChange={(e) => { setQ(e.target.value); setSelectedId(null); }} placeholder="Search people, events, businesses…" aria-label="Search" />
               {q && <button className="clearq" aria-label="Clear search" onClick={() => setQ("")}>×</button>}
             </div>
-            <button className="settingsbtn" aria-label="Settings" onClick={() => nav("/settings")}>
-              <Icon name="settings" size={20} stroke={1.8} />
-              <i className={`dot${settings.visible ? " on" : ""}`} title={settings.visible ? "You're visible" : "You're hidden"} />
-            </button>
           </div>
+          <button className="settingsbtn" aria-label="Settings" onClick={() => nav("/settings")}>
+            <Icon name="settings" size={20} stroke={1.8} />
+            <i className={`dot${settings.visible ? " on" : ""}`} title={settings.visible ? "You're visible" : "You're hidden"} />
+          </button>
           <div className="chips">
             <button className="filterbtn" onClick={() => setSheet(true)}>
               Filters{advCount > 0 && <span className="fbn">{advCount}</span>}

@@ -7,9 +7,15 @@
   background: linear-gradient(180deg, var(--abaca) 55%, rgba(245, 240, 227, 0)); pointer-events: none;
 }
 .top > * { pointer-events: auto; }
-.searchrow { display: flex; gap: 10px; align-items: center; }
+
+/* One flex context for the whole bar so the chips can join the search row
+   at the widths where they actually fit, instead of leaving it half empty. */
+.top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.searchrow { flex: 1 1 240px; min-width: 0; display: flex; gap: 10px; align-items: center; }
+.settingsbtn { order: 2; }
+.chips { order: 3; flex: 0 0 100%; }
 .brand { display: none; align-items: center; margin-right: 6px; }
-.search { flex: 1; position: relative; max-width: 560px; }
+.search { flex: 1; position: relative; min-width: 0; }
 .search input {
   width: 100%; font-size: 14.5px; color: var(--ink); background: var(--linen); border: 1px solid var(--line);
   border-radius: var(--radius-pill); padding: 13px 16px 13px 42px; box-shadow: var(--shadow-card); outline: none;
@@ -27,7 +33,7 @@
 .settingsbtn .dot { position: absolute; top: 2px; right: 2px; width: 11px; height: 11px; border-radius: 50%; background: var(--ink-faint); border: 2px solid var(--linen); }
 .settingsbtn .dot.on { background: var(--leaf); }
 
-.chips { display: flex; gap: 8px; margin-top: 11px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+.chips { display: flex; gap: 8px; margin-top: 1px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
 .chips::-webkit-scrollbar { display: none; }
 
 .visprompt {
@@ -72,3 +78,12 @@
   color: var(--ink-faint); font-size: 19px; line-height: 1; cursor: pointer;
 }
 .clearq:hover { background: var(--line); color: var(--ink); }
+
+/* Wide enough for the chips to sit beside the search without scrolling,
+   which reclaims the whole second row of map. */
+@media (min-width: 1700px) {
+  .searchrow { flex: 0 0 auto; }
+  .search { width: 460px; flex: 0 0 auto; }
+  .chips { order: 2; flex: 1 1 auto; margin-top: 0; }
+  .settingsbtn { order: 3; }
+}
