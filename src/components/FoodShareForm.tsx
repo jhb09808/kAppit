@@ -53,7 +53,7 @@ export default function FoodShareForm({ onCancel, onCreate }: Props) {
       open_to_everyone: true,
       seats_total: seats,
       seats_taken: 0,
-      is_live: day === "today",
+      sabit_open: false, is_live: day === "today",
       approx_lng: at.lng,
       approx_lat: at.lat,
     });

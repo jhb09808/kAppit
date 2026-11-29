@@ -3,6 +3,10 @@
  *  Three function groups: PEOPLE · EVENTS (many categories, food share is one) · BUSINESSES.
  */
 
+/** Dating-layer only. Never shown to, or filterable by, a viewer who has not
+ *  opted into dating themselves — same rule as the "open to dating" badge. */
+export type Gender = "woman" | "man" | "nonbinary";
+
 export type PersonType =
   | "new_arrival"
   | "friends"
@@ -34,6 +38,10 @@ export interface Profile {
   primary_type: PersonType;
   open_to_friends: boolean;
   open_to_dating: boolean;         // the heart badge is shown only to others who also opted in
+  /** Dating layer only. Null for anyone who has not opted in. */
+  gender: Gender | null;
+  /** Dating layer only. Stored as a year so it never goes stale; age is derived. */
+  birth_year: number | null;
   is_new_arrival: boolean;
   is_verified: boolean;
   is_visible: boolean;             // map visibility; default false
@@ -54,6 +62,8 @@ export interface Event {
   open_to_everyone: boolean;
   seats_total: number | null;      // food_share and small gatherings; null = unlimited
   seats_taken: number;
+  /** The host opens this once the meal fills, so they stay in control of the queue. */
+  sabit_open: boolean;
   is_live: boolean;                // today
   approx_lng: number;
   approx_lat: number;
