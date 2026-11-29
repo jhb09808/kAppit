@@ -2,6 +2,8 @@ import { useMemo, useState } from "react";
 import type { MapItem } from "../lib/types";
 import { milesBetween } from "../lib/geo";
 import { BUSINESS_CATEGORY_LABEL, EVENT_CATEGORY_LABEL, GLYPH, Icon, PERSON_TYPE_LABEL } from "./Icon";
+import { useNavigate } from "react-router-dom";
+import { ensureDm, ensureEventThread, kapit, sabit, sabitPlace, sakay, useSocial } from "../lib/social";
 import "./Handrail.css";
 
 interface Props {
@@ -37,6 +39,8 @@ export function thumbClass(it: MapItem) {
 
 export default function Handrail({ items, center, heading, selectedId, open, onOpenChange, onSelect }: Props) {
   const [y0, setY0] = useState<number | null>(null);
+  const nav = useNavigate();
+  const social = useSocial();
   const c = { lng: center[0], lat: center[1] };
   const sorted = useMemo(() => [...items].sort((a, b) => milesBetween(a, c) - milesBetween(b, c)), [items, center]); // eslint-disable-line react-hooks/exhaustive-deps
   const selected = items.find((i) => i.id === selectedId) ?? null;
@@ -101,7 +105,15 @@ export default function Handrail({ items, center, heading, selectedId, open, onO
               <div className="hostrow">
                 <div className="av">{selected.data.host.display_name.slice(0, 2).toUpperCase()}</div>
                 <div className="hn">Konduktor: {selected.data.host.display_name}<small>{selected.data.host.is_verified ? "Verified · " : ""}{selected.data.host.region_ph}</small></div>
-                <button className="btn btn-outline btn-sm" style={{ marginLeft: "auto" }}>Message</button>
+                <button
+                  className="btn btn-outline btn-sm"
+                  style={{ marginLeft: "auto" }}
+                  onClick={() => {
+                    const e = selected.data;
+                    // a seat puts you in the event thread; without one it's a one-shot request
+                    nav(`/chats/${social.seats[e.id] ? ensureEventThread(e.id) : ensureDm(e.host_id)}`);
+                  }}
+                >Message</button>
               </div>
             )}
             {selected.kind === "business" && (
@@ -113,11 +125,43 @@ export default function Handrail({ items, center, heading, selectedId, open, onO
               <div className="seats">{Array.from({ length: seats.total }, (_, k) => <i key={k} className={k < seats.taken ? "taken" : ""} />)}<span>{full ? "It's full" : `${seats.total - seats.taken} of ${seats.total} seats left`}</span></div>
             )}
 
-            {selected.kind === "event" && (full
-              ? <button className="btn btn-outline btn-block">Join the sabit list</button>
-              : <button className="btn btn-sakay btn-block">Sakay na{seats ? ` — ${seats.total - seats.taken} seats left` : ""}</button>)}
-            {selected.kind === "person" && <button className="btn btn-primary btn-block">Kapit {selected.data.display_name.split(" ")[0]}</button>}
-            {selected.kind === "business" && <button className="btn btn-primary btn-block">Get directions</button>}
+            {selected.kind === "event" && (() => {
+              const e = selected.data;
+              const host = e.host?.display_name.split(" ")[0] ?? "the host";
+              const seat = social.seats[e.id];
+              if (seat === "sabit") return <button className="btn btn-outline btn-block" disabled>You're #{sabitPlace(e.id)} on the sabit list</button>;
+              if (seat === "confirmed") return <button className="btn btn-outline btn-block" onClick={() => nav(`/chats/${ensureEventThread(e.id)}`)}>You're in — open the thread</button>;
+              if (seat === "pending") return (
+                <>
+                  <button className="btn btn-sakay btn-block" disabled>Waiting for {host} to confirm</button>
+                  <button className="btn btn-outline btn-block" onClick={() => nav(`/chats/${ensureEventThread(e.id)}`)}>Open the thread</button>
+                </>
+              );
+              if (full) return <button className="btn btn-outline btn-block" onClick={() => sabit(e.id)}>Join the sabit list</button>;
+              return <button className="btn btn-sakay btn-block" onClick={() => nav(`/chats/${sakay(e.id)}`)}>Sakay na{seats ? ` — ${seats.total - seats.taken} seats left` : ""}</button>;
+            })()}
+
+            {selected.kind === "person" && (() => {
+              const p = selected.data;
+              const first = p.display_name.split(" ")[0];
+              const k = social.kapits[p.id];
+              if (k === "mutual") return <button className="btn btn-primary btn-block" onClick={() => nav(`/chats/${ensureDm(p.id)}`)}>Message {first}</button>;
+              if (k === "sent") return <button className="btn btn-outline btn-block" disabled>Kapit sent, waiting on {first}</button>;
+              return <button className="btn btn-primary btn-block" onClick={() => kapit(p.id)}>Kapit {first}</button>;
+            })()}
+
+            {selected.kind === "business" && (
+              // a real link, not window.open: it survives an iOS home screen app, and it hands
+              // navigation to the phone's own maps, which does it far better than we could
+              <a
+                className="btn btn-primary btn-block"
+                target="_blank"
+                rel="noopener noreferrer"
+                href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(
+                  selected.data.address ? `${selected.data.name}, ${selected.data.address}` : `${selected.lat},${selected.lng}`
+                )}`}
+              >Get directions</a>
+            )}
 
             <p className="safety">{selected.kind === "person" ? "Only their general area is shown — never an exact location." : selected.kind === "event" ? <>Exact address is shared once the host confirms you. <b>Verified</b> hosts have ID on file.</> : "Public business — exact address shown."}</p>
           </div>
