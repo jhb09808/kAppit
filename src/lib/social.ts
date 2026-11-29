@@ -36,6 +36,9 @@ export interface Thread {
 export interface Social {
   kapits: Record<string, KapitState>;
   seats: Record<string, SeatState>;
+  /** The host's answer when their event filled up. Absent means they haven't been asked yet.
+   *  Lives here rather than on the event because Map and Events each hold their own copy. */
+  sabitAsk: Record<string, boolean>;
   threads: Thread[];
 }
 
@@ -47,6 +50,7 @@ const ago = (mins: number) => new Date(Date.now() - mins * 60_000).toISOString()
 const SEED: Social = {
   kapits: { p1: "mutual", p2: "mutual", p8: "sent" },
   seats: { e1: "pending" },
+  sabitAsk: {},
   threads: [
     {
       id: "t1", kind: "event", event_id: "e1", status: "accepted", started_by: "p2", read_at: null,
@@ -149,6 +153,34 @@ export function sabitPlace(eventId: string): number {
   let h = 0;
   for (const ch of eventId) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
   return (h % 3) + 1;
+}
+
+/* ---------- the sabit queue, opened by the host ---------- */
+
+/** What the host decided, or undefined if the question hasn't been put to them. */
+export function sabitDecision(eventId: string): boolean | undefined {
+  return state.sabitAsk[eventId];
+}
+
+export function openSabitList(eventId: string) {
+  commit({ ...state, sabitAsk: { ...state.sabitAsk, [eventId]: true } });
+}
+
+export function closeSabitList(eventId: string) {
+  commit({ ...state, sabitAsk: { ...state.sabitAsk, [eventId]: false } });
+}
+
+/** The host's decision wins over whatever the record shipped with. */
+export function sabitIsOpen(e: { id: string; sabit_open: boolean }, s: Social): boolean {
+  const d = s.sabitAsk[e.id];
+  return d === undefined ? e.sabit_open : d;
+}
+
+/** A full meal the viewer hosts, with the sabit question still unanswered. */
+export function needsSabitDecision(e: { id: string; host_id: string; seats_total: number | null; seats_taken: number; sabit_open: boolean }, s: Social): boolean {
+  if (e.host_id !== ME || e.seats_total == null) return false;
+  if (e.seats_taken < e.seats_total) return false;
+  return s.sabitAsk[e.id] === undefined && !e.sabit_open;
 }
 
 /* ---------- threads ---------- */

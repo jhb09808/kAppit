@@ -71,3 +71,9 @@
 
 /* the directions button is a real link */
 .detailview a.btn { text-decoration: none; }
+
+/* the host being asked whether to open a queue behind a full table */
+.sabitask { background: var(--ube-100); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 14px 16px; }
+.sabitask .t-caption { margin: 0 0 12px; color: var(--ink); }
+.sabitrow { display: flex; gap: 10px; flex-wrap: wrap; }
+.sabitrow .btn { flex: 1; min-width: 140px; }
