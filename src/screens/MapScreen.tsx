@@ -6,7 +6,8 @@ import { BUSINESS_CATEGORY_LABEL, EVENT_CATEGORY_LABEL, Icon, PERSON_TYPE_LABEL,
 import { HOME, seedItems } from "../lib/seed";
 import type { MapItem } from "../lib/types";
 import { useSettings } from "../lib/settings";
-import { milesBetween } from "../lib/geo";
+import { bandOf, jitter, milesBetween } from "../lib/geo";
+import PinPrivacy from "../components/PinPrivacy";
 import { NO_FILTERS, activeCount, matchesAdv, type AdvFilters } from "../lib/filters";
 import { useSocial } from "../lib/social";
 import FilterSheet from "../components/FilterSheet";
@@ -53,6 +54,11 @@ export default function MapScreen() {
   const [q, setQ] = useState("");
   const [adv, setAdv] = useState<AdvFilters>(NO_FILTERS);
   const [sheet, setSheet] = useState(false);
+  const [priv, setPriv] = useState(false);
+  /** Hiding yourself costs you the people layer unless you pay for discrete mode.
+   *  Events and businesses stay open either way — nobody should have to be visible
+   *  to look up a bakery. */
+  const hiddenFromPeople = !settings.visible && !settings.premium;
   const social = useSocial();
   const dating = settings.openToDating;
   const advCount = activeCount(adv, dating);
@@ -82,10 +88,11 @@ export default function MapScreen() {
         || (filters.has("businesses") && it.kind === "business")
         || (filters.has("new") && it.kind === "person" && it.data.is_new_arrival)
       )) return false;
+      if (hiddenFromPeople && it.kind === "person") return false;
       if (!matchesAdv(it, adv, social, dating)) return false;
       return !query || haystack(it).includes(query);
     });
-  }, [items, filters, query, center, adv, social, dating]);
+  }, [items, filters, query, center, adv, social, dating, hiddenFromPeople]);
 
   const heading = query
     ? `${shown.length} ${shown.length === 1 ? "result" : "results"} for \u201c${q.trim()}\u201d`
@@ -102,7 +109,58 @@ export default function MapScreen() {
     <div className="mapscreen">
       <Handrail items={shown} center={center} heading={heading} selectedId={selectedId} open={open} onOpenChange={setOpen} onSelect={onSelect} />
       <main className="mapmain">
-        <MapView items={shown} center={HOME} selectedId={selectedId} viewerOptedIntoDating={settings.openToDating} wantLocation={wantLocation} onSelect={(id) => { setSelectedId(id); setOpen(true); }} onLocation={onLocation} />
+        <MapView
+          items={shown}
+          center={HOME}
+          selectedId={selectedId}
+          viewerOptedIntoDating={settings.openToDating}
+          wantLocation={wantLocation}
+          onSelect={(id) => { setSelectedId(id); setOpen(true); }}
+          onLocation={onLocation}
+          preview={priv && me ? {
+            lng: me.lng, lat: me.lat,
+            reach: bandOf(settings.privacyBand).max,
+            pin: jitter("me", me.lng, me.lat, settings.privacyBand),
+          } : null}
+        />
+
+        <div className="mapctrls">
+          <button
+            className={`mapctrl${locStatus === "granted" ? " on" : ""}${locStatus === "locating" ? " busy" : ""}`}
+            onClick={requestLocation}
+            title="Recenter on me"
+            aria-label="Recenter on me"
+          >
+            <Icon name="recenter" size={20} stroke={1.8} />
+          </button>
+          <button
+            className={`mapctrl${settings.visible ? "" : " off"}`}
+            onClick={() => update({ visible: !settings.visible, askedVisibility: true })}
+            aria-pressed={settings.visible}
+            title={settings.visible ? "You're on the map. Tap to hide." : "You're hidden. Tap to appear."}
+            aria-label={settings.visible ? "Hide yourself on the map" : "Show yourself on the map"}
+          >
+            <Icon name={settings.visible ? "eye" : "eye_off"} size={20} stroke={1.8} />
+          </button>
+          <button
+            className={`mapctrl${settings.privacyBand > 0 ? " on" : ""}`}
+            onClick={() => setPriv((v) => !v)}
+            aria-pressed={priv}
+            title="Where your pin sits"
+            aria-label="Where your pin sits"
+          >
+            <Icon name="radius" size={20} stroke={1.8} />
+          </button>
+        </div>
+
+        {priv && (
+          <PinPrivacy
+            band={settings.privacyBand}
+            hasLocation={!!me}
+            onChange={(b) => update({ privacyBand: b })}
+            onClose={() => setPriv(false)}
+          />
+        )}
 
         {locStatus !== "granted" && (
           <div className={`locbar ${locStatus}`}>
@@ -132,8 +190,16 @@ export default function MapScreen() {
             <button className="filterbtn" onClick={() => setSheet(true)}>
               Filters{advCount > 0 && <span className="fbn">{advCount}</span>}
             </button>
-            {FILTERS.map((f) => <button key={f.id} className={`chip${filters.has(f.id) ? " on" : ""}`} onClick={() => toggle(f.id)}>{f.label}</button>)}
+            {FILTERS.map((f) => {
+              const off = hiddenFromPeople && (f.id === "people" || f.id === "new");
+              return <button key={f.id} className={`chip${filters.has(f.id) ? " on" : ""}`} disabled={off} title={off ? "Hidden from the map, so people are hidden from you" : undefined} onClick={() => toggle(f.id)}>{f.label}</button>;
+            })}
           </div>
+          {hiddenFromPeople && (
+            <p className="hiddennote">
+              You're hidden, so people are hidden from you. Meals, events and businesses still work.
+            </p>
+          )}
         </div>
 
         {sheet && (
