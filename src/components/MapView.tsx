@@ -84,15 +84,18 @@ interface Props {
   onLocation: (me: Located | null, status: LocStatus) => void;
   onMoveEnd?: (bounds: maplibregl.LngLatBounds) => void;
   /** While the privacy scale is open: how far others could see you, and where. */
-  preview?: { lng: number; lat: number; reach: number; pin: { lng: number; lat: number } } | null;
+  preview?: { lng: number; lat: number; reach: number; pin?: { lng: number; lat: number } | null } | null;
+  /** Your own public pin — what other people see. Null while you're hidden. */
+  selfPin?: { lng: number; lat: number } | null;
 }
 
-export default function MapView({ items, center, selectedId, viewerOptedIntoDating, wantLocation, onSelect, onLocation, onMoveEnd, preview }: Props) {
+export default function MapView({ items, center, selectedId, viewerOptedIntoDating, wantLocation, onSelect, onLocation, onMoveEnd, preview, selfPin }: Props) {
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<maplibregl.Map | null>(null);
   const geo = useRef<maplibregl.GeolocateControl | null>(null);
   const markers = useRef<Map<string, maplibregl.Marker>>(new Map());
   const ghost = useRef<maplibregl.Marker | null>(null);
+  const mine = useRef<maplibregl.Marker | null>(null);
   const [ready, setReady] = useState(0);
 
   useEffect(() => {
@@ -130,6 +133,21 @@ export default function MapView({ items, center, selectedId, viewerOptedIntoDati
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Your own pin, as everyone else sees it. Disappears the moment you hide.
+  useEffect(() => {
+    const m = map.current;
+    if (!m || !ready) return;
+    if (!selfPin) { mine.current?.remove(); mine.current = null; return; }
+    if (!mine.current) {
+      const el = document.createElement("div");
+      el.className = "selfpin";
+      el.title = "Your pin, as other people see it";
+      mine.current = new maplibregl.Marker({ element: el }).setLngLat([selfPin.lng, selfPin.lat]).addTo(m);
+    } else {
+      mine.current.setLngLat([selfPin.lng, selfPin.lat]);
+    }
+  }, [selfPin, ready]);
+
   // What others see while the privacy scale is open: the reach, and the pin inside it.
   useEffect(() => {
     const m = map.current;
@@ -165,7 +183,10 @@ export default function MapView({ items, center, selectedId, viewerOptedIntoDati
     if (m.isStyleLoaded()) drawReach(); else m.once("style.load", drawReach);
 
     // the marker needs no style, so it can go on straight away
-    if (!ghost.current) {
+    if (!preview.pin) {
+      ghost.current?.remove();
+      ghost.current = null;
+    } else if (!ghost.current) {
       const el = document.createElement("div");
       el.className = "ghostpin";
       el.title = "Where other people see you";

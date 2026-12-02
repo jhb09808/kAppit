@@ -9,7 +9,7 @@ import { useSettings } from "../lib/settings";
 import { bandOf, jitter, milesBetween } from "../lib/geo";
 import PinPrivacy from "../components/PinPrivacy";
 import { NO_FILTERS, activeCount, matchesAdv, type AdvFilters } from "../lib/filters";
-import { useSocial } from "../lib/social";
+import { ME, useSocial } from "../lib/social";
 import FilterSheet from "../components/FilterSheet";
 import "./MapScreen.css";
 
@@ -47,7 +47,9 @@ export default function MapScreen() {
   // granted before → ask the browser silently this time
   useEffect(() => { try { if (localStorage.getItem("kappit.location.granted") === "1") requestLocation(); } catch { /* ignore */ } }, [requestLocation]);
   const center = useMemo<[number, number]>(() => (me ? [me.lng, me.lat] : HOME), [me]);
-  const [items] = useState<MapItem[]>(() => seedItems());
+  // You are not someone you can browse, tap or kapit. You're the dot, plus the
+  // public pin below. Everything else on the map is other people.
+  const [items] = useState<MapItem[]>(() => seedItems().filter((it) => !(it.kind === "person" && it.data.id === ME)));
   const [filters, setFilters] = useState<Set<Filter>>(new Set(["all"]));
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
@@ -117,10 +119,12 @@ export default function MapScreen() {
           wantLocation={wantLocation}
           onSelect={(id) => { setSelectedId(id); setOpen(true); }}
           onLocation={onLocation}
+          selfPin={settings.visible && me ? jitter("me", me.lng, me.lat, settings.privacyBand) : null}
           preview={priv && me ? {
             lng: me.lng, lat: me.lat,
             reach: bandOf(settings.privacyBand).max,
-            pin: jitter("me", me.lng, me.lat, settings.privacyBand),
+            // while you're visible your real public pin is already drawn, so no ghost needed
+            pin: settings.visible ? null : jitter("me", me.lng, me.lat, settings.privacyBand),
           } : null}
         />
 
