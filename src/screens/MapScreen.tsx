@@ -126,7 +126,7 @@ export default function MapScreen() {
 
         <div className="mapctrls">
           <button
-            className={`mapctrl${locStatus === "granted" ? " on" : ""}${locStatus === "locating" ? " busy" : ""}`}
+            className={`mapctrl${locStatus === "locating" ? " busy" : ""}`}
             onClick={requestLocation}
             title="Recenter on me"
             aria-label="Recenter on me"
