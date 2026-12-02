@@ -3,7 +3,7 @@
 
 .pinpriv {
   position: absolute; z-index: 60;
-  left: 16px; right: 16px; bottom: calc(var(--nav-h) + var(--safe-b) + 14px);
+  left: 16px; right: 76px; bottom: calc(var(--nav-h) + var(--safe-b) + 14px);
   background: var(--linen); border: 1px solid var(--line);
   border-radius: var(--radius-lg); padding: 16px 18px 18px;
   box-shadow: var(--shadow-sheet);
@@ -37,5 +37,17 @@
 }
 
 @media (min-width: 700px) {
-  .pinpriv { left: auto; right: 16px; width: 360px; bottom: calc(var(--nav-h) + var(--safe-b) + 14px); }
+  .pinpriv { left: auto; right: 76px; width: 340px; bottom: calc(var(--nav-h) + var(--safe-b) + 14px); }
+}
+
+/* your own public pin: what everyone else sees, as opposed to your precise dot */
+.selfpin {
+  width: 22px; height: 22px; border-radius: 50%;
+  background: var(--ube); border: 3px solid var(--linen);
+  box-shadow: 0 2px 8px -1px rgba(42, 31, 61, .45);
+  position: relative;
+}
+.selfpin::after {
+  content: ""; position: absolute; inset: -9px;
+  border-radius: 50%; border: 2px dashed var(--ube); opacity: .45;
 }
