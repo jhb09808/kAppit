@@ -62,6 +62,18 @@ const DOT_ZOOM = 12;
 export type LocStatus = "idle" | "locating" | "granted" | "denied" | "error" | "insecure" | "unsupported";
 export interface Located { lng: number; lat: number; accuracy: number }
 
+/** Builds a ring of coordinates roughly `meters` from a point, for the preview circle. */
+function ringAround(lng: number, lat: number, meters: number, steps = 72): [number, number][] {
+  const dLat = meters / 111_320;
+  const dLng = meters / (111_320 * Math.cos((lat * Math.PI) / 180));
+  const out: [number, number][] = [];
+  for (let i = 0; i <= steps; i++) {
+    const a = (i / steps) * Math.PI * 2;
+    out.push([lng + dLng * Math.cos(a), lat + dLat * Math.sin(a)]);
+  }
+  return out;
+}
+
 interface Props {
   items: MapItem[];
   center: [number, number];
@@ -71,13 +83,16 @@ interface Props {
   onSelect: (id: string) => void;
   onLocation: (me: Located | null, status: LocStatus) => void;
   onMoveEnd?: (bounds: maplibregl.LngLatBounds) => void;
+  /** While the privacy scale is open: how far others could see you, and where. */
+  preview?: { lng: number; lat: number; reach: number; pin: { lng: number; lat: number } } | null;
 }
 
-export default function MapView({ items, center, selectedId, viewerOptedIntoDating, wantLocation, onSelect, onLocation, onMoveEnd }: Props) {
+export default function MapView({ items, center, selectedId, viewerOptedIntoDating, wantLocation, onSelect, onLocation, onMoveEnd, preview }: Props) {
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<maplibregl.Map | null>(null);
   const geo = useRef<maplibregl.GeolocateControl | null>(null);
   const markers = useRef<Map<string, maplibregl.Marker>>(new Map());
+  const ghost = useRef<maplibregl.Marker | null>(null);
   const [ready, setReady] = useState(0);
 
   useEffect(() => {
@@ -114,6 +129,52 @@ export default function MapView({ items, center, selectedId, viewerOptedIntoDati
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // What others see while the privacy scale is open: the reach, and the pin inside it.
+  useEffect(() => {
+    const m = map.current;
+    if (!m || !ready) return;
+    const SRC = "privacy-reach";
+    const clear = () => {
+      if (m.getLayer(`${SRC}-line`)) m.removeLayer(`${SRC}-line`);
+      if (m.getLayer(`${SRC}-fill`)) m.removeLayer(`${SRC}-fill`);
+      if (m.getSource(SRC)) m.removeSource(SRC);
+      ghost.current?.remove();
+      ghost.current = null;
+    };
+    if (!preview) { clear(); return; }
+
+    // Sources and layers can only be touched once the style has loaded, and `ready`
+    // only means the map object exists. Adding too early throws and kills the map.
+    let cancelled = false;
+    const drawReach = () => {
+      if (cancelled || map.current !== m) return;
+      const data = {
+        type: "Feature" as const, properties: {},
+        geometry: { type: "Polygon" as const, coordinates: [ringAround(preview.lng, preview.lat, preview.reach)] },
+      };
+      const src = m.getSource(SRC) as maplibregl.GeoJSONSource | undefined;
+      if (src) {
+        src.setData(data);
+        return;
+      }
+      m.addSource(SRC, { type: "geojson", data });
+      m.addLayer({ id: `${SRC}-fill`, type: "fill", source: SRC, paint: { "fill-color": "#6a3fa0", "fill-opacity": 0.1 } });
+      m.addLayer({ id: `${SRC}-line`, type: "line", source: SRC, paint: { "line-color": "#6a3fa0", "line-width": 2, "line-dasharray": [2, 2], "line-opacity": 0.65 } });
+    };
+    if (m.isStyleLoaded()) drawReach(); else m.once("style.load", drawReach);
+
+    // the marker needs no style, so it can go on straight away
+    if (!ghost.current) {
+      const el = document.createElement("div");
+      el.className = "ghostpin";
+      el.title = "Where other people see you";
+      ghost.current = new maplibregl.Marker({ element: el }).setLngLat([preview.pin.lng, preview.pin.lat]).addTo(m);
+    } else {
+      ghost.current.setLngLat([preview.pin.lng, preview.pin.lat]);
+    }
+    return () => { cancelled = true; clear(); };
+  }, [preview, ready]);
 
   // ask for location when the screen asks us to (button tap, or remembered grant)
   useEffect(() => {
