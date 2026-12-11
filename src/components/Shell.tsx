@@ -1,12 +1,10 @@
 import { Outlet } from "react-router-dom";
-import Nav from "./Nav";
 import "./Shell.css";
 
-/** Phone: content + bottom nav. Desktop: left rail + content. */
+/** No tab bar. The handrail is the navigation; this is just the ground it sits on. */
 export default function Shell() {
   return (
     <div className="shell">
-      <Nav />
       <div className="content"><Outlet /></div>
     </div>
   );

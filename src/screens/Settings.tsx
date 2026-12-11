@@ -27,6 +27,12 @@ export default function Settings() {
         <h1 className="t-title">Settings</h1>
       </header>
 
+      {/* Until the You sheet lands, this is the way back to the profile. */}
+      <section>
+        <div className="t-label">You</div>
+        <Row label="Your profile" hint="Photo, bio, where you're from, what you host." onClick={() => nav("/profile")} />
+      </section>
+
       <section>
         <div className="t-label">Visibility</div>
         <Row label="Show me on the map" hint={settings.visible ? "Kababayan nearby can see you — general area only, never exact." : "You're hidden. You can still see everyone else."} right={<Switch on={settings.visible} onChange={(v) => update({ visible: v, askedVisibility: true })} />} />

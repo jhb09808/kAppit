@@ -3,7 +3,6 @@ import Shell from "./components/Shell";
 import MapScreen from "./screens/MapScreen";
 import Welcome from "./screens/Welcome";
 import Events from "./screens/Events";
-import Feed from "./screens/Feed";
 import Settings from "./screens/Settings";
 import Chats from "./screens/Chats";
 import Profile from "./screens/Profile";
@@ -17,8 +16,7 @@ export default function App() {
         <Route element={<Shell />}>
           <Route path="/" element={<MapScreen />} />
           <Route path="/events" element={<Events />} />
-          <Route path="/feed" element={<Feed />} />
-          <Route path="/chats" element={<Chats />} />
+            <Route path="/chats" element={<Chats />} />
           <Route path="/chats/:id" element={<Chats />} />
           <Route path="/profile" element={<Profile />} />
           <Route path="/settings" element={<Settings />} />

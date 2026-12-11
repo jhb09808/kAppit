@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { EVENT_CATEGORY_LABEL, Icon } from "../components/Icon";
 import FoodShareForm from "../components/FoodShareForm";
+import BackToMap from "../components/BackToMap";
 import { events as seedEvents } from "../lib/seed";
 import type { Event, EventCategory } from "../lib/types";
 import "./Events.css";
@@ -26,6 +27,7 @@ export default function Events() {
 
   return (
     <div className="events">
+      <BackToMap stop="tonight" />
       <header className="ehead">
         <h1 className="t-title">Events</h1>
         <button className="btn btn-host btn-sm" onClick={() => setSheet("pick")}>
