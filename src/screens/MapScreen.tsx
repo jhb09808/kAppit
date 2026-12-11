@@ -9,6 +9,7 @@ import { useSettings } from "../lib/settings";
 import { bandOf, jitter, milesBetween } from "../lib/geo";
 import PinPrivacy from "../components/PinPrivacy";
 import { NO_FILTERS, activeCount, matchesAdv, type AdvFilters } from "../lib/filters";
+import { hiddenByBlock } from "../lib/safety";
 import { ME, useSocial } from "../lib/social";
 import FilterSheet from "../components/FilterSheet";
 import "./MapScreen.css";
@@ -93,11 +94,12 @@ export default function MapScreen() {
         || (filters.has("businesses") && it.kind === "business")
         || (filters.has("new") && it.kind === "person" && it.data.is_new_arrival)
       )) return false;
+      if (hiddenByBlock(it, settings.blocked)) return false;
       if (hiddenFromPeople && it.kind === "person") return false;
       if (!matchesAdv(it, adv, social, dating)) return false;
       return !query || haystack(it).includes(query);
     });
-  }, [items, filters, query, center, adv, social, dating, hiddenFromPeople]);
+  }, [items, filters, query, center, adv, social, dating, hiddenFromPeople, settings.blocked]);
 
   const heading = query
     ? `${shown.length} ${shown.length === 1 ? "result" : "results"} for \u201c${q.trim()}\u201d`

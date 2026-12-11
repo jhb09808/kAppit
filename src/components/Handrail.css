@@ -41,6 +41,7 @@
 .back { background: none; border: none; font: 600 13px var(--font-sans); color: var(--ink-faint); padding: 0 0 12px; }
 .back:hover { color: var(--ube); }
 .dhead { display: flex; gap: 12px; align-items: flex-start; }
+.dtitles { flex: 1; min-width: 0; }
 .dhead .thumb { width: 60px; height: 60px; }
 .dbody { font-size: 14px; color: var(--ink-dim); line-height: 1.6; margin: 14px 0 16px; }
 .hostrow { display: flex; align-items: center; gap: 10px; padding: 12px 0; border-top: 1px solid var(--abaca-2); border-bottom: 1px solid var(--abaca-2); margin-bottom: 16px; }

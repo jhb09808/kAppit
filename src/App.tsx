@@ -6,7 +6,7 @@ import Events from "./screens/Events";
 import Settings from "./screens/Settings";
 import Chats from "./screens/Chats";
 import Profile from "./screens/Profile";
-import Placeholder from "./screens/Placeholder";
+import Blocked from "./screens/Blocked";
 
 export default function App() {
   return (
@@ -20,7 +20,7 @@ export default function App() {
           <Route path="/chats/:id" element={<Chats />} />
           <Route path="/profile" element={<Profile />} />
           <Route path="/settings" element={<Settings />} />
-          <Route path="/settings/blocked" element={<Placeholder title="Blocked people" note="Nobody blocked. Block from any profile, event, or chat." />} />
+          <Route path="/settings/blocked" element={<Blocked />} />
         </Route>
       </Routes>
     </BrowserRouter>

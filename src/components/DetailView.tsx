@@ -5,6 +5,8 @@ import {
   ME, closeSabitList, ensureDm, ensureEventThread, kapit, needsSabitDecision,
   openSabitList, sabit, sabitIsOpen, sabitPlace, sakay, useSocial,
 } from "../lib/social";
+import { blockTarget } from "../lib/safety";
+import SafetyMenu from "./SafetyMenu";
 import { thumb, title, subtitle } from "./boardbits";
 
 /** One thing, opened. Lifted out of Handrail unchanged so the sheet shell stays readable. */
@@ -22,10 +24,16 @@ export default function DetailView({ item, center, onBack }: { item: MapItem; ce
       <button className="back" onClick={onBack}>← Back to the board</button>
       <div className="dhead">
         {thumb(item)}
-        <div>
+        <div className="dtitles">
           <h3 className="t-card">{title(item)}</h3>
           <div className="t-caption">{subtitle(item)} · {milesBetween(item, c).toFixed(1)} mi</div>
         </div>
+        <SafetyMenu
+          kind={item.kind}
+          subjectId={item.data.id}
+          person={blockTarget(item)}
+          label={title(item)}
+        />
       </div>
       <p className="dbody">{item.kind === "person" ? item.data.bio : item.data.description}</p>
 

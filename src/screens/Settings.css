@@ -34,3 +34,8 @@
   .settings > .ver { grid-column: 1 / -1; }
   .settings section { margin-top: 22px; }
 }
+
+.blocknote { margin: 20px 2px 0; color: var(--ink-faint); line-height: 1.5; }
+.settings .empty { text-align: center; padding: 40px 24px; display: grid; justify-items: center; gap: 4px; }
+.settings .empty img { width: 100px; height: auto; opacity: .9; margin-bottom: 8px; }
+.settings .empty .t-caption { max-width: 30ch; line-height: 1.5; }
