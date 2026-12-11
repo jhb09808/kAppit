@@ -250,3 +250,25 @@ export function lastAt(t: Thread): number {
   const last = t.messages[t.messages.length - 1];
   return last ? new Date(last.created_at).getTime() : 0;
 }
+
+/* ---------- blocking ---------- */
+
+/**
+ * Blocking someone has to actually undo the relationship, not just hide it. A kapit
+ * you can't see is still a kapit; a seat at their table still has your name on it.
+ * Called from the block action, never on its own.
+ */
+export function severTies(personId: string) {
+  const theirEvents = new Set(seedEvents.filter((e) => e.host_id === personId).map((e) => e.id));
+
+  const kapits = { ...state.kapits };
+  delete kapits[personId];
+
+  const seats = { ...state.seats };
+  for (const id of theirEvents) delete seats[id];
+
+  const threads = state.threads.filter((t) =>
+    t.kind === "dm" ? t.with_id !== personId : !theirEvents.has(t.event_id ?? ""));
+
+  commit({ ...state, kapits, seats, threads });
+}
