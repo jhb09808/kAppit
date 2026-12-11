@@ -5,6 +5,7 @@ import {
   ME, closeSabitList, ensureDm, ensureEventThread, kapit, needsSabitDecision,
   openSabitList, sabit, sabitIsOpen, sabitPlace, sakay, useSocial,
 } from "../lib/social";
+import { useGate } from "../lib/auth";
 import { blockTarget } from "../lib/safety";
 import SafetyMenu from "./SafetyMenu";
 import { thumb, title, subtitle } from "./boardbits";
@@ -12,6 +13,7 @@ import { thumb, title, subtitle } from "./boardbits";
 /** One thing, opened. Lifted out of Handrail unchanged so the sheet shell stays readable. */
 export default function DetailView({ item, center, onBack }: { item: MapItem; center: [number, number]; onBack: () => void }) {
   const nav = useNavigate();
+  const gate = useGate();
   const social = useSocial();
   const c = { lng: center[0], lat: center[1] };
 
@@ -44,11 +46,11 @@ export default function DetailView({ item, center, onBack }: { item: MapItem; ce
           {item.data.host_id !== ME && <button
             className="btn btn-outline btn-sm"
             style={{ marginLeft: "auto" }}
-            onClick={() => {
+            onClick={() => gate(() => {
               const e = item.data;
               // a seat puts you in the event thread; without one it's a one-shot request
               nav(`/chats/${social.seats[e.id] ? ensureEventThread(e.id) : ensureDm(e.host_id)}`);
-            }}
+            })}
           >Message</button>}
         </div>
       )}
@@ -89,18 +91,18 @@ export default function DetailView({ item, center, onBack }: { item: MapItem; ce
         }
 
         if (full) return sabitIsOpen(e, social)
-          ? <button className="btn btn-outline btn-block" onClick={() => sabit(e.id)}>Join the sabit list</button>
+          ? <button className="btn btn-outline btn-block" onClick={() => gate(() => sabit(e.id))}>Join the sabit list</button>
           : <button className="btn btn-outline btn-block" disabled>This one's full</button>;
-        return <button className="btn btn-sakay btn-block" onClick={() => nav(`/chats/${sakay(e.id)}`)}>Sakay na{seats ? ` — ${seats.total - seats.taken} seats left` : ""}</button>;
+        return <button className="btn btn-sakay btn-block" onClick={() => gate(() => nav(`/chats/${sakay(e.id)}`))}>Sakay na{seats ? ` — ${seats.total - seats.taken} seats left` : ""}</button>;
       })()}
 
       {item.kind === "person" && (() => {
         const p = item.data;
         const first = p.display_name.split(" ")[0];
         const k = social.kapits[p.id];
-        if (k === "mutual") return <button className="btn btn-primary btn-block" onClick={() => nav(`/chats/${ensureDm(p.id)}`)}>Message {first}</button>;
+        if (k === "mutual") return <button className="btn btn-primary btn-block" onClick={() => gate(() => nav(`/chats/${ensureDm(p.id)}`))}>Message {first}</button>;
         if (k === "sent") return <button className="btn btn-outline btn-block" disabled>Kapit sent, waiting on {first}</button>;
-        return <button className="btn btn-primary btn-block" onClick={() => kapit(p.id)}>Kapit {first}</button>;
+        return <button className="btn btn-primary btn-block" onClick={() => gate(() => kapit(p.id))}>Kapit {first}</button>;
       })()}
 
       {item.kind === "business" && (

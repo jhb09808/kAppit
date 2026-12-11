@@ -7,12 +7,14 @@ import Settings from "./screens/Settings";
 import Chats from "./screens/Chats";
 import Profile from "./screens/Profile";
 import Blocked from "./screens/Blocked";
+import SignIn from "./screens/SignIn";
 
 export default function App() {
   return (
     <BrowserRouter basename={import.meta.env.BASE_URL}>
       <Routes>
         <Route path="/welcome" element={<Welcome />} />
+        <Route path="/signin" element={<SignIn />} />
         <Route element={<Shell />}>
           <Route path="/" element={<MapScreen />} />
           <Route path="/events" element={<Events />} />
