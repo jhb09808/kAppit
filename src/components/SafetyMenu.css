@@ -1,0 +1,19 @@
+.safetymenu { position: relative; margin-left: auto; flex: 0 0 auto; }
+.smbtn {
+  width: 34px; height: 34px; border-radius: 50%; background: none; border: 1px solid transparent;
+  color: var(--ink-faint); font-size: 15px; line-height: 1; cursor: pointer; display: grid; place-items: center;
+  letter-spacing: 1px;
+}
+.smbtn:hover, .smbtn[aria-expanded="true"] { background: var(--abaca); border-color: var(--line); color: var(--ink); }
+
+.smpop {
+  position: absolute; top: 38px; right: 0; z-index: 80; min-width: 184px;
+  background: var(--linen); border: 1px solid var(--line); border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sheet); padding: 5px; display: grid;
+}
+.smpop button {
+  background: none; border: 0; text-align: left; cursor: pointer;
+  font: 500 14px var(--font-sans); color: var(--ink); padding: 10px 12px; border-radius: var(--radius-sm);
+}
+.smpop button:hover { background: var(--abaca); }
+.smpop button.danger { color: var(--verm); }

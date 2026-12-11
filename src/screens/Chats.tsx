@@ -6,6 +6,7 @@ import {
 } from "../lib/social";
 import { events as seedEvents } from "../lib/seed";
 import BackToMap from "../components/BackToMap";
+import SafetyMenu from "../components/SafetyMenu";
 import "./Chats.css";
 
 const initials = (id: string) => nameOf(id).split(" ").map((s) => s[0]).join("").slice(0, 2).toUpperCase();
@@ -122,6 +123,13 @@ export default function Chats() {
                 <span className="t-card">{threadTitle(open)}</span>
                 <span className="t-caption">{subtitleFor(open)}</span>
               </span>
+              <SafetyMenu
+                kind="thread"
+                subjectId={open.id}
+                person={{ id: threadWith(open), name: nameOf(threadWith(open)) }}
+                label={threadTitle(open)}
+                onBlocked={() => nav("/", { state: { stop: "chats" } })}
+              />
             </header>
 
             {open.kind === "event" && seat === "pending" && (
