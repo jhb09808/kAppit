@@ -1,4 +1,5 @@
 import { useNavigate } from "react-router-dom";
+import BackToMap from "../components/BackToMap";
 import { useSettings } from "../lib/settings";
 import { Icon, PERSON_TYPE_LABEL } from "../components/Icon";
 import type { PersonType } from "../lib/types";
@@ -21,6 +22,7 @@ export default function Profile() {
 
   return (
     <div className="settings profile">
+      <BackToMap />
       <header className="prohead">
         <div className="proav">{initials(settings.displayName)}</div>
         <div className="proid">

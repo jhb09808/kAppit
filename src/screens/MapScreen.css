@@ -91,9 +91,13 @@
 /* Eye and pin-privacy, stacked above MapLibre's own recenter control. */
 .mapctrls {
   position: absolute; z-index: 40; right: 20px;
-  bottom: calc(var(--nav-h) + var(--safe-b) + 48px);
+  bottom: calc(var(--peek-h) + var(--safe-b) + 16px);
   display: grid; gap: 10px;
+  transition: opacity .3s, transform .3s;
 }
+/* these act on the map, so they step aside once the sheet covers it */
+.mapscreen[data-detent="half"] .mapctrls,
+.mapscreen[data-detent="full"] .mapctrls { opacity: 0; pointer-events: none; transform: translateY(14px); }
 .mapctrl {
   width: 44px; height: 44px; border-radius: 50%; background: var(--linen);
   border: 1px solid var(--line); display: grid; place-items: center;
@@ -111,6 +115,9 @@
 }
 .chip:disabled { opacity: .4; cursor: not-allowed; }
 
+/* the handrail is a sidebar up here, so nothing is sitting under the controls */
 @media (min-width: 1100px) {
-  .mapctrls { bottom: 48px; }
+  .mapctrls { bottom: calc(var(--safe-b) + 48px); }
+  /* the handrail is a sidebar up here and never covers the map */
+  .mapscreen[data-detent] .mapctrls { opacity: 1; pointer-events: auto; transform: none; }
 }

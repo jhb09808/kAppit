@@ -2,10 +2,13 @@
 .handrail {
   position: absolute; left: 0; right: 0; bottom: calc(var(--nav-h) + var(--safe-b)); z-index: 40;
   background: var(--ube); border-radius: var(--radius-xl) var(--radius-xl) 0 0; box-shadow: var(--shadow-sheet);
-  max-height: min(560px, 72dvh); display: flex; flex-direction: column;
-  transform: translateY(calc(100% - 62px)); transition: transform .42s cubic-bezier(.22, 1, .36, 1);
+  max-height: min(660px, 84dvh); display: flex; flex-direction: column;
+  transform: translateY(calc(100% - var(--peek-h))); transition: transform .42s cubic-bezier(.22, 1, .36, 1);
 }
-.handrail.open, .handrail.detail { transform: translateY(0); }
+/* peek shows the stops rail and one line; half is the working height; full is everything */
+.handrail.d-peek { transform: translateY(calc(100% - var(--peek-h))); }
+.handrail.d-half { transform: translateY(46%); }
+.handrail.d-full, .handrail.detail { transform: translateY(0); }
 
 .grip { padding: 8px 0 3px; display: flex; justify-content: center; cursor: grab; }
 .grip i { width: 42px; height: 4.5px; border-radius: 999px; background: rgba(255, 255, 255, .45); }
@@ -77,3 +80,65 @@
 .sabitask .t-caption { margin: 0 0 12px; color: var(--ink); }
 .sabitrow { display: flex; gap: 10px; flex-wrap: wrap; }
 .sabitrow .btn { flex: 1; min-width: 140px; }
+
+/* ── the stops rail: this is the navigation now ───────────────── */
+.stops {
+  display: flex; align-items: center; gap: 20px; flex: 0 0 auto;
+  padding: 2px 16px 0; background: var(--ube); color: var(--on-ube, #fff);
+}
+.stop {
+  background: none; border: 0; cursor: pointer; position: relative;
+  font: 400 19px/1 var(--font-serif); color: rgba(255, 255, 255, .58);
+  padding: 8px 0 12px; border-bottom: 3px solid transparent; margin-bottom: -1px;
+}
+.stop.on { color: #fff; border-bottom-color: var(--flan); }
+.stop .sdot { width: 7px; height: 7px; border-radius: 50%; background: var(--flan); position: absolute; top: 6px; right: -10px; }
+.stops .cnt { margin-left: auto; font: 700 10.5px/1 var(--font-sans); letter-spacing: .1em; color: var(--ink); background: var(--flan); border-radius: var(--radius-xs); padding: 3px 8px; }
+
+.bsec {
+  display: flex; align-items: center; gap: 8px;
+  font: 600 10px/1 var(--font-sans); letter-spacing: .11em; text-transform: uppercase;
+  color: var(--ink-faint); padding: 15px 16px 6px;
+}
+.bcount { color: var(--ink); background: var(--flan); border-radius: var(--radius-xs); padding: 3px 7px; letter-spacing: .06em; }
+
+/* ── Tonight: hung off a clock, not sorted into categories ────── */
+.timerail { padding: 8px 16px 20px; position: relative; }
+.tday { font: 600 10px/1 var(--font-sans); letter-spacing: .11em; text-transform: uppercase; color: var(--ink-faint); background: var(--linen); padding: 16px 0 8px 92px; position: relative; z-index: 1; }
+.timerail > div:first-child .tday { padding-top: 4px; }
+.timerail::before { content: ""; position: absolute; left: 81px; top: 18px; bottom: 76px; width: 1px; background: var(--line); }
+.trow {
+  position: relative; z-index: 1; width: 100%; display: flex; align-items: flex-start; gap: 14px; text-align: left;
+  background: none; border: 0; cursor: pointer; padding: 11px 0;
+}
+.tclock { width: 50px; flex: 0 0 auto; text-align: right; white-space: nowrap; font-size: 13.5px; letter-spacing: -.01em; font: 400 15px var(--font-serif); color: var(--ink-dim); padding-top: 2px; }
+.tclock.live { color: var(--verm); }
+.tdot { width: 11px; height: 11px; border-radius: 50%; flex: 0 0 auto; margin-top: 7px; }
+.tdot.food { background: var(--verm); box-shadow: 0 0 0 3px var(--linen), 0 0 0 7px color-mix(in srgb, var(--verm) 20%, transparent); }
+.tdot.event { background: var(--flan); box-shadow: 0 0 0 3px var(--linen); }
+.tinfo { flex: 1; min-width: 0; display: grid; gap: 3px; }
+.tt { font: 400 19px/1.2 var(--font-serif); color: var(--ink); }
+.ts { font-size: 12.5px; color: var(--ink-dim); }
+.settable {
+  width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px;
+  margin-top: 14px; padding: 15px; border: 0; border-radius: var(--radius-pill);
+  background: var(--flan); color: var(--ink); font: 700 15px var(--font-sans); cursor: pointer;
+}
+
+/* ── Chats, listed. reading one is still a full screen. ───────── */
+.chatsboard { padding-bottom: 20px; }
+.hcrow { width: 100%; display: flex; gap: 12px; align-items: center; text-align: left; padding: 11px 16px; background: none; border: 0; cursor: pointer; }
+.hcrow:hover { background: var(--abaca); }
+.hcav { width: 42px; height: 42px; border-radius: 50%; flex: 0 0 auto; display: grid; place-items: center; font: 400 15px var(--font-serif); color: #fff; background-color: var(--ube); background-image: var(--weave); }
+.hcav.event { border-radius: 13px; background-color: var(--verm); }
+.hcmid { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.hct { font: 400 17px/1.2 var(--font-serif); color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hcp { font-size: 12.5px; color: var(--ink-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hcrow.unread .hcp { color: var(--ink); font-weight: 600; }
+.hcdot { width: 8px; height: 8px; border-radius: 50%; background: var(--ube); flex: 0 0 auto; }
+
+/* Kap, when there is nothing to show. Scoped: .empty is used elsewhere too. */
+.pbody .empty { text-align: center; padding: 40px 24px 48px; display: grid; justify-items: center; gap: 4px; }
+.pbody .empty img { width: 104px; height: auto; opacity: .9; margin-bottom: 8px; }
+.pbody .empty .t-card { font: 400 20px var(--font-serif); color: var(--ink); }
+.pbody .empty .t-caption { font-size: 13px; color: var(--ink-dim); max-width: 25ch; line-height: 1.5; }
