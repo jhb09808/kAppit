@@ -1,0 +1,53 @@
+/* Docked rather than modal, because the point of this control is watching the
+   reach and the ghost pin change on the map behind it. */
+
+.pinpriv {
+  position: absolute; z-index: 60;
+  left: 16px; right: 76px; bottom: calc(var(--nav-h) + var(--safe-b) + 14px);
+  background: var(--linen); border: 1px solid var(--line);
+  border-radius: var(--radius-lg); padding: 16px 18px 18px;
+  box-shadow: var(--shadow-sheet);
+}
+
+.pinpriv header { display: flex; align-items: flex-start; gap: 12px; }
+.pinpriv header > div { flex: 1; min-width: 0; }
+.pinpriv .t-caption { margin: 3px 0 0; }
+.ppx { background: none; border: 0; font-size: 24px; line-height: 1; color: var(--ink-dim); padding: 0 2px; cursor: pointer; flex: 0 0 auto; }
+
+.ppscale { display: flex; gap: 4px; margin-top: 14px; background: var(--abaca); border: 1px solid var(--line); border-radius: var(--radius-md); padding: 4px; }
+.ppscale button {
+  flex: 1; min-width: 0; display: grid; gap: 1px; justify-items: center; cursor: pointer;
+  border: 0; background: none; padding: 9px 4px; border-radius: var(--radius-xs); transition: .14s;
+}
+.ppscale button:hover { background: var(--line-soft); }
+.ppscale button.on { background: var(--ube); }
+.ppl { font: 600 12.5px var(--font-sans); color: var(--ink); white-space: nowrap; }
+.ppm { font: 400 10.5px var(--font-sans); color: var(--ink-faint); }
+.ppscale button.on .ppl, .ppscale button.on .ppm { color: #fff; }
+.ppscale button.on .ppm { opacity: .8; }
+
+.ppnow { margin: 12px 0 0; font-size: 13px; color: var(--ink); }
+.ppwarn { margin: 8px 0 0; font-size: 12px; line-height: 1.5; color: var(--ink-dim); }
+
+/* where other people would see you, shown while the panel is open */
+.ghostpin {
+  width: 26px; height: 26px; border-radius: 50%;
+  background: var(--ube); border: 3px solid var(--linen); opacity: .85;
+  box-shadow: 0 3px 10px -2px rgba(42, 31, 61, .5);
+}
+
+@media (min-width: 700px) {
+  .pinpriv { left: auto; right: 76px; width: 340px; bottom: calc(var(--nav-h) + var(--safe-b) + 14px); }
+}
+
+/* your own public pin: what everyone else sees, as opposed to your precise dot */
+.selfpin {
+  width: 22px; height: 22px; border-radius: 50%;
+  background: var(--ube); border: 3px solid var(--linen);
+  box-shadow: 0 2px 8px -1px rgba(42, 31, 61, .45);
+  position: relative;
+}
+.selfpin::after {
+  content: ""; position: absolute; inset: -9px;
+  border-radius: 50%; border: 2px dashed var(--ube); opacity: .45;
+}

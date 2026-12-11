@@ -26,6 +26,9 @@ create table profiles (
   -- dating layer only; both columns are withheld from public_profiles
   gender gender_t,
   birth_year int check (birth_year between 1900 and extract(year from now())::int - 18),
+  -- 0-3. How far this person's pin sits from their real position. Only ever widens
+  -- the 200-400 m floor, never tightens it. The server applies it, not the client.
+  privacy_band smallint not null default 0 check (privacy_band between 0 and 3),
   is_new_arrival boolean not null default false,
   is_verified boolean not null default false,
   is_visible boolean not null default false,   -- hidden until they say yes
@@ -156,17 +159,30 @@ create table blocks (
 );
 
 -- ---------- jitter: 200–400 m, seeded by the row id so it never wanders ----------
-create or replace function jitter_point(p geography, seed uuid) returns geography language sql immutable as $$
+-- Mirrors jitter() in src/lib/geo.ts. Band widens the offset; both the distance and
+-- the BEARING are hashed from (seed, band), so moving the scale sends the pin in an
+-- unrelated direction too. If only the distance changed, two observed pins would lie
+-- on one ray from the real position and could be solved back to it.
+create or replace function jitter_point(p geography, seed uuid, band smallint default 0) returns geography language sql immutable as $$
+  with b as (
+    select (array[200, 400, 800, 1600])[band + 1] as lo,
+           (array[400, 800, 1600, 3200])[band + 1] as hi,
+           md5(seed::text || ':' || band::text) as h
+  )
   select st_project(
     p::geography,
-    200 + (('x' || substr(md5(seed::text), 1, 8))::bit(32)::int & 2147483647) % 200,   -- distance m
-    radians((('x' || substr(md5(seed::text), 9, 8))::bit(32)::int & 2147483647) % 360)  -- bearing
-  )::geography
+    lo + (('x' || substr(h, 1, 8))::bit(32)::int & 2147483647) % (hi - lo),   -- distance m
+    radians((('x' || substr(h, 9, 8))::bit(32)::int & 2147483647) % 360)      -- bearing
+  )::geography from b
 $$;
 
 create or replace function set_approx() returns trigger language plpgsql as $$
 begin
-  if new.exact_location is not null then new.approx_location := jitter_point(new.exact_location, new.id); end if;
+  -- TODO when events get wired up: a meal is usually at the host's home, so it should
+  -- inherit the host's privacy_band rather than defaulting to the 200-400 m floor.
+  if new.exact_location is not null then
+    new.approx_location := jitter_point(new.exact_location, new.id, coalesce(new.privacy_band, 0::smallint));
+  end if;
   return new;
 end $$;
 create trigger profiles_approx before insert or update of exact_location on profiles for each row execute function set_approx();
