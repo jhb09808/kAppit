@@ -13,10 +13,12 @@ export interface Settings {
   openToDating: boolean;     // also unlocks seeing others' dating badge
   blocked: string[];         // user ids
   premium: boolean;
+  /** 0-3. How far the person's own pin sits from their real position; see PRIVACY_BANDS. */
+  privacyBand: number;
 }
 
 const KEY = "kappit.settings";
-const DEFAULTS: Settings = { displayName: "", regionPh: "", bio: "", primaryType: "friends", visible: false, askedVisibility: false, openToFriends: true, openToDating: false, blocked: [], premium: false };
+const DEFAULTS: Settings = { displayName: "", regionPh: "", bio: "", primaryType: "friends", visible: false, askedVisibility: false, openToFriends: true, openToDating: false, blocked: [], premium: false, privacyBand: 0 };
 
 let state: Settings = (() => { try { return { ...DEFAULTS, ...JSON.parse(localStorage.getItem(KEY) ?? "{}") }; } catch { return DEFAULTS; } })();
 const subs = new Set<() => void>();

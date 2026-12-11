@@ -1,7 +1,7 @@
 import type { BusinessCategory, EventCategory, PersonType } from "../lib/types";
 
 /** Line glyphs, 24×24 viewBox, stroke = currentColor. One set for the whole app. */
-export const GLYPH: Record<PersonType | EventCategory | BusinessCategory | "check" | "search" | "map" | "events" | "feed" | "plus" | "chat" | "you" | "recenter" | "chevron" | "settings" | "business", string> = {
+export const GLYPH: Record<PersonType | EventCategory | BusinessCategory | "check" | "search" | "map" | "events" | "feed" | "plus" | "chat" | "you" | "recenter" | "chevron" | "eye" | "eye_off" | "radius" | "settings" | "business", string> = {
   new_arrival: '<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M8 8V6a4 4 0 0 1 8 0v2M3 13h18"/>',
   friends: '<circle cx="9" cy="8" r="3.2"/><circle cx="16.5" cy="9.5" r="2.6"/><path d="M2.5 19c0-3.5 3-5.5 6.5-5.5S15.5 15.5 15.5 19M14 14c3 0 5.5 1.5 5.5 4.5"/>',
   dating: '<path d="M12 8c1.4-2.5 4.5-2.5 5.5 0 .8 2-1 4-5.5 8-4.5-4-6.3-6-5.5-8 1-2.5 4.1-2.5 5.5 0z"/>',
@@ -35,6 +35,9 @@ export const GLYPH: Record<PersonType | EventCategory | BusinessCategory | "chec
   you: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
   recenter: '<circle cx="12" cy="12" r="3.4"/><circle cx="12" cy="12" r="8"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/>',
   chevron: '<path d="m6 15 6-6 6 6"/>',
+  eye: '<path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
+  eye_off: '<path d="M10.6 6.1A10.5 10.5 0 0 1 12 5.5c6.4 0 10 6.5 10 6.5a18 18 0 0 1-3.2 4"/><path d="M6.3 7.9A17.6 17.6 0 0 0 2 12s3.6 6.5 10 6.5a10 10 0 0 0 3.9-.8"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="m3 3 18 18"/>',
+  radius: '<circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="12" r="6" stroke-dasharray="2.6 2.6"/><circle cx="12" cy="12" r="10" stroke-dasharray="2.6 2.6"/>',
 };
 
 export function Icon({ name, size = 20, stroke = 2, className, style }: { name: keyof typeof GLYPH; size?: number; stroke?: number; className?: string; style?: React.CSSProperties }) {

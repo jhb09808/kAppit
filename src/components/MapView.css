@@ -3,7 +3,11 @@
 .maplibregl-ctrl-attrib { font-family: var(--font-sans); font-size: 10px; background: rgba(253, 251, 244, .85) !important; }
 
 /* the geolocate control is our "my location" button — styled to the system */
-.maplibregl-ctrl-bottom-right { bottom: calc(var(--nav-h) + var(--safe-b) + 78px); right: 10px; }
+/* Only the attribution lives in MapLibre's corner now. Its geolocate button is
+   hidden and triggered from our own control stack instead, so the two can never
+   fight over the same spot. The control itself still owns the dot and tracking. */
+.maplibregl-ctrl-bottom-right { bottom: calc(var(--nav-h) + var(--safe-b) + 10px); right: 10px; }
+.maplibregl-ctrl-bottom-right .maplibregl-ctrl-group { display: none; }
 .maplibregl-ctrl-group { background: var(--linen) !important; border: 1px solid var(--line) !important; border-radius: 999px !important; box-shadow: var(--shadow-pin) !important; }
 .maplibregl-ctrl-group button { width: 44px !important; height: 44px !important; border-radius: 999px !important; }
 .maplibregl-ctrl-group button + button { border-top: none !important; }

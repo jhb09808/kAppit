@@ -87,3 +87,30 @@
   .chips { order: 2; flex: 1 1 auto; margin-top: 0; }
   .settingsbtn { order: 3; }
 }
+
+/* Eye and pin-privacy, stacked above MapLibre's own recenter control. */
+.mapctrls {
+  position: absolute; z-index: 40; right: 20px;
+  bottom: calc(var(--nav-h) + var(--safe-b) + 48px);
+  display: grid; gap: 10px;
+}
+.mapctrl {
+  width: 44px; height: 44px; border-radius: 50%; background: var(--linen);
+  border: 1px solid var(--line); display: grid; place-items: center;
+  color: var(--ink-dim); box-shadow: var(--shadow-pin); cursor: pointer; transition: .14s;
+}
+.mapctrl:hover { border-color: var(--ube); color: var(--ube); }
+.mapctrl.on { background: var(--ube); border-color: var(--ube); color: #fff; }
+.mapctrl.busy { opacity: .6; }
+.mapctrl.off { color: var(--ink); border-color: var(--ink); }
+
+.hiddennote {
+  margin: 8px 0 0; padding: 9px 13px; border-radius: var(--radius-pill);
+  background: var(--linen); border: 1px solid var(--line);
+  font-size: 12.5px; color: var(--ink-dim); display: inline-block;
+}
+.chip:disabled { opacity: .4; cursor: not-allowed; }
+
+@media (min-width: 1100px) {
+  .mapctrls { bottom: 48px; }
+}
