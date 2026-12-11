@@ -144,19 +144,54 @@ create table messages (
 );
 
 -- ---------- safety ----------
+create type report_kind as enum ('person','event','business','thread');
+
+-- Mirrors REPORT_REASONS in src/lib/safety.ts.
+create type report_reason as enum ('harassment','fake','scam','inappropriate','safety','other');
+
 create table reports (
   id uuid primary key default gen_random_uuid(),
-  reporter_id uuid not null references profiles(id),
-  reported_user_id uuid not null references profiles(id),
-  reason text not null,
-  context text,
+  reporter_id uuid not null references profiles(id) on delete cascade,
+  kind report_kind not null,
+  /* The thing reported: a profile, event, business or conversation id. Not a FK,
+     because it points at four different tables. */
+  subject_id uuid not null,
+  /* Who it's really about, so a moderator sees a person behind an event report.
+     Null for a business, which has no owner in the app's model. */
+  reported_user_id uuid references profiles(id) on delete set null,
+  reason report_reason not null,
+  note text not null default '',
   created_at timestamptz not null default now()
 );
+create index reports_subject_idx on reports (kind, subject_id);
+create index reports_user_idx on reports (reported_user_id, created_at desc);
+
 create table blocks (
   user_id uuid references profiles(id) on delete cascade,
   blocked_user_id uuid references profiles(id) on delete cascade,
-  primary key (user_id, blocked_user_id)
+  created_at timestamptz not null default now(),
+  primary key (user_id, blocked_user_id),
+  constraint no_self_block check (user_id <> blocked_user_id)
 );
+create index blocks_reverse_idx on blocks (blocked_user_id);
+
+/*
+ * The whole point of blocking, and the half the client cannot do.
+ *
+ * True when EITHER side has blocked the other. Security definer is not laziness
+ * here: the RLS policy on blocks only lets you see rows you created, which is
+ * correct — nobody should be able to discover that they have been blocked. But
+ * the filter has to read the rows pointing AT you, so it needs to see past that
+ * policy. It returns a boolean and never the row, so nothing leaks.
+ */
+create or replace function blocked_with(other uuid)
+  returns boolean language sql stable security definer set search_path = public as $$
+  select auth.uid() is not null and exists (
+    select 1 from blocks b
+    where (b.user_id = auth.uid() and b.blocked_user_id = other)
+       or (b.user_id = other and b.blocked_user_id = auth.uid())
+  )
+$$;
 
 -- ---------- jitter: 200–400 m, seeded by the row id so it never wanders ----------
 -- Mirrors jitter() in src/lib/geo.ts. Band widens the offset; both the distance and
@@ -177,12 +212,24 @@ create or replace function jitter_point(p geography, seed uuid, band smallint de
 $$;
 
 create or replace function set_approx() returns trigger language plpgsql as $$
+declare
+  band smallint;
 begin
-  -- TODO when events get wired up: a meal is usually at the host's home, so it should
-  -- inherit the host's privacy_band rather than defaulting to the 200-400 m floor.
-  if new.exact_location is not null then
-    new.approx_location := jitter_point(new.exact_location, new.id, coalesce(new.privacy_band, 0::smallint));
+  if new.exact_location is null then
+    return new;
   end if;
+
+  -- A profile carries its own band. An event has none, and must not: a meal is
+  -- usually at the host's home, so it inherits the host's band. Otherwise a host
+  -- who widened their own pin would be handed back by the table they set.
+  if tg_table_name = 'profiles' then
+    band := coalesce(new.privacy_band, 0::smallint);
+  else
+    select coalesce(p.privacy_band, 0::smallint) into band from profiles p where p.id = new.host_id;
+    band := coalesce(band, 0::smallint);
+  end if;
+
+  new.approx_location := jitter_point(new.exact_location, new.id, band);
   return new;
 end $$;
 create trigger profiles_approx before insert or update of exact_location on profiles for each row execute function set_approx();
@@ -193,7 +240,7 @@ create view public_profiles as
   select id, display_name, photo_url, region_ph, bio, primary_type, open_to_friends, open_to_dating,
          is_new_arrival, is_verified,
          st_x(approx_location::geometry) as approx_lng, st_y(approx_location::geometry) as approx_lat
-  from profiles where is_visible;
+  from profiles where is_visible and not blocked_with(id);
 
 -- Gender and age are deliberately absent from public_profiles above. They are served
 -- only here, and only to a viewer who has opted into dating themselves, which is the
@@ -204,6 +251,7 @@ create view public_dating_profiles as
   from profiles p
   where p.is_visible
     and p.open_to_dating
+    and not blocked_with(p.id)
     and exists (select 1 from profiles me where me.id = auth.uid() and me.open_to_dating);
 
 create view public_events as
@@ -212,7 +260,9 @@ create view public_events as
          e.sabit_open,
          (e.starts_at::date = (now() at time zone 'utc')::date) as is_live,
          st_x(e.approx_location::geometry) as approx_lng, st_y(e.approx_location::geometry) as approx_lat
-  from events e where e.starts_at > now() - interval '3 hours';
+  from events e
+  where e.starts_at > now() - interval '3 hours'
+    and not blocked_with(e.host_id);
 
 create view public_businesses as
   select id, name, category, description, address, hours, is_filipino_owned,
@@ -226,6 +276,41 @@ create or replace function event_address(p_event uuid) returns text language sql
     and (e.host_id = auth.uid()
          or exists (select 1 from rsvps r where r.event_id = e.id and r.user_id = auth.uid() and r.status = 'confirmed'))
 $$;
+
+-- ---------- a new account gets a profile ----------
+/*
+ * Supabase writes to auth.users; the app reads profiles. Without this they
+ * drift, and a brand new account has no row to be visible, hosting or blocked
+ * from — every query about them returns nothing and the app looks broken.
+ *
+ * Security definer because the trigger runs as the signing-up user, who has no
+ * rights on profiles yet: their own RLS policy needs the row to exist first.
+ *
+ * A name is taken from whatever the provider gave us, falling back to the part
+ * of the email before the @. It is a starting point, not a decision: the person
+ * edits it on their profile, so this must never overwrite an existing row.
+ */
+create or replace function handle_new_user() returns trigger
+  language plpgsql security definer set search_path = public as $$
+begin
+  insert into profiles (id, display_name, photo_url)
+  values (
+    new.id,
+    coalesce(
+      nullif(trim(new.raw_user_meta_data ->> 'full_name'), ''),
+      nullif(trim(new.raw_user_meta_data ->> 'name'), ''),
+      nullif(split_part(coalesce(new.email, ''), '@', 1), ''),
+      'Kababayan'
+    ),
+    nullif(trim(coalesce(new.raw_user_meta_data ->> 'avatar_url', new.raw_user_meta_data ->> 'picture', '')), '')
+  )
+  on conflict (id) do nothing;
+  return new;
+end $$;
+
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created
+  after insert on auth.users for each row execute function handle_new_user();
 
 -- ---------- RLS ----------
 alter table profiles enable row level security;
@@ -247,21 +332,38 @@ create policy "own profile" on profiles for all using (id = auth.uid()) with che
 create policy "events: host manages" on events for all using (host_id = auth.uid()) with check (host_id = auth.uid());
 create policy "businesses: read" on businesses for select using (true);
 create policy "businesses: owner manages" on businesses for all using (owner_id = auth.uid()) with check (owner_id = auth.uid());
-create policy "posts: read" on posts for select using (
-  not exists (select 1 from blocks b where b.user_id = auth.uid() and b.blocked_user_id = posts.author_id));
+create policy "posts: read" on posts for select using (not blocked_with(posts.author_id));
 create policy "posts: own" on posts for all using (author_id = auth.uid()) with check (author_id = auth.uid());
 create policy "post_kapits: read" on post_kapits for select using (true);
 create policy "post_kapits: own" on post_kapits for all using (user_id = auth.uid()) with check (user_id = auth.uid());
 create policy "post_replies: read" on post_replies for select using (true);
 create policy "post_replies: own" on post_replies for all using (author_id = auth.uid()) with check (author_id = auth.uid());
-create policy "kapits: either side" on kapits for all using (user_id = auth.uid() or kapit_id = auth.uid()) with check (user_id = auth.uid());
-create policy "rsvps: own"  on rsvps for all using (user_id = auth.uid()) with check (user_id = auth.uid());
+create policy "kapits: either side" on kapits for all
+  using ((user_id = auth.uid() or kapit_id = auth.uid()) and not blocked_with(case when user_id = auth.uid() then kapit_id else user_id end))
+  with check (user_id = auth.uid() and not blocked_with(kapit_id));
+create policy "rsvps: own"  on rsvps for all using (user_id = auth.uid())
+  with check (user_id = auth.uid()
+    and not exists (select 1 from events e where e.id = rsvps.event_id and blocked_with(e.host_id)));
 create policy "rsvps: host sees" on rsvps for select using (
   exists (select 1 from events e where e.id = rsvps.event_id and e.host_id = auth.uid()));
-create policy "messages: members" on messages for all using (
+-- Reading stays simple: you see a conversation you belong to. Writing is where a
+-- block has to bite, so a blocked pair cannot keep talking through an old thread.
+create policy "messages: members" on messages for select using (
   exists (select 1 from conversation_members cm where cm.conversation_id = messages.conversation_id and cm.user_id = auth.uid()));
+create policy "messages: send" on messages for insert with check (
+  sender_id = auth.uid()
+  and exists (select 1 from conversation_members cm where cm.conversation_id = messages.conversation_id and cm.user_id = auth.uid())
+  and not exists (
+    select 1 from conversation_members other
+    where other.conversation_id = messages.conversation_id
+      and other.user_id <> auth.uid()
+      and blocked_with(other.user_id)));
 create policy "members: self" on conversation_members for select using (user_id = auth.uid());
+-- File and forget: you can report, but you cannot read the reports table back,
+-- including your own. Moderation reads it with the service role, never the client.
 create policy "reports: file" on reports for insert with check (reporter_id = auth.uid());
 create policy "blocks: own" on blocks for all using (user_id = auth.uid()) with check (user_id = auth.uid());
 
 grant select on public_profiles, public_events, public_businesses to anon, authenticated;
+grant select on public_dating_profiles to authenticated;
+grant execute on function blocked_with(uuid) to anon, authenticated;
