@@ -16,11 +16,6 @@
 .maplibregl-ctrl button.maplibregl-ctrl-geolocate-background .maplibregl-ctrl-icon { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236a3fa0' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='3.4'/%3E%3Ccircle cx='12' cy='12' r='8'/%3E%3Cpath d='M12 2v2M12 20v2M2 12h2M20 12h2'/%3E%3C/svg%3E") !important; }
 .maplibregl-ctrl button.maplibregl-ctrl-geolocate-waiting .maplibregl-ctrl-icon { animation: none !important; opacity: .55; }
 
-/* the user's own dot: MapLibre draws it; we recolor it ube */
-.maplibregl-user-location-dot, .maplibregl-user-location-dot::before { background-color: var(--ube) !important; }
-.maplibregl-user-location-dot { width: 18px !important; height: 18px !important; border: 3px solid var(--abaca) !important; box-shadow: 0 3px 10px rgba(78, 45, 122, .4) !important; }
-.maplibregl-user-location-dot::after { border: 2px solid var(--abaca) !important; box-shadow: none !important; }
-.maplibregl-user-location-accuracy-circle { background-color: rgba(106, 63, 160, .12) !important; border: 1px solid rgba(106, 63, 160, .3) !important; }
 
 /* pins — the marker's outer shell is positioned by MapLibre and NEVER transitions transform.
    Everything visual (size, hover scale, pulse) lives on the inner .pin. */
@@ -53,3 +48,6 @@
 @media (min-width: 1100px) {
   .maplibregl-ctrl-bottom-right { bottom: 24px; right: 24px; }
 }
+
+/* MapLibre never draws your real position. The only pin for you is the public, offset one. */
+.maplibregl-user-location-dot, .maplibregl-user-location-accuracy-circle { display: none !important; }

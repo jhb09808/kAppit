@@ -113,8 +113,8 @@ export default function MapView({ items, center, selectedId, viewerOptedIntoDati
     const g = new maplibregl.GeolocateControl({
       positionOptions: { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 },
       trackUserLocation: true,
-      showAccuracyCircle: true,
-      showUserLocation: true,
+      showAccuracyCircle: false,
+      showUserLocation: false,
       fitBoundsOptions: { maxZoom: 14.5 },
     });
     g.on("geolocate", (e) => onLocation({ lng: e.coords.longitude, lat: e.coords.latitude, accuracy: e.coords.accuracy }, "granted"));
