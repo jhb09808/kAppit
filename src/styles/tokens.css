@@ -48,8 +48,9 @@
   --shadow-host: 0 6px 16px rgba(242, 169, 59, 0.45);
 
   /* layout */
-  --nav-h: 60px;
-  --rail-w: 84px;
+  --nav-h: 0px;   /* no tab bar: the handrail is the nav */
+  --rail-w: 0px;  /* no desktop rail either */
+  --peek-h: 96px; /* how much of the handrail shows at rest; the map controls sit above it */
   --panel-w: 400px;
   --safe-b: env(safe-area-inset-bottom, 0px);
   --safe-t: env(safe-area-inset-top, 0px);

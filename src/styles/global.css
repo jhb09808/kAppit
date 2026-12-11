@@ -79,3 +79,10 @@ a { color: var(--ube); text-decoration: none; }
 
 :focus-visible { outline: 2.5px solid var(--ube); outline-offset: 3px; border-radius: 6px; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; } }
+
+/* The way back to the map, on every screen that isn't the map. */
+.backmap {
+  background: none; border: 0; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+  font: 600 13px var(--font-sans); color: var(--ink-faint); padding: 2px 0 10px;
+}
+.backmap:hover { color: var(--ube); }

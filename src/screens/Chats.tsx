@@ -5,6 +5,7 @@ import {
   threadTitle, threadWith, useSocial, type Thread,
 } from "../lib/social";
 import { events as seedEvents } from "../lib/seed";
+import BackToMap from "../components/BackToMap";
 import "./Chats.css";
 
 const initials = (id: string) => nameOf(id).split(" ").map((s) => s[0]).join("").slice(0, 2).toUpperCase();
@@ -84,7 +85,7 @@ export default function Chats() {
   return (
     <div className={`chatscreen${open ? " reading" : ""}`}>
       <aside className="chatlist">
-        <header className="chead"><h2 className="t-title">Chats</h2></header>
+        <header className="chead"><BackToMap stop="chats" /><h2 className="t-title">Chats</h2></header>
 
         {requests.length > 0 && (
           <>
@@ -115,7 +116,7 @@ export default function Chats() {
         {open && (
           <>
             <header className="thead">
-              <button className="tback" onClick={() => nav("/chats")} aria-label="Back to chats">←</button>
+              <button className="tback" onClick={() => nav("/", { state: { stop: "chats" } })} aria-label="Back to chats">←</button>
               <span className={`cav ${avClass(open)}`}>{initials(threadWith(open))}</span>
               <span className="tinfo">
                 <span className="t-card">{threadTitle(open)}</span>
