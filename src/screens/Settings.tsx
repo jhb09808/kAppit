@@ -1,5 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { useSettings } from "../lib/settings";
+import { useAuth, signOut } from "../lib/auth";
+import { hasBackend } from "../lib/supabase";
 import { people } from "../lib/seed";
 import "./Settings.css";
 
@@ -18,6 +20,7 @@ function Switch({ on, onChange }: { on: boolean; onChange: (v: boolean) => void 
 export default function Settings() {
   const nav = useNavigate();
   const { settings, update } = useSettings();
+  const auth = useAuth();
   const blocked = people.filter((p) => settings.blocked.includes(p.id));
 
   return (
@@ -66,7 +69,9 @@ export default function Settings() {
 
       <section>
         <div className="t-label">Account</div>
-        <Row label="Log out" onClick={() => nav("/welcome")} />
+        {hasBackend && auth.status === "in"
+          ? <Row label="Signed in" hint={auth.session.user.email ?? "Signed in"} right={<button className="btn btn-outline btn-sm" onClick={() => { void signOut(); }}>Sign out</button>} />
+          : <Row label="Sign in" hint="You need an account to kapit, take a seat, or message." onClick={() => nav("/signin")} />}
         <Row label="Delete account" hint="Removes your profile, posts, and events." onClick={() => {}} />
       </section>
 
