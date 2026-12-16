@@ -44,6 +44,12 @@ export default function TonightBoard({ items, onSelect }: { items: MapItem[]; on
         <img src={`${import.meta.env.BASE_URL}brand/kap.png`} alt="" />
         <p className="t-card">Nothing on yet</p>
         <p className="t-caption">Be the one who sets a table. It takes a minute.</p>
+        {/* The whole point of this screen is the invitation, so the way to accept
+            it cannot live only in the branch where somebody already has. */}
+        <button className="settable" onClick={() => nav("/events")}>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          Set a table
+        </button>
       </div>
     );
   }

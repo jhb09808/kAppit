@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import type { MapItem } from "../lib/types";
 import { milesBetween } from "../lib/geo";
@@ -5,7 +6,8 @@ import {
   ME, closeSabitList, ensureDm, ensureEventThread, kapit, needsSabitDecision,
   openSabitList, sabit, sabitIsOpen, sabitPlace, sakay, useSocial,
 } from "../lib/social";
-import { useGate } from "../lib/auth";
+import { useGate, useUserId } from "../lib/auth";
+import { decideSeat, takeSeat, useMySeats, useSeatRequests } from "../lib/seats";
 import { blockTarget } from "../lib/safety";
 import SafetyMenu from "./SafetyMenu";
 import { thumb, title, subtitle } from "./boardbits";
@@ -14,6 +16,10 @@ import { thumb, title, subtitle } from "./boardbits";
 export default function DetailView({ item, center, onBack }: { item: MapItem; center: [number, number]; onBack: () => void }) {
   const nav = useNavigate();
   const gate = useGate();
+  const uid = useUserId();
+  const mine = useMySeats();
+  const asks = useSeatRequests();
+  const [seatError, setSeatError] = useState<string | null>(null);
   const social = useSocial();
   const c = { lng: center[0], lat: center[1] };
 
@@ -66,34 +72,81 @@ export default function DetailView({ item, center, onBack }: { item: MapItem; ce
       {item.kind === "event" && (() => {
         const e = item.data;
         const host = e.host?.display_name.split(" ")[0] ?? "the host";
-        const seat = social.seats[e.id];
-        if (seat === "sabit") return <button className="btn btn-outline btn-block" disabled>You're #{sabitPlace(e.id)} on the sabit list</button>;
-        if (seat === "confirmed") return <button className="btn btn-outline btn-block" onClick={() => nav(`/chats/${ensureEventThread(e.id)}`)}>You're in — open the thread</button>;
-        if (seat === "pending") return (
+        /** Live seat state when signed in, the local store otherwise. */
+        const seat = mine.live ? mine.seats[e.id] : social.seats[e.id];
+        const hosting = mine.live ? e.host_id === uid : e.host_id === ME;
+        const waiting = mine.live ? asks.requests.filter((r) => r.event_id === e.id) : [];
+
+        const sit = () => gate(async () => {
+          setSeatError(null);
+          if (!mine.live) { nav(`/chats/${sakay(e.id)}`); return; }
+          try {
+            const got = await takeSeat(e.id);
+            mine.refresh();
+            if (got === "confirmed") nav(`/chats/${ensureEventThread(e.id)}`);
+          } catch (err) {
+            setSeatError(err instanceof Error ? err.message : "Could not take a seat.");
+          }
+        });
+
+        const decide = async (id: string, yes: boolean) => {
+          setSeatError(null);
+          try { await decideSeat(id, yes); asks.refresh(); }
+          catch (err) { setSeatError(err instanceof Error ? err.message : "Could not do that."); }
+        };
+
+        return (
           <>
-            <button className="btn btn-sakay btn-block" disabled>Waiting for {host} to confirm</button>
-            <button className="btn btn-outline btn-block" onClick={() => nav(`/chats/${ensureEventThread(e.id)}`)}>Open the thread</button>
+            {seatError && <p className="seaterror">{seatError}</p>}
+
+            {hosting ? (
+              <>
+                {/* Your own table. Never a Sakay na button: you are already there. */}
+                {waiting.length > 0 && (
+                  <div className="asks">
+                    <div className="t-label">{waiting.length === 1 ? "1 person wants a seat" : `${waiting.length} people want a seat`}</div>
+                    {waiting.map((r) => (
+                      <div className="askrow" key={r.id}>
+                        <span className="askwho">{r.display_name ?? "A kababayan"}{r.region_ph ? <i> · {r.region_ph}</i> : null}</span>
+                        <span className="askacts">
+                          <button className="btn btn-sm btn-outline" onClick={() => decide(r.id, false)}>No</button>
+                          <button className="btn btn-sm btn-sakay" onClick={() => decide(r.id, true)}>Let them in</button>
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {needsSabitDecision(e, social) ? (
+                  <div className="sabitask">
+                    <p className="t-caption">Your table is full. Open a sabit list so people can wait for a seat?</p>
+                    <div className="sabitrow">
+                      <button className="btn btn-host" onClick={() => openSabitList(e.id)}>Open the sabit list</button>
+                      <button className="btn btn-ghost" onClick={() => closeSabitList(e.id)}>Not this time</button>
+                    </div>
+                  </div>
+                ) : (
+                  <button className="btn btn-outline btn-block" onClick={() => nav(`/chats/${ensureEventThread(e.id)}`)}>You're hosting — open the thread</button>
+                )}
+              </>
+            ) : seat === "sabit" ? (
+              <button className="btn btn-outline btn-block" disabled>You're on the sabit list{mine.live ? "" : ` — #${sabitPlace(e.id)}`}</button>
+            ) : seat === "confirmed" ? (
+              <button className="btn btn-outline btn-block" onClick={() => nav(`/chats/${ensureEventThread(e.id)}`)}>You're in — open the thread</button>
+            ) : seat === "declined" ? (
+              <button className="btn btn-outline btn-block" disabled>{host} couldn't fit you in this time</button>
+            ) : seat === "pending" ? (
+              <button className="btn btn-sakay btn-block" disabled>Waiting for {host} to confirm</button>
+            ) : full ? (
+              sabitIsOpen(e, social)
+                ? <button className="btn btn-outline btn-block" onClick={() => gate(() => sabit(e.id))}>Join the sabit list</button>
+                : <button className="btn btn-outline btn-block" disabled>This one's full</button>
+            ) : (
+              <button className="btn btn-sakay btn-block" onClick={sit}>
+                Sakay na{e.open_to_everyone === false ? " — ask for a seat" : seats ? ` — ${seats.total - seats.taken} seats left` : ""}
+              </button>
+            )}
           </>
         );
-
-        // the host's own view: they decide whether a queue forms behind a full table
-        if (e.host_id === ME) {
-          if (needsSabitDecision(e, social)) return (
-            <div className="sabitask">
-              <p className="t-caption">Your table is full. Open a sabit list so people can wait for a seat?</p>
-              <div className="sabitrow">
-                <button className="btn btn-host" onClick={() => openSabitList(e.id)}>Open the sabit list</button>
-                <button className="btn btn-ghost" onClick={() => closeSabitList(e.id)}>Not this time</button>
-              </div>
-            </div>
-          );
-          return <button className="btn btn-outline btn-block" onClick={() => nav(`/chats/${ensureEventThread(e.id)}`)}>You're hosting — open the thread</button>;
-        }
-
-        if (full) return sabitIsOpen(e, social)
-          ? <button className="btn btn-outline btn-block" onClick={() => gate(() => sabit(e.id))}>Join the sabit list</button>
-          : <button className="btn btn-outline btn-block" disabled>This one's full</button>;
-        return <button className="btn btn-sakay btn-block" onClick={() => gate(() => nav(`/chats/${sakay(e.id)}`))}>Sakay na{seats ? ` — ${seats.total - seats.taken} seats left` : ""}</button>;
       })()}
 
       {item.kind === "person" && (() => {

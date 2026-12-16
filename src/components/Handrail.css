@@ -143,3 +143,21 @@
 .pbody .empty img { width: 104px; height: auto; opacity: .9; margin-bottom: 8px; }
 .pbody .empty .t-card { font: 400 20px var(--font-serif); color: var(--ink); }
 .pbody .empty .t-caption { font-size: 13px; color: var(--ink-dim); max-width: 25ch; line-height: 1.5; }
+
+/* the Set a table button inside an empty board needs its own width */
+.pbody .empty .settable { max-width: 260px; margin-top: 18px; }
+
+/* the host's side: who is waiting on them */
+.asks { border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 12px 13px; margin-bottom: 10px; }
+.asks .t-label { margin-bottom: 8px; }
+.askrow { display: flex; align-items: center; gap: 10px; padding: 7px 0; }
+.askrow + .askrow { border-top: 1px solid var(--line); }
+.askwho { flex: 1; min-width: 0; font-size: 14.5px; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.askwho i { font-style: normal; color: var(--ink-faint); font-size: 13px; }
+.askacts { display: flex; gap: 7px; flex: 0 0 auto; }
+.seaterror {
+  background: color-mix(in srgb, var(--verm) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--verm) 35%, transparent);
+  color: var(--verm); border-radius: var(--radius-lg);
+  padding: 10px 13px; font-size: 13.5px; line-height: 1.45; margin: 0 0 10px;
+}
