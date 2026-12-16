@@ -33,3 +33,13 @@
 .fsacts .ghost { background: transparent; border: 1px solid var(--line); color: var(--ink-dim); }
 .fsacts .ghost:hover { border-color: var(--ube); color: var(--ube); }
 .fsacts .btn[disabled] { opacity: .45; pointer-events: none; }
+
+/* The server's own words: "no location set yet", "that start time has passed". */
+.fserror {
+  background: color-mix(in srgb, var(--verm) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--verm) 35%, transparent);
+  color: var(--verm); border-radius: var(--radius-lg);
+  padding: 10px 13px; font-size: 13.5px; line-height: 1.45; margin: 4px 0 0;
+}
+
+.fshint { font-size: 12.5px; line-height: 1.45; color: var(--ink-dim); margin: 7px 0 0; }
