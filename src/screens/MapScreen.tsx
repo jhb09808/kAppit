@@ -3,7 +3,10 @@ import { useLocation, useNavigate } from "react-router-dom";
 import MapView, { type LocStatus, type Located } from "../components/MapView";
 import Handrail, { type Detent, type Stop } from "../components/Handrail";
 import { BUSINESS_CATEGORY_LABEL, EVENT_CATEGORY_LABEL, Icon, PERSON_TYPE_LABEL, Wordmark } from "../components/Icon";
-import { HOME, seedItems } from "../lib/seed";
+import { HOME } from "../lib/seed";
+import { useUserId } from "../lib/auth";
+import { pushLocation, useMapPrefs } from "../lib/profile";
+import { useFeed } from "../lib/data";
 import type { MapItem } from "../lib/types";
 import { useSettings } from "../lib/settings";
 import { bandOf, jitter, milesBetween } from "../lib/geo";
@@ -50,7 +53,25 @@ export default function MapScreen() {
   const center = useMemo<[number, number]>(() => (me ? [me.lng, me.lat] : HOME), [me]);
   // You are not someone you can browse, tap or kapit. You're the dot, plus the
   // public pin below. Everything else on the map is other people.
-  const [items] = useState<MapItem[]>(() => seedItems().filter((it) => !(it.kind === "person" && it.data.id === ME)));
+  const feed = useFeed();
+  const uid = useUserId();
+  const map = useMapPrefs();
+
+  /**
+   * Your pin follows you, but only while you are visible: hiding yourself has to
+   * stop the writes as well as the drawing, or the database keeps a trail.
+   * pushLocation throttles, so a GPS tick every few seconds is not a write.
+   */
+  useEffect(() => {
+    if (!uid || !me || !map.visible) return;
+    void pushLocation(me.lng, me.lat);
+  }, [uid, me, map.visible]);
+
+  /** You are the dot and the public pin below, never a row you can browse or kapit. */
+  const items = useMemo(
+    () => feed.items.filter((it) => !(it.kind === "person" && (it.data.id === ME || it.data.id === uid))),
+    [feed.items, uid],
+  );
   const [filters, setFilters] = useState<Set<Filter>>(new Set(["all"]));
   const [selectedId, setSelectedId] = useState<string | null>(null);
   /** A full screen can hand you back to a particular stop, with the sheet already open. */
@@ -64,7 +85,7 @@ export default function MapScreen() {
   /** Hiding yourself costs you the people layer unless you pay for discrete mode.
    *  Events and businesses stay open either way — nobody should have to be visible
    *  to look up a bakery. */
-  const hiddenFromPeople = !settings.visible && !settings.premium;
+  const hiddenFromPeople = !map.visible && !settings.premium;
   const social = useSocial();
   const dating = settings.openToDating;
   const advCount = activeCount(adv, dating);
@@ -116,6 +137,8 @@ export default function MapScreen() {
     <div className="mapscreen" data-detent={detent}>
       <Handrail
         items={shown}
+        feed={feed.status}
+        feedError={feed.status === "error" ? feed.message : undefined}
         center={center}
         heading={heading}
         selectedId={selectedId}
@@ -134,12 +157,12 @@ export default function MapScreen() {
           wantLocation={wantLocation}
           onSelect={(id) => { setSelectedId(id); setStop("near"); setDetent("full"); }}
           onLocation={onLocation}
-          selfPin={settings.visible && me ? jitter("me", me.lng, me.lat, settings.privacyBand) : null}
+          selfPin={map.visible && me ? jitter("me", me.lng, me.lat, map.privacyBand) : null}
           preview={priv && me ? {
             lng: me.lng, lat: me.lat,
-            reach: bandOf(settings.privacyBand).max,
+            reach: bandOf(map.privacyBand).max,
             // while you're visible your real public pin is already drawn, so no ghost needed
-            pin: settings.visible ? null : jitter("me", me.lng, me.lat, settings.privacyBand),
+            pin: map.visible ? null : jitter("me", me.lng, me.lat, map.privacyBand),
           } : null}
         />
 
@@ -153,16 +176,16 @@ export default function MapScreen() {
             <Icon name="recenter" size={20} stroke={1.8} />
           </button>
           <button
-            className={`mapctrl${settings.visible ? "" : " off"}`}
-            onClick={() => update({ visible: !settings.visible, askedVisibility: true })}
-            aria-pressed={settings.visible}
-            title={settings.visible ? "You're on the map. Tap to hide." : "You're hidden. Tap to appear."}
-            aria-label={settings.visible ? "Hide yourself on the map" : "Show yourself on the map"}
+            className={`mapctrl${map.visible ? "" : " off"}`}
+            onClick={() => map.setVisible(!map.visible)}
+            aria-pressed={map.visible}
+            title={map.visible ? "You're on the map. Tap to hide." : "You're hidden. Tap to appear."}
+            aria-label={map.visible ? "Hide yourself on the map" : "Show yourself on the map"}
           >
-            <Icon name={settings.visible ? "eye" : "eye_off"} size={20} stroke={1.8} />
+            <Icon name={map.visible ? "eye" : "eye_off"} size={20} stroke={1.8} />
           </button>
           <button
-            className={`mapctrl${settings.privacyBand > 0 ? " on" : ""}`}
+            className={`mapctrl${map.privacyBand > 0 ? " on" : ""}`}
             onClick={() => setPriv((v) => !v)}
             aria-pressed={priv}
             title="Where your pin sits"
@@ -174,9 +197,9 @@ export default function MapScreen() {
 
         {priv && (
           <PinPrivacy
-            band={settings.privacyBand}
+            band={map.privacyBand}
             hasLocation={!!me}
-            onChange={(b) => update({ privacyBand: b })}
+            onChange={map.setPrivacyBand}
             onClose={() => setPriv(false)}
           />
         )}
@@ -203,7 +226,7 @@ export default function MapScreen() {
           </div>
           <button className="settingsbtn" aria-label="Settings" onClick={() => nav("/settings")}>
             <Icon name="settings" size={20} stroke={1.8} />
-            <i className={`dot${settings.visible ? " on" : ""}`} title={settings.visible ? "You're visible" : "You're hidden"} />
+            <i className={`dot${map.visible ? " on" : ""}`} title={map.visible ? "You're visible" : "You're hidden"} />
           </button>
           <div className="chips">
             <button className="filterbtn" onClick={() => setSheet(true)}>
@@ -237,7 +260,7 @@ export default function MapScreen() {
             <div className="t-card">Want kababayan nearby to see you on the map?</div>
             <p className="t-caption">Only your general area is ever shown — never your exact location. You can change this anytime in Settings.</p>
             <div className="row">
-              <button className="btn btn-primary" onClick={() => update({ visible: true, askedVisibility: true })}>Yes, show me</button>
+              <button className="btn btn-primary" onClick={() => map.setVisible(true)}>Yes, show me</button>
               <button className="btn btn-ghost" onClick={() => update({ askedVisibility: true })}>Not now</button>
             </div>
           </div>
