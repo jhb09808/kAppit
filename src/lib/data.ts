@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { Business, Event, MapItem, Profile } from "./types";
 import { seedItems } from "./seed";
 import { hasBackend, supabase } from "./supabase";
@@ -17,10 +17,13 @@ import { hasBackend, supabase } from "./supabase";
  * jittered point would be a bug, not extra safety.
  */
 
-export type Feed =
+type FeedState =
   | { status: "loading"; items: MapItem[] }
   | { status: "ready"; items: MapItem[]; live: boolean }
   | { status: "error"; items: MapItem[]; message: string };
+
+/** refresh() refetches in place, for when this session has just changed the data. */
+export type Feed = FeedState & { refresh: () => void };
 
 interface ProfileRow {
   id: string; display_name: string; photo_url: string | null; region_ph: string | null;
@@ -55,8 +58,10 @@ const toProfile = (r: ProfileRow): Profile => ({
 });
 
 export function useFeed(): Feed {
-  const [feed, setFeed] = useState<Feed>(() =>
+  const [feed, setFeed] = useState<FeedState>(() =>
     hasBackend ? { status: "loading", items: [] } : { status: "ready", items: seedItems(), live: false });
+  const [tick, setTick] = useState(0);
+  const refresh = useCallback(() => setTick((n) => n + 1), []);
 
   useEffect(() => {
     if (!hasBackend || !supabase) return;
@@ -100,7 +105,7 @@ export function useFeed(): Feed {
     });
 
     return () => { alive = false; };
-  }, []);
+  }, [tick]);
 
-  return feed;
+  return { ...feed, refresh };
 }
