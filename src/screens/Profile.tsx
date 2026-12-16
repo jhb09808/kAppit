@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import BackToMap from "../components/BackToMap";
-import { useSettings } from "../lib/settings";
+import { useProfile } from "../lib/profile";
 import { Icon, PERSON_TYPE_LABEL } from "../components/Icon";
 import type { PersonType } from "../lib/types";
 import "./Settings.css";
@@ -16,17 +16,27 @@ function initials(name: string): string {
 
 export default function Profile() {
   const nav = useNavigate();
-  const { settings, update } = useSettings();
-  const named = settings.displayName.trim().length > 0;
-  const sub = [PERSON_TYPE_LABEL[settings.primaryType], settings.regionPh.trim()].filter(Boolean).join(" · ");
+  const { profile, loading, live, saveState, placed, save } = useProfile();
+
+  if (loading || !profile) {
+    return (
+      <div className="settings profile">
+        <BackToMap />
+        <p className="t-caption prosave">Loading your profile…</p>
+      </div>
+    );
+  }
+
+  const named = profile.displayName.trim().length > 0;
+  const sub = [PERSON_TYPE_LABEL[profile.primaryType], profile.regionPh.trim()].filter(Boolean).join(" · ");
 
   return (
     <div className="settings profile">
       <BackToMap />
       <header className="prohead">
-        <div className="proav">{initials(settings.displayName)}</div>
+        <div className="proav">{initials(profile.displayName)}</div>
         <div className="proid">
-          <h1 className="t-title">{named ? settings.displayName : "Your profile"}</h1>
+          <h1 className="t-title">{named ? profile.displayName : "Your profile"}</h1>
           <p className="t-caption">{named ? sub : "Fill this in so kababayan know who's saying hello."}</p>
         </div>
       </header>
@@ -35,17 +45,17 @@ export default function Profile() {
         <div className="t-label">About you</div>
         <label className="profld">
           <span>Name</span>
-          <input value={settings.displayName} onChange={(e) => update({ displayName: e.target.value })}
+          <input value={profile.displayName} onChange={(e) => save({ displayName: e.target.value })}
                  placeholder="Jerome B." maxLength={40} />
         </label>
         <label className="profld">
           <span>Where you're from <i>in the Philippines</i></span>
-          <input value={settings.regionPh} onChange={(e) => update({ regionPh: e.target.value })}
+          <input value={profile.regionPh} onChange={(e) => save({ regionPh: e.target.value })}
                  placeholder="Camarines Sur" maxLength={40} />
         </label>
         <label className="profld">
           <span>A line about you <i>optional</i></span>
-          <textarea rows={2} value={settings.bio} onChange={(e) => update({ bio: e.target.value })}
+          <textarea rows={2} value={profile.bio} onChange={(e) => save({ bio: e.target.value })}
                     placeholder="Landed in August. Looking for people to watch ball with." maxLength={160} />
         </label>
       </section>
@@ -55,8 +65,8 @@ export default function Profile() {
         <p className="t-caption pronote">This is the badge on your pin. Pick the one that fits today.</p>
         <div className="protypes">
           {TYPES.map((t) => (
-            <button key={t} className={`chip${settings.primaryType === t ? " on" : ""}`}
-                    onClick={() => update({ primaryType: t })}>
+            <button key={t} className={`chip${profile.primaryType === t ? " on" : ""}`}
+                    onClick={() => save({ primaryType: t })}>
               <Icon name={t} size={14} stroke={2} />{PERSON_TYPE_LABEL[t]}
             </button>
           ))}
@@ -68,14 +78,16 @@ export default function Profile() {
         <div className="srow">
           <div>
             <div className="sl">Show me on the map</div>
-            <div className="sh">{settings.visible
-              ? "Kababayan nearby can see you. General area only, never exact."
-              : "You're hidden. You can still see everyone else."}</div>
+            <div className="sh">{!profile.visible
+              ? "You're hidden. You can still see everyone else."
+              : placed
+                ? "Kababayan nearby can see you. General area only, never exact."
+                : "Visible, but not placed yet. Open the map and allow location so your pin has somewhere to go."}</div>
           </div>
           <div className="sr">
-            <button role="switch" aria-checked={settings.visible}
-                    className={`switch${settings.visible ? " on" : ""}`}
-                    onClick={() => update({ visible: !settings.visible, askedVisibility: true })}><i /></button>
+            <button role="switch" aria-checked={profile.visible}
+                    className={`switch${profile.visible ? " on" : ""}`}
+                    onClick={() => save({ visible: !profile.visible })}><i /></button>
           </div>
         </div>
         <div className="srow tap" onClick={() => nav("/settings")}>
@@ -87,7 +99,13 @@ export default function Profile() {
         </div>
       </section>
 
-      <p className="prosave">Saved on this device. Your profile moves to your account once sign-in lands.</p>
+      <p className="prosave">
+        {!live ? "Saved on this device. Sign in and it moves to your account."
+          : saveState === "saving" ? "Saving…"
+          : saveState === "error" ? "Couldn't save. Check your connection; your changes are still on screen."
+          : saveState === "saved" ? "Saved to your account."
+          : "Changes save as you type."}
+      </p>
     </div>
   );
 }

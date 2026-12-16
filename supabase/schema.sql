@@ -232,7 +232,9 @@ begin
   new.approx_location := jitter_point(new.exact_location, new.id, band);
   return new;
 end $$;
-create trigger profiles_approx before insert or update of exact_location on profiles for each row execute function set_approx();
+-- privacy_band is in the list on purpose: widening your band has to move your pin,
+-- and without it the trigger only fires when the position itself changes.
+create trigger profiles_approx before insert or update of exact_location, privacy_band on profiles for each row execute function set_approx();
 create trigger events_approx   before insert or update of exact_location on events   for each row execute function set_approx();
 
 -- ---------- what the client reads: views with NO exact columns ----------
@@ -276,6 +278,31 @@ create or replace function event_address(p_event uuid) returns text language sql
     and (e.host_id = auth.uid()
          or exists (select 1 from rsvps r where r.event_id = e.id and r.user_id = auth.uid() and r.status = 'confirmed'))
 $$;
+
+-- ---------- the only way a real coordinate enters the database ----------
+/*
+ * The client cannot write exact_location directly: geography is awkward over
+ * PostgREST, and more to the point a column the browser composes is a column
+ * the browser can get wrong. This takes two numbers, validates them, and writes
+ * only to the caller's own row. The trigger jitters the result on the way in,
+ * so approx_location is never something the client supplies.
+ */
+create or replace function set_my_location(lng double precision, lat double precision)
+  returns void language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null then
+    raise exception 'not signed in';
+  end if;
+  if lng is null or lat is null or lng < -180 or lng > 180 or lat < -90 or lat > 90 then
+    raise exception 'coordinates out of range';
+  end if;
+  update profiles
+     set exact_location = st_setsrid(st_makepoint(lng, lat), 4326)::geography
+   where id = auth.uid();
+end $$;
+
+revoke execute on function set_my_location(double precision, double precision) from public, anon;
+grant execute on function set_my_location(double precision, double precision) to authenticated;
 
 -- ---------- a new account gets a profile ----------
 /*
