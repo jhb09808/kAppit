@@ -18,6 +18,9 @@ const STOPS: [Stop, string][] = [["near", "Near me"], ["tonight", "Tonight"], ["
 
 interface Props {
   items: MapItem[];
+  /** What the server is doing, so an empty board can say why it is empty. */
+  feed: "loading" | "ready" | "error";
+  feedError?: string;
   center: [number, number];
   heading: string;
   selectedId: string | null;
@@ -30,7 +33,7 @@ interface Props {
 
 export { title, subtitle };
 
-export default function Handrail({ items, center, heading, selectedId, detent, stop, onDetentChange, onStopChange, onSelect }: Props) {
+export default function Handrail({ items, feed, feedError, center, heading, selectedId, detent, stop, onDetentChange, onStopChange, onSelect }: Props) {
   const [drag, setDrag] = useState<{ y: number; x: number } | null>(null);
   const social = useSocial();
   const c = { lng: center[0], lat: center[1] };
@@ -94,7 +97,18 @@ export default function Handrail({ items, center, heading, selectedId, detent, s
         {selected && <DetailView item={selected} center={center} onBack={() => onSelect(null)} />}
 
         {!selected && stop === "near" && (
-          sorted.length === 0 ? (
+          feed === "loading" ? (
+            <div className="empty">
+              <img src={`${import.meta.env.BASE_URL}brand/kap.png`} alt="" />
+              <p className="t-card">Looking around…</p>
+            </div>
+          ) : feed === "error" ? (
+            <div className="empty">
+              <img src={`${import.meta.env.BASE_URL}brand/kap.png`} alt="" />
+              <p className="t-card">Couldn't reach the server</p>
+              <p className="t-caption">{feedError ?? "Check your connection and try again."}</p>
+            </div>
+          ) : sorted.length === 0 ? (
             <div className="empty">
               <img src={`${import.meta.env.BASE_URL}brand/kap.png`} alt="" />
               <p className="t-card">Nothing here right now</p>

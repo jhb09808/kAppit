@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { useSettings } from "../lib/settings";
 import { useAuth, signOut } from "../lib/auth";
+import { useMapPrefs } from "../lib/profile";
 import { hasBackend } from "../lib/supabase";
 import { people } from "../lib/seed";
 import "./Settings.css";
@@ -21,6 +22,7 @@ export default function Settings() {
   const nav = useNavigate();
   const { settings, update } = useSettings();
   const auth = useAuth();
+  const map = useMapPrefs();
   const blocked = people.filter((p) => settings.blocked.includes(p.id));
 
   return (
@@ -38,7 +40,7 @@ export default function Settings() {
 
       <section>
         <div className="t-label">Visibility</div>
-        <Row label="Show me on the map" hint={settings.visible ? "Kababayan nearby can see you — general area only, never exact." : "You're hidden. You can still see everyone else."} right={<Switch on={settings.visible} onChange={(v) => update({ visible: v, askedVisibility: true })} />} />
+        <Row label="Show me on the map" hint={map.visible ? "Kababayan nearby can see you — general area only, never exact." : "You're hidden. You can still see everyone else."} right={<Switch on={map.visible} onChange={map.setVisible} />} />
         <Row label="Open to friends" right={<Switch on={settings.openToFriends} onChange={(v) => update({ openToFriends: v })} />} />
         <Row label="Open to dating" hint="Only people who also turn this on can see it. Off by default." right={<Switch on={settings.openToDating} onChange={(v) => update({ openToDating: v })} />} />
       </section>
