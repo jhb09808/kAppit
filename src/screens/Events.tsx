@@ -1,8 +1,12 @@
 import { useMemo, useState } from "react";
 import { EVENT_CATEGORY_LABEL, Icon } from "../components/Icon";
-import FoodShareForm from "../components/FoodShareForm";
+import EventForm from "../components/EventForm";
 import BackToMap from "../components/BackToMap";
-import { events as seedEvents } from "../lib/seed";
+import { HOME, events as seedEvents } from "../lib/seed";
+import { useFeed } from "../lib/data";
+import { createEvent, type EventDraft } from "../lib/events";
+import { hasBackend } from "../lib/supabase";
+import type { MapItem } from "../lib/types";
 import type { Event, EventCategory } from "../lib/types";
 import "./Events.css";
 
@@ -11,18 +15,42 @@ const when = (iso: string) => `${new Date(iso).toLocaleDateString(undefined, { w
 
 export default function Events() {
   const [cat, setCat] = useState<EventCategory | "all">("all");
-  const [sheet, setSheet] = useState<"pick" | "food" | null>(null);
-  const [all, setAll] = useState<Event[]>(seedEvents);
+  const [sheet, setSheet] = useState<"pick" | EventCategory | null>(null);
+  const feed = useFeed();
+  const [local, setLocal] = useState<Event[]>([]);
+
+  /** Live events when there is a backend; the seed plus anything hosted this session otherwise. */
+  const all = useMemo<Event[]>(
+    () => hasBackend
+      ? feed.items.flatMap((it: MapItem) => (it.kind === "event" ? [it.data] : []))
+      : [...local, ...seedEvents],
+    [feed.items, local],
+  );
 
   const list = useMemo(
     () => all.filter((e) => cat === "all" || e.category === cat).sort((a, b) => a.starts_at.localeCompare(b.starts_at)),
     [cat, all],
   );
 
-  const create = (e: Event) => {
-    setAll((prev) => [e, ...prev]);
+  const create = async (draft: EventDraft) => {
+    if (hasBackend) {
+      // Throws on refusal; the form catches it and shows the server's message.
+      await createEvent(draft);
+      feed.refresh();
+      setSheet(null);
+      setCat(draft.category);
+      return;
+    }
+    setLocal((prev) => [{
+      id: `fs${Date.now()}`, host_id: "p4", category: draft.category, title: draft.title,
+      description: draft.description ?? null, starts_at: draft.startsAt, venue: draft.venue ?? null,
+      open_to_everyone: draft.openToEveryone ?? true, seats_total: draft.seatsTotal ?? null,
+      seats_taken: 0, sabit_open: false,
+      is_live: new Date(draft.startsAt).toDateString() === new Date().toDateString(),
+      approx_lng: HOME[0], approx_lat: HOME[1],
+    }, ...prev]);
     setSheet(null);
-    setCat("food_share");
+    setCat(draft.category);
   };
 
   return (
@@ -60,7 +88,7 @@ export default function Events() {
                   <span className="eseats">{seats}</span>
                   <button className={`btn btn-sm ${food ? "btn-sakay" : "btn-primary"}`}>Sakay na</button>
                 </div>
-                <div className="ehost">Konduktor · {e.host_id}</div>
+                <div className="ehost">Konduktor · {e.host?.display_name ?? "A kababayan"}</div>
               </div>
             </article>
           );
@@ -79,7 +107,7 @@ export default function Events() {
                 <button
                   key={c}
                   className={`hostopt${c === "food_share" ? " food" : ""}`}
-                  onClick={() => setSheet(c === "food_share" ? "food" : null)}
+                  onClick={() => setSheet(c)}
                 >
                   <Icon name={c} size={22} stroke={1.8} /><span>{EVENT_CATEGORY_LABEL[c]}</span>
                 </button>
@@ -89,7 +117,7 @@ export default function Events() {
         </div>
       )}
 
-      {sheet === "food" && <FoodShareForm onCancel={() => setSheet(null)} onCreate={create} />}
+      {sheet && sheet !== "pick" && <EventForm category={sheet} onCancel={() => setSheet(null)} onCreate={create} />}
     </div>
   );
 }
