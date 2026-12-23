@@ -1,40 +1,38 @@
 import { useMemo } from "react";
 import { useNavigate } from "react-router-dom";
-import { ME, isUnread, lastAt, nameOf, threadTitle, threadWith, useSocial, type Thread } from "../lib/social";
+import { useChatRows, type ChatRow } from "../lib/messages";
 import KapitRequests from "./KapitRequests";
 
-/** The Chats stop: threads only. Reading one is still a full screen. */
+/**
+ * The Chats stop: threads only. Reading one is still a full screen.
+ *
+ * This and the Chats screen used to each sort, filter and title the thread list
+ * themselves, from social.ts. Both now take ChatRow from useChatRows, which is
+ * also what made them work against the database without being rewritten twice.
+ */
 export default function ChatsBoard() {
   const nav = useNavigate();
-  const social = useSocial();
+  const { rows } = useChatRows();
 
-  const { requests, inbox } = useMemo(() => {
-    const sorted = [...social.threads].sort((a, b) => lastAt(b) - lastAt(a));
-    return {
-      requests: sorted.filter((t) => t.status === "pending" && t.started_by !== ME),
-      inbox: sorted.filter((t) => !(t.status === "pending" && t.started_by !== ME)),
-    };
-  }, [social.threads]);
+  const { requests, inbox } = useMemo(() => ({
+    requests: rows.filter((r) => r.isRequest && !r.lastFromMe),
+    inbox: rows.filter((r) => !(r.isRequest && !r.lastFromMe)),
+  }), [rows]);
 
-  const initials = (id: string) => nameOf(id).split(" ").map((s) => s[0]).join("").slice(0, 2).toUpperCase();
-
-  const row = (t: Thread) => {
-    const last = t.messages[t.messages.length - 1];
-    return (
-      <button key={t.id} className={`hcrow${isUnread(t) ? " unread" : ""}`} onClick={() => nav(`/chats/${t.id}`)}>
-        <span className={`hcav ${t.kind === "dm" ? "dm" : "event"}`}>{initials(threadWith(t))}</span>
-        <span className="hcmid">
-          <span className="hct">{threadTitle(t)}</span>
-          <span className="hcp">{last ? `${last.author_id === ME ? "You: " : ""}${last.body}` : "No messages yet"}</span>
-        </span>
-        {isUnread(t) && <i className="hcdot" />}
-      </button>
-    );
-  };
+  const row = (r: ChatRow) => (
+    <button key={r.id} className={`hcrow${r.unread > 0 ? " unread" : ""}`} onClick={() => nav(`/chats/${r.id}`)}>
+      <span className={`hcav ${r.avatar}`}>{r.initials}</span>
+      <span className="hcmid">
+        <span className="hct">{r.title}</span>
+        <span className="hcp">{r.lastBody ? `${r.lastFromMe ? "You: " : ""}${r.lastBody}` : "No messages yet"}</span>
+      </span>
+      {r.unread > 0 && <i className="hcdot" />}
+    </button>
+  );
 
   // Kapit requests render above the empty state too, not instead of it: someone
   // with no threads yet is exactly the person most likely to have one waiting.
-  if (social.threads.length === 0) {
+  if (rows.length === 0) {
     return (
       <div className="chatsboard">
         <KapitRequests />
