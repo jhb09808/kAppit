@@ -99,3 +99,12 @@
   .chatscreen { grid-template-columns: var(--panel-w) 1fr; }
   .tback { display: none; }
 }
+
+/* A refusal from the server, shown above the compose box rather than as a
+   toast: the reason usually tells you what to do next, so it should stay. */
+.terror {
+  margin: 0;
+  padding: 0 16px 8px;
+  font: 400 12px/1.4 var(--font-sans);
+  color: var(--verm-600);
+}
