@@ -6,6 +6,7 @@ import {
 } from "../lib/social";
 import { events as seedEvents } from "../lib/seed";
 import BackToMap from "../components/BackToMap";
+import KapitRequests from "../components/KapitRequests";
 import SafetyMenu from "../components/SafetyMenu";
 import "./Chats.css";
 
@@ -87,6 +88,9 @@ export default function Chats() {
     <div className={`chatscreen${open ? " reading" : ""}`}>
       <aside className="chatlist">
         <header className="chead"><BackToMap stop="chats" /><h2 className="t-title">Chats</h2></header>
+
+        <KapitRequests />
+
 
         {requests.length > 0 && (
           <>
