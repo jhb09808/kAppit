@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { ME, isUnread, lastAt, nameOf, threadTitle, threadWith, useSocial, type Thread } from "../lib/social";
+import KapitRequests from "./KapitRequests";
 
 /** The Chats stop: threads only. Reading one is still a full screen. */
 export default function ChatsBoard() {
@@ -31,18 +32,24 @@ export default function ChatsBoard() {
     );
   };
 
+  // Kapit requests render above the empty state too, not instead of it: someone
+  // with no threads yet is exactly the person most likely to have one waiting.
   if (social.threads.length === 0) {
     return (
-      <div className="empty">
-        <img src={`${import.meta.env.BASE_URL}brand/kap.png`} alt="" />
-        <p className="t-card">No chats yet</p>
-        <p className="t-caption">Take a seat at a meal and its thread opens here.</p>
+      <div className="chatsboard">
+        <KapitRequests />
+        <div className="empty">
+          <img src={`${import.meta.env.BASE_URL}brand/kap.png`} alt="" />
+          <p className="t-card">No chats yet</p>
+          <p className="t-caption">Take a seat at a meal and its thread opens here.</p>
+        </div>
       </div>
     );
   }
 
   return (
     <div className="chatsboard">
+      <KapitRequests />
       {requests.length > 0 && (
         <>
           <div className="bsec">Requests<span className="bcount">{requests.length}</span></div>

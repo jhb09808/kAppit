@@ -8,6 +8,7 @@ import {
 } from "../lib/social";
 import { useGate, useUserId } from "../lib/auth";
 import { decideSeat, takeSeat, useMySeats, useSeatRequests } from "../lib/seats";
+import { decideKapit, sendKapit, useKapits } from "../lib/kapits";
 import { blockTarget } from "../lib/safety";
 import SafetyMenu from "./SafetyMenu";
 import { thumb, title, subtitle } from "./boardbits";
@@ -20,6 +21,9 @@ export default function DetailView({ item, center, onBack }: { item: MapItem; ce
   const mine = useMySeats();
   const asks = useSeatRequests();
   const [seatError, setSeatError] = useState<string | null>(null);
+  const kap = useKapits();
+  const [kapitError, setKapitError] = useState<string | null>(null);
+  const [kapitBusy, setKapitBusy] = useState(false);
   const social = useSocial();
   const c = { lng: center[0], lat: center[1] };
 
@@ -152,10 +156,48 @@ export default function DetailView({ item, center, onBack }: { item: MapItem; ce
       {item.kind === "person" && (() => {
         const p = item.data;
         const first = p.display_name.split(" ")[0];
-        const k = social.kapits[p.id];
-        if (k === "mutual") return <button className="btn btn-primary btn-block" onClick={() => gate(() => nav(`/chats/${ensureDm(p.id)}`))}>Message {first}</button>;
-        if (k === "sent") return <button className="btn btn-outline btn-block" disabled>Kapit sent, waiting on {first}</button>;
-        return <button className="btn btn-primary btn-block" onClick={() => gate(() => kapit(p.id))}>Kapit {first}</button>;
+
+        const run = async (fn: () => Promise<unknown>) => {
+          setKapitBusy(true);
+          setKapitError(null);
+          try { await fn(); kap.refresh(); }
+          catch (e) { setKapitError(e instanceof Error ? e.message : "That didn't go through."); }
+          finally { setKapitBusy(false); }
+        };
+
+        // Without a backend the kapit is still the device-local one: one-sided,
+        // no request to answer. Everything below the fallback is the real thing.
+        if (!kap.live) {
+          const k = social.kapits[p.id];
+          if (k === "mutual") return <button className="btn btn-primary btn-block" onClick={() => gate(() => nav(`/chats/${ensureDm(p.id)}`))}>Message {first}</button>;
+          if (k === "sent") return <button className="btn btn-outline btn-block" disabled>Kapit sent, waiting on {first}</button>;
+          return <button className="btn btn-primary btn-block" onClick={() => gate(() => kapit(p.id))}>Kapit {first}</button>;
+        }
+
+        const tie = kap.ties[p.id];
+
+        return (
+          <>
+            {kapitError && <p className="seaterror">{kapitError}</p>}
+
+            {tie?.status === "accepted" ? (
+              <button className="btn btn-primary btn-block" onClick={() => nav(`/chats/${ensureDm(p.id)}`)}>Message {first}</button>
+            ) : tie?.direction === "in" ? (
+              // They asked first. Answering here is the same call the Chats list makes.
+              <div className="kapitask">
+                <p className="t-caption">{first} wants to kapit you.</p>
+                <div className="kapitrow">
+                  <button className="btn btn-primary" disabled={kapitBusy} onClick={() => run(() => decideKapit(p.id, true))}>Kapit back</button>
+                  <button className="btn btn-ghost" disabled={kapitBusy} onClick={() => run(() => decideKapit(p.id, false))}>Not now</button>
+                </div>
+              </div>
+            ) : tie ? (
+              <button className="btn btn-outline btn-block" disabled>Kapit sent, waiting on {first}</button>
+            ) : (
+              <button className="btn btn-primary btn-block" disabled={kapitBusy} onClick={() => gate(() => run(() => sendKapit(p.id)))}>Kapit {first}</button>
+            )}
+          </>
+        );
       })()}
 
       {item.kind === "business" && (
