@@ -46,16 +46,30 @@ export function Icon({ name, size = 20, stroke = 2, className, style }: { name: 
   );
 }
 
-/** The hug mark — two figures, arms interlocked. */
-export function Mark({ size = 28 }: { size?: number }) {
+/**
+ * The hug mark: two figures, arms interlocked.
+ *
+ * This geometry is the brand's only symbol. The same paths are in
+ * public/brand/mark.svg (the favicon) and public/brand/icon-source.svg (every
+ * app icon size), so a change here has to be made in all three. Until tonight
+ * the repo carried four different marks: this one, Kap driving a jeepney on
+ * every home screen icon, a jeepney, and a leftover lightning bolt in a purple
+ * that was not even ours.
+ *
+ * On a ube field the ube figure disappears, so the pair becomes linen and flan.
+ * That is the only approved alternative colouring.
+ */
+export function Mark({ size = 28, tone = "default" }: { size?: number; tone?: "default" | "light" }) {
+  const a = tone === "light" ? "#f7f2ea" : "#6a3fa0";
+  const b = "#f2a93b";
   return (
-    <svg viewBox="0 0 100 100" width={size} height={size} aria-label="kAppit">
+    <svg viewBox="0 0 100 100" width={size} height={size} role="img" aria-label="kAppit">
       <g fill="none" strokeWidth="10" strokeLinecap="round">
-        <path d="M 56.79 50.16 A 20 20 0 1 1 39.40 37.05" stroke="#6a3fa0" />
-        <path d="M 43.23 63.89 A 20 20 0 1 1 60.65 76.95" stroke="#f2a93b" />
+        <path d="M 56.79 50.16 A 20 20 0 1 1 39.40 37.05" stroke={a} />
+        <path d="M 43.23 63.89 A 20 20 0 1 1 60.65 76.95" stroke={b} />
       </g>
-      <circle cx="42.5" cy="21.5" r="7.5" fill="#6a3fa0" />
-      <circle cx="57.5" cy="21.5" r="7.5" fill="#f2a93b" />
+      <circle cx="42.5" cy="21.5" r="7.5" fill={a} />
+      <circle cx="57.5" cy="21.5" r="7.5" fill={b} />
     </svg>
   );
 }
