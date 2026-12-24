@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { byId, events, businesses, posts as seedPosts } from "../lib/seed";
+import { useKapits } from "../lib/kapits";
 import { useSettings } from "../lib/settings";
 import type { Post, PostMedia } from "../lib/types";
 import { Icon } from "../components/Icon";
@@ -16,8 +17,11 @@ function Body({ text }: { text: string }) {
 }
 
 function Media({ media }: { media: PostMedia[] }) {
-  if (!media.length) return null;
+  // The hook has to come first: with the early return above it, a post that gains
+  // media later renders a different number of hooks than it did last time, which
+  // is the one way React genuinely falls over.
   const [lightbox, setLightbox] = useState<string | null>(null);
+  if (!media.length) return null;
   const vid = media.find((m) => m.type === "video");
   if (vid) return <div className="pmedia one"><video controls playsInline preload="metadata" poster={vid.poster} src={vid.url} /></div>;
   const imgs = media.slice(0, 4);
@@ -65,7 +69,16 @@ export default function Feed() {
   const [tab, setTab] = useState<"kapits" | "everyone">("everyone");
   const [posts, setPosts] = useState<Post[]>(seedPosts);
   const [draft, setDraft] = useState("");
-  const kapits = useMemo(() => new Set(["p2", "p5"]), []);   // from the kapits table once auth exists
+  // Posts themselves are still seed data, so a live kapit list will usually match
+  // nothing here. That is honest: an empty My kapits tab is the truth until the
+  // posts write path lands, and better than two people who are not your kapits.
+  const kap = useKapits();
+  const kapits = useMemo(
+    () => kap.live
+      ? new Set(Object.entries(kap.ties).filter(([, t]) => t.status === "accepted").map(([id]) => id))
+      : new Set(["p2", "p5"]),
+    [kap.live, kap.ties],
+  );
   const list = posts.filter((p) => (tab === "everyone" || kapits.has(p.author_id)) && !settings.blocked.includes(p.author_id));
 
   const publish = () => {

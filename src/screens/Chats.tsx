@@ -1,15 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import { acceptThread, ignoreThread, nameOf, useSocial } from "../lib/social";
 import {
-  ME, acceptThread, ignoreThread, isUnread, lastAt, markRead, nameOf, send,
-  threadTitle, threadWith, useSocial, type Thread,
-} from "../lib/social";
-import { events as seedEvents } from "../lib/seed";
+  markReadEither, sendEither, useChatRows, useChatThread, type ChatRow,
+} from "../lib/messages";
 import BackToMap from "../components/BackToMap";
+import KapitRequests from "../components/KapitRequests";
 import SafetyMenu from "../components/SafetyMenu";
 import "./Chats.css";
-
-const initials = (id: string) => nameOf(id).split(" ").map((s) => s[0]).join("").slice(0, 2).toUpperCase();
 
 function stamp(iso: string): string {
   const d = new Date(iso);
@@ -21,33 +19,17 @@ function stamp(iso: string): string {
   return d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
 }
 
-/** Food share is vermilion, every other category is flan, people are ube. */
-function avClass(t: Thread): string {
-  if (t.kind === "dm") return "dm";
-  const e = seedEvents.find((x) => x.id === t.event_id);
-  return e?.category === "food_share" ? "food" : "event";
-}
-
-function subtitleFor(t: Thread): string {
-  if (t.kind === "event") {
-    const e = seedEvents.find((x) => x.id === t.event_id);
-    return e ? `Event thread · ${nameOf(e.host_id)} hosting` : "Event thread";
-  }
-  return t.status === "pending" ? "Message request" : "Direct message";
-}
-
-function Row({ t, active, onClick }: { t: Thread; active: boolean; onClick: () => void }) {
-  const last = t.messages[t.messages.length - 1];
+function Row({ r, active, onClick }: { r: ChatRow; active: boolean; onClick: () => void }) {
   return (
-    <button className={`crow${active ? " on" : ""}${isUnread(t) ? " unread" : ""}`} onClick={onClick}>
-      <span className={`cav ${avClass(t)}`}>{initials(threadWith(t))}</span>
+    <button className={`crow${active ? " on" : ""}${r.unread > 0 ? " unread" : ""}`} onClick={onClick}>
+      <span className={`cav ${r.avatar}`}>{r.initials}</span>
       <span className="cmid">
-        <span className="ct">{threadTitle(t)}</span>
-        <span className="cp">{last ? `${last.author_id === ME ? "You: " : ""}${last.body}` : "No messages yet"}</span>
+        <span className="ct">{r.title}</span>
+        <span className="cp">{r.lastBody ? `${r.lastFromMe ? "You: " : ""}${r.lastBody}` : "No messages yet"}</span>
       </span>
       <span className="cend">
-        {last && <span className="cwhen">{stamp(last.created_at)}</span>}
-        {isUnread(t) && <i className="cdot" />}
+        {r.lastAt && <span className="cwhen">{stamp(r.lastAt)}</span>}
+        {r.unread > 0 && <i className="cdot" />}
       </span>
     </button>
   );
@@ -57,30 +39,55 @@ export default function Chats() {
   const nav = useNavigate();
   const { id } = useParams();
   const social = useSocial();
+  const { rows, live, refresh } = useChatRows();
+  const thread = useChatThread(id);
   const [draft, setDraft] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [sending, setSending] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
 
-  const { requests, inbox } = useMemo(() => {
-    const sorted = [...social.threads].sort((a, b) => lastAt(b) - lastAt(a));
-    return {
-      requests: sorted.filter((t) => t.status === "pending" && t.started_by !== ME),
-      inbox: sorted.filter((t) => !(t.status === "pending" && t.started_by !== ME)),
-    };
-  }, [social.threads]);
+  const { requests, inbox } = useMemo(() => ({
+    requests: rows.filter((r) => r.isRequest && !r.lastFromMe),
+    inbox: rows.filter((r) => !(r.isRequest && !r.lastFromMe)),
+  }), [rows]);
 
-  const open = id ? social.threads.find((t) => t.id === id) ?? null : null;
-  const incomingRequest = !!open && open.status === "pending" && open.started_by !== ME;
-  const awaitingReply = !!open && open.status === "pending" && open.started_by === ME;
-  const seat = open?.kind === "event" && open.event_id ? social.seats[open.event_id] : undefined;
+  const open = id ? rows.find((r) => r.id === id) ?? null : null;
 
-  useEffect(() => { if (open) markRead(open.id); }, [open, open?.messages.length]);
-  useEffect(() => { endRef.current?.scrollIntoView({ block: "end" }); }, [open?.id, open?.messages.length]);
+  // Someone has written to you and is waiting. In seed mode that needs an
+  // explicit accept; on the server, replying is the accept, so the compose box
+  // stays and carries a note instead.
+  const incomingRequest = !!open && open.isRequest && !open.lastFromMe;
+  const awaitingReply = !!open && open.isRequest && open.lastFromMe;
+  const seat = open?.eventId ? social.seats[open.eventId] : undefined;
 
-  const submit = (e: React.FormEvent) => {
+  // Depends on the id, not the row: the row object is replaced every time the
+  // list refreshes, which would mark read on every incoming message anywhere.
+  const openId = open?.id;
+  useEffect(() => {
+    if (openId) markReadEither(live, openId);
+  }, [live, openId, thread.messages.length]);
+
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ block: "end" });
+  }, [openId, thread.messages.length]);
+
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!open || !draft.trim()) return;
-    send(open.id, draft);
+    if (!open || !draft.trim() || sending) return;
+    setSending(true);
+    setError(null);
+    const body = draft;
     setDraft("");
+    try {
+      await sendEither(live, open.id, body);
+      thread.refresh();
+      refresh();
+    } catch (err) {
+      setDraft(body);   // hand it back rather than losing what they typed
+      setError(err instanceof Error ? err.message : "That didn't send.");
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -88,17 +95,19 @@ export default function Chats() {
       <aside className="chatlist">
         <header className="chead"><BackToMap stop="chats" /><h2 className="t-title">Chats</h2></header>
 
+        <KapitRequests />
+
         {requests.length > 0 && (
           <>
             <div className="csec">Requests<span className="ccount">{requests.length}</span></div>
-            {requests.map((t) => <Row key={t.id} t={t} active={t.id === id} onClick={() => nav(`/chats/${t.id}`)} />)}
+            {requests.map((r) => <Row key={r.id} r={r} active={r.id === id} onClick={() => nav(`/chats/${r.id}`)} />)}
           </>
         )}
 
         {inbox.length > 0 && requests.length > 0 && <div className="csec">Inbox</div>}
-        {inbox.map((t) => <Row key={t.id} t={t} active={t.id === id} onClick={() => nav(`/chats/${t.id}`)} />)}
+        {inbox.map((r) => <Row key={r.id} r={r} active={r.id === id} onClick={() => nav(`/chats/${r.id}`)} />)}
 
-        {social.threads.length === 0 && (
+        {rows.length === 0 && (
           <div className="cempty">
             <img src={`${import.meta.env.BASE_URL}brand/kap.png`} alt="" />
             <p className="t-card">No chats yet</p>
@@ -118,40 +127,44 @@ export default function Chats() {
           <>
             <header className="thead">
               <button className="tback" onClick={() => nav("/", { state: { stop: "chats" } })} aria-label="Back to chats">←</button>
-              <span className={`cav ${avClass(open)}`}>{initials(threadWith(open))}</span>
+              <span className={`cav ${open.avatar}`}>{open.initials}</span>
               <span className="tinfo">
-                <span className="t-card">{threadTitle(open)}</span>
-                <span className="t-caption">{subtitleFor(open)}</span>
+                <span className="t-card">{open.title}</span>
+                <span className="t-caption">{open.subtitle}</span>
               </span>
-              <SafetyMenu
-                kind="thread"
-                subjectId={open.id}
-                person={{ id: threadWith(open), name: nameOf(threadWith(open)) }}
-                label={threadTitle(open)}
-                onBlocked={() => nav("/", { state: { stop: "chats" } })}
-              />
+              {open.otherId && (
+                <SafetyMenu
+                  kind="thread"
+                  subjectId={open.id}
+                  person={{ id: open.otherId, name: open.otherName ?? nameOf(open.otherId) }}
+                  label={open.title}
+                  onBlocked={() => nav("/", { state: { stop: "chats" } })}
+                />
+              )}
             </header>
 
-            {open.kind === "event" && seat === "pending" && (
-              <p className="tnote">You have a seat held. {nameOf(threadWith(open))} shares the address once they confirm you.</p>
+            {open.eventId && seat === "pending" && (
+              <p className="tnote">You have a seat held. The host shares the address once they confirm you.</p>
             )}
-            {open.kind === "event" && seat === "confirmed" && (
+            {open.eventId && seat === "confirmed" && (
               <p className="tnote confirmed">You're confirmed. The address is on the event.</p>
             )}
 
             <div className="tbody">
-              {open.messages.map((m) => (
-                <div key={m.id} className={`bub${m.author_id === ME ? " mine" : ""}`}>
+              {thread.messages.map((m) => (
+                <div key={m.id} className={`bub${m.mine ? " mine" : ""}`}>
                   <p>{m.body}</p>
-                  <span className="bwhen">{stamp(m.created_at)}</span>
+                  <span className="bwhen">{stamp(m.sentAt)}</span>
                 </div>
               ))}
               <div ref={endRef} />
             </div>
 
-            {incomingRequest && (
+            {error && <p className="terror">{error}</p>}
+
+            {incomingRequest && !live && (
               <div className="treq">
-                <p className="t-caption">{nameOf(open.started_by)} wants to message you. They can't send anything else until you accept.</p>
+                <p className="t-caption">{open.otherName ?? "Someone"} wants to message you. They can't send anything else until you accept.</p>
                 <div className="trow">
                   <button className="btn btn-primary" onClick={() => acceptThread(open.id)}>Accept</button>
                   <button className="btn btn-ghost" onClick={() => { ignoreThread(open.id); nav("/chats"); }}>Ignore</button>
@@ -159,16 +172,20 @@ export default function Chats() {
               </div>
             )}
 
-            {!incomingRequest && (
+            {incomingRequest && live && (
+              <p className="tnote">{open.otherName ?? "They"} can't send anything else until you answer. Replying opens the thread; ignoring it closes nothing and costs you nothing.</p>
+            )}
+
+            {!(incomingRequest && !live) && (
               <form className="tcompose" onSubmit={submit}>
                 <input
                   value={draft}
                   onChange={(e) => setDraft(e.target.value)}
-                  placeholder={awaitingReply ? "Waiting for them to accept…" : "Message"}
+                  placeholder={awaitingReply ? "Waiting for them to answer…" : "Message"}
                   aria-label="Message"
-                  disabled={awaitingReply && open.messages.length > 0}
+                  disabled={sending || awaitingReply}
                 />
-                <button className="btn btn-primary btn-sm" disabled={!draft.trim()}>Send</button>
+                <button className="btn btn-primary btn-sm" disabled={!draft.trim() || sending}>Send</button>
               </form>
             )}
           </>

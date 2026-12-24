@@ -8,6 +8,9 @@ import {
 } from "../lib/social";
 import { useGate, useUserId } from "../lib/auth";
 import { decideSeat, takeSeat, useMySeats, useSeatRequests } from "../lib/seats";
+import { decideKapit, sendKapit, useKapits } from "../lib/kapits";
+import { openDm, openEventThread } from "../lib/messages";
+import { hasBackend } from "../lib/supabase";
 import { blockTarget } from "../lib/safety";
 import SafetyMenu from "./SafetyMenu";
 import { thumb, title, subtitle } from "./boardbits";
@@ -20,8 +23,21 @@ export default function DetailView({ item, center, onBack }: { item: MapItem; ce
   const mine = useMySeats();
   const asks = useSeatRequests();
   const [seatError, setSeatError] = useState<string | null>(null);
+  const kap = useKapits();
+  const [kapitError, setKapitError] = useState<string | null>(null);
+  const [kapitBusy, setKapitBusy] = useState(false);
   const social = useSocial();
   const c = { lng: center[0], lat: center[1] };
+
+  /** Run something that can fail, show why if it does, and keep the button quiet
+      while it is in flight. Shared by the kapit buttons and the thread ones. */
+  const run = async (fn: () => Promise<unknown>) => {
+    setKapitBusy(true);
+    setKapitError(null);
+    try { await fn(); kap.refresh(); }
+    catch (e) { setKapitError(e instanceof Error ? e.message : "That didn't go through."); }
+    finally { setKapitBusy(false); }
+  };
 
   const seats = item.kind === "event" && item.data.seats_total != null
     ? { total: item.data.seats_total, taken: item.data.seats_taken } : null;
@@ -52,11 +68,16 @@ export default function DetailView({ item, center, onBack }: { item: MapItem; ce
           {item.data.host_id !== ME && <button
             className="btn btn-outline btn-sm"
             style={{ marginLeft: "auto" }}
-            onClick={() => gate(() => {
+            onClick={() => gate(() => run(async () => {
               const e = item.data;
-              // a seat puts you in the event thread; without one it's a one-shot request
-              nav(`/chats/${social.seats[e.id] ? ensureEventThread(e.id) : ensureDm(e.host_id)}`);
-            })}
+              // a seat puts you in the event thread; without one it's a one-shot
+              // request, which the server caps at a single message
+              if (!hasBackend || !uid) {
+                nav(`/chats/${social.seats[e.id] ? ensureEventThread(e.id) : ensureDm(e.host_id)}`);
+                return;
+              }
+              nav(`/chats/${mine.seats[e.id] === "confirmed" ? await openEventThread(e.id) : await openDm(e.host_id)}`);
+            }))}
           >Message</button>}
         </div>
       )}
@@ -77,13 +98,18 @@ export default function DetailView({ item, center, onBack }: { item: MapItem; ce
         const hosting = mine.live ? e.host_id === uid : e.host_id === ME;
         const waiting = mine.live ? asks.requests.filter((r) => r.event_id === e.id) : [];
 
+        // In seed mode the thread id comes from the local store; live, the
+        // server makes it and checks that you are entitled to be in it.
+        const goToThread = () => run(async () =>
+          nav(`/chats/${mine.live ? await openEventThread(e.id) : ensureEventThread(e.id)}`));
+
         const sit = () => gate(async () => {
           setSeatError(null);
           if (!mine.live) { nav(`/chats/${sakay(e.id)}`); return; }
           try {
             const got = await takeSeat(e.id);
             mine.refresh();
-            if (got === "confirmed") nav(`/chats/${ensureEventThread(e.id)}`);
+            if (got === "confirmed") nav(`/chats/${await openEventThread(e.id)}`);
           } catch (err) {
             setSeatError(err instanceof Error ? err.message : "Could not take a seat.");
           }
@@ -125,13 +151,13 @@ export default function DetailView({ item, center, onBack }: { item: MapItem; ce
                     </div>
                   </div>
                 ) : (
-                  <button className="btn btn-outline btn-block" onClick={() => nav(`/chats/${ensureEventThread(e.id)}`)}>You're hosting — open the thread</button>
+                  <button className="btn btn-outline btn-block" disabled={kapitBusy} onClick={goToThread}>You're hosting — open the thread</button>
                 )}
               </>
             ) : seat === "sabit" ? (
               <button className="btn btn-outline btn-block" disabled>You're on the sabit list{mine.live ? "" : ` — #${sabitPlace(e.id)}`}</button>
             ) : seat === "confirmed" ? (
-              <button className="btn btn-outline btn-block" onClick={() => nav(`/chats/${ensureEventThread(e.id)}`)}>You're in — open the thread</button>
+              <button className="btn btn-outline btn-block" disabled={kapitBusy} onClick={goToThread}>You're in — open the thread</button>
             ) : seat === "declined" ? (
               <button className="btn btn-outline btn-block" disabled>{host} couldn't fit you in this time</button>
             ) : seat === "pending" ? (
@@ -152,10 +178,44 @@ export default function DetailView({ item, center, onBack }: { item: MapItem; ce
       {item.kind === "person" && (() => {
         const p = item.data;
         const first = p.display_name.split(" ")[0];
-        const k = social.kapits[p.id];
-        if (k === "mutual") return <button className="btn btn-primary btn-block" onClick={() => gate(() => nav(`/chats/${ensureDm(p.id)}`))}>Message {first}</button>;
-        if (k === "sent") return <button className="btn btn-outline btn-block" disabled>Kapit sent, waiting on {first}</button>;
-        return <button className="btn btn-primary btn-block" onClick={() => gate(() => kapit(p.id))}>Kapit {first}</button>;
+
+        // Without a backend the kapit is still the device-local one: one-sided,
+        // no request to answer. Everything below the fallback is the real thing.
+        if (!kap.live) {
+          const k = social.kapits[p.id];
+          if (k === "mutual") return <button className="btn btn-primary btn-block" onClick={() => gate(() => nav(`/chats/${ensureDm(p.id)}`))}>Message {first}</button>;
+          if (k === "sent") return <button className="btn btn-outline btn-block" disabled>Kapit sent, waiting on {first}</button>;
+          return <button className="btn btn-primary btn-block" onClick={() => gate(() => kapit(p.id))}>Kapit {first}</button>;
+        }
+
+        const tie = kap.ties[p.id];
+
+        return (
+          <>
+            {kapitError && <p className="seaterror">{kapitError}</p>}
+
+            {tie?.status === "accepted" ? (
+              <button
+                className="btn btn-primary btn-block"
+                disabled={kapitBusy}
+                onClick={() => run(async () => nav(`/chats/${await openDm(p.id)}`))}
+              >Message {first}</button>
+            ) : tie?.direction === "in" ? (
+              // They asked first. Answering here is the same call the Chats list makes.
+              <div className="kapitask">
+                <p className="t-caption">{first} wants to kapit you.</p>
+                <div className="kapitrow">
+                  <button className="btn btn-primary" disabled={kapitBusy} onClick={() => run(() => decideKapit(p.id, true))}>Kapit back</button>
+                  <button className="btn btn-ghost" disabled={kapitBusy} onClick={() => run(() => decideKapit(p.id, false))}>Not now</button>
+                </div>
+              </div>
+            ) : tie ? (
+              <button className="btn btn-outline btn-block" disabled>Kapit sent, waiting on {first}</button>
+            ) : (
+              <button className="btn btn-primary btn-block" disabled={kapitBusy} onClick={() => gate(() => run(() => sendKapit(p.id)))}>Kapit {first}</button>
+            )}
+          </>
+        );
       })()}
 
       {item.kind === "business" && (
