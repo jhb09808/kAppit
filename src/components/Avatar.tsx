@@ -1,3 +1,4 @@
+import { useState } from "react";
 import "./Avatar.css";
 
 /**
@@ -25,6 +26,8 @@ export default function Avatar({
   square?: boolean;
   className?: string;
 }) {
+  const [broken, setBroken] = useState(false);
+
   const style = {
     width: size,
     height: size,
@@ -33,12 +36,16 @@ export default function Avatar({
     borderRadius: square ? Math.round(size * 0.24) : "50%",
   };
 
-  if (photoUrl) {
+  // A photo can 404: a moderator removed it, an upload left an orphan, the
+  // bucket moved. Falling back to initials beats a broken-image glyph where a
+  // face should be, and this is the only place that has to know about it.
+  if (photoUrl && !broken) {
     return (
       <img
         className={`avatar ${className}`}
         style={style}
         src={photoUrl}
+        onError={() => setBroken(true)}
         // Decorative: the name is always beside it in the markup, so a screen
         // reader announcing it twice is noise.
         alt=""

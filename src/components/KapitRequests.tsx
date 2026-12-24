@@ -1,3 +1,4 @@
+import Avatar from "./Avatar";
 import { useState } from "react";
 import { decideKapit, useKapitRequests } from "../lib/kapits";
 import "./KapitRequests.css";
@@ -28,16 +29,13 @@ export default function KapitRequests() {
     }
   };
 
-  const initials = (name: string | null) =>
-    (name ?? "Kababayan").split(" ").map((s) => s[0]).join("").slice(0, 2).toUpperCase();
-
   return (
     <div className="kqwrap">
       <div className="kqsec">Kapit requests<span className="kqcount">{requests.length}</span></div>
       {error && <p className="kqerr">{error}</p>}
       {requests.map((r) => (
         <div key={r.person_id} className="kqrow">
-          <span className="kqav">{initials(r.display_name)}</span>
+          <Avatar name={r.display_name} photoUrl={r.photo_url} size={44} className="kqav" />
           <span className="kqmid">
             <span className="kqt">{r.display_name ?? "A kababayan"}</span>
             <span className="kqp">{r.region_ph ? `From ${r.region_ph}` : "Wants to kapit"}</span>

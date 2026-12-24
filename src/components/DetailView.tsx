@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import Avatar from "./Avatar";
 import type { MapItem } from "../lib/types";
 import { milesBetween } from "../lib/geo";
 import {
@@ -67,7 +68,7 @@ export default function DetailView({ item, center, onBack }: { item: MapItem; ce
 
       {item.kind === "event" && item.data.host && (
         <div className="hostrow">
-          <div className="av">{item.data.host.display_name.slice(0, 2).toUpperCase()}</div>
+          <Avatar name={item.data.host.display_name} photoUrl={item.data.host.photo_url} size={40} className="av" />
           <div className="hn">Konduktor: {item.data.host.display_name}<small>{item.data.host.is_verified ? "Verified · " : ""}{item.data.host.region_ph}</small></div>
           {item.data.host_id !== ME && <button
             className="btn btn-outline btn-sm"

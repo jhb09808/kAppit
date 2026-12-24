@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import Avatar from "../components/Avatar";
 import { byId, events, businesses, posts as seedPosts } from "../lib/seed";
 import { useKapits } from "../lib/kapits";
 import { useSettings } from "../lib/settings";
@@ -40,7 +41,7 @@ function PostCard({ p, onKapit }: { p: Post; onKapit: () => void }) {
   return (
     <article className="post">
       <div className="phead">
-        <div className="av">{a.display_name.slice(0, 2).toUpperCase()}</div>
+        <Avatar name={a.display_name} photoUrl={a.photo_url} size={40} className="av" />
         <div><div className="pn">{a.display_name}{a.is_verified && <span className="badge badge-verified">Verified</span>}</div><div className="pm">{a.region_ph} · {ago(p.created_at)}</div></div>
         <button className="more" aria-label="More">···</button>
       </div>
@@ -73,6 +74,7 @@ export default function Feed() {
   // nothing here. That is honest: an empty My kapits tab is the truth until the
   // posts write path lands, and better than two people who are not your kapits.
   const kap = useKapits();
+  const me = byId("p4");
   const kapits = useMemo(
     () => kap.live
       ? new Set(Object.entries(kap.ties).filter(([, t]) => t.status === "accepted").map(([id]) => id))
@@ -99,7 +101,9 @@ export default function Feed() {
       </header>
 
       <div className="composer">
-        <div className="av">JT</div>
+        {/* The composer shows whoever is signed in; "JT" was a seed person
+            hardcoded into the markup. */}
+        <Avatar name={me?.display_name} photoUrl={me?.photo_url} size={40} className="av" />
         <div className="cbox">
           <textarea rows={1} placeholder="Share something with kababayan nearby…" value={draft} onChange={(e) => setDraft(e.target.value)} onInput={(e) => { const t = e.currentTarget; t.style.height = "auto"; t.style.height = `${t.scrollHeight}px`; }} />
           <div className="ctools">
