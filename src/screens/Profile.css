@@ -45,7 +45,10 @@
 }
 .prophoto:hover .prophotobadge { background: var(--flan-600); }
 
-.prophotonote { margin: 8px 0 0; }
+/* The settings columns are a stretching grid, so an error here grew into a
+   280px block of red with one line of text at the top of it. */
+.prophotonote { margin: 8px 0 0; align-self: start; }
+.prophotonote.sierror { margin-bottom: 0; }
 .profoto-remove {
   background: none; border: 0; padding: 0; cursor: pointer;
   font: 500 12.5px var(--font-sans); color: var(--ink-faint);
