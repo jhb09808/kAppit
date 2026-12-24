@@ -63,3 +63,10 @@
 /* The consent line under the create-account button. */
 .siagree { margin: 14px 0 0; font: 400 12px/1.5 var(--font-sans); color: var(--ink-faint); text-align: center; }
 .siagree a { color: var(--ube); }
+
+/* The reason on the suspension screen. */
+.suspreason {
+  margin: 4px 0 0; padding: 12px 14px; text-align: left;
+  background: #fdf5f5; border: 1px solid #d9a3a3; border-radius: var(--radius-md);
+  font: 500 14px/1.5 var(--font-sans); color: #7d2118;
+}
