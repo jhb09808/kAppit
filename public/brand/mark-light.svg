@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="kAppit">
+  <title>kAppit</title>
+  <g fill="none" stroke-width="10" stroke-linecap="round">
+    <path d="M 56.79 50.16 A 20 20 0 1 1 39.40 37.05" stroke="#F7F2EA"/>
+    <path d="M 43.23 63.89 A 20 20 0 1 1 60.65 76.95" stroke="#F2A93B"/>
+  </g>
+  <circle cx="42.5" cy="21.5" r="7.5" fill="#F7F2EA"/>
+  <circle cx="57.5" cy="21.5" r="7.5" fill="#F2A93B"/>
+</svg>
