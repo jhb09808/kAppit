@@ -13,12 +13,13 @@ import "./Profile.css";
 const TYPES: PersonType[] = ["new_arrival", "friends", "dating", "cook", "student", "ate_kuya", "free_now", "konduktor"];
 
 /**
- * The picker. A file input styled as a button, because a bare file input
- * cannot be styled and every browser draws it differently.
+ * The picker, as two elements rather than one component.
+ *
+ * The circle belongs in the header beside the name; the line of text belongs
+ * under it. Returning both from one component put the text inside the flex
+ * header, which left the title about 140px wide on a phone.
  */
-function PhotoPicker({ name, url, onChange }: {
-  name: string; url: string | null; onChange: (u: string | null) => void;
-}) {
+function usePhotoPicker(name: string, url: string | null, onChange: (u: string | null) => void) {
   const uid = useUserId();
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
@@ -39,34 +40,45 @@ function PhotoPicker({ name, url, onChange }: {
     void run(async () => { onChange(await uploadPhoto(uid, file)); });
   };
 
-  return (
-    <div className="prophoto">
+  const button = (
+    <button
+      className="prophoto" disabled={busy || !uid}
+      aria-label={url ? "Change your photo" : "Add a photo"}
+      onClick={() => input.current?.click()}
+    >
       <Avatar name={name} photoUrl={url} size={64} className="proav" />
-      <div className="prophotoacts">
-        <input
-          ref={input} type="file" accept="image/jpeg,image/png,image/webp"
-          onChange={pick} hidden
-        />
-        <button className="btn btn-outline btn-sm" disabled={busy || !uid}
-                onClick={() => input.current?.click()}>
-          {busy ? "One moment…" : url ? "Change photo" : "Add a photo"}
-        </button>
-        {url && !busy && (
-          <button className="profoto-remove"
-                  onClick={() => uid && void run(async () => { await removePhoto(uid); onChange(null); })}>
-            Remove
-          </button>
+      <span className="prophotobadge" aria-hidden="true">
+        {busy ? "\u2026" : (
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               strokeWidth="2.2"><path d="M3 8h3l2-2.5h8L18 8h3v12H3z" /><circle cx="12" cy="13" r="3.4" /></svg>
         )}
-        {err && <p className="sierror">{err}</p>}
-        {!uid && <p className="t-caption">Sign in to add a photo.</p>}
-      </div>
-    </div>
+      </span>
+      <input ref={input} type="file" accept="image/jpeg,image/png,image/webp"
+             onChange={pick} hidden />
+    </button>
   );
+
+  const note =
+    err ? <p className="sierror prophotonote">{err}</p>
+    : !uid ? <p className="t-caption prophotonote">Sign in to add a photo.</p>
+    : busy ? <p className="t-caption prophotonote">Uploading\u2026</p>
+    : !url ? <p className="t-caption prophotonote">Tap the circle to add a photo.</p>
+    : (
+      <p className="prophotonote">
+        <button className="profoto-remove"
+                onClick={() => void run(async () => { await removePhoto(uid); onChange(null); })}>
+          Remove photo
+        </button>
+      </p>
+    );
+
+  return { button, note };
 }
 
 export default function Profile() {
   const nav = useNavigate();
   const { profile, photoUrl, setPhotoUrl, loading, live, saveState, placed, save } = useProfile();
+  const photo = usePhotoPicker(profile?.displayName ?? "", photoUrl, setPhotoUrl);
 
   if (loading || !profile) {
     return (
@@ -84,12 +96,13 @@ export default function Profile() {
     <div className="settings profile">
       <BackToMap />
       <header className="prohead">
-        <PhotoPicker name={profile.displayName} url={photoUrl} onChange={setPhotoUrl} />
+        {photo.button}
         <div className="proid">
           <h1 className="t-title">{named ? profile.displayName : "Your profile"}</h1>
           <p className="t-caption">{named ? sub : "Fill this in so kababayan know who's saying hello."}</p>
         </div>
       </header>
+      {photo.note}
 
       <section>
         <div className="t-label">About you</div>

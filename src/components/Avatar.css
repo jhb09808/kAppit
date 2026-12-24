@@ -7,9 +7,11 @@
   display: inline-grid;
   place-items: center;
   overflow: hidden;
-  background: var(--ube-100);
-  color: var(--ube);
-  font-family: var(--font-sans);
+  /* Variables, not a second class, so a caller can restyle a face without
+     having to out-specify .avatar.initials. */
+  background: var(--avatar-bg, var(--ube-100));
+  color: var(--avatar-fg, var(--ube));
+  font-family: var(--avatar-font, var(--font-sans));
   font-weight: 700;
   letter-spacing: .01em;
   line-height: 1;
@@ -23,7 +25,4 @@ img.avatar {
   color: transparent;
 }
 
-.avatar.initials {
-  /* ube on ube-100 is about 7:1, so the initials pass at every size. */
-  background: var(--ube-100);
-}
+/* ube on ube-100 is about 7:1, so the initials pass at every size. */
