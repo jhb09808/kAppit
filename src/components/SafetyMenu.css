@@ -17,3 +17,21 @@
 }
 .smpop button:hover { background: var(--abaca); }
 .smpop button.danger { color: var(--verm); }
+
+/* A failed block or unblock, said where the menu was. Silence here would read
+   as "blocked" when nothing happened, which is the worst way for this
+   particular feature to fail. */
+.smerr {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  margin: 6px 0 0;
+  max-width: 220px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--linen);
+  border: 1px solid var(--verm-600);
+  font: 400 12px/1.4 var(--font-sans);
+  color: var(--verm-600);
+  z-index: 40;
+}
