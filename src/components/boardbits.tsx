@@ -1,3 +1,4 @@
+import Avatar from "./Avatar";
 import type { MapItem } from "../lib/types";
 import { BUSINESS_CATEGORY_LABEL, EVENT_CATEGORY_LABEL, GLYPH, PERSON_TYPE_LABEL } from "./Icon";
 
@@ -28,12 +29,21 @@ export function thumbClass(it: MapItem) {
 }
 
 export function thumb(it: MapItem) {
+  // A person is a face; an event or a business is its category glyph.
+  if (it.kind === "person") {
+    return (
+      <Avatar
+        name={it.data.display_name}
+        photoUrl={it.data.photo_url}
+        size={44}
+        className={`thumb ${thumbClass(it)}`}
+      />
+    );
+  }
   return (
     <div
       className={`thumb ${thumbClass(it)}`}
-      dangerouslySetInnerHTML={it.kind === "person"
-        ? { __html: it.data.display_name.slice(0, 2).toUpperCase() }
-        : { __html: `<svg viewBox="0 0 24 24">${glyph(it)}</svg>` }}
+      dangerouslySetInnerHTML={{ __html: `<svg viewBox="0 0 24 24">${glyph(it)}</svg>` }}
     />
   );
 }

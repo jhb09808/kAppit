@@ -91,3 +91,7 @@
 @media (min-width: 760px) {
   .mdwrap { max-width: 720px; margin: 0 auto; }
 }
+
+/* The face belongs in the row: most reports about a person are about what
+   they look like on the map, and reading a name alone hides that. */
+.mdpmain > .avatar { margin-top: 2px; }

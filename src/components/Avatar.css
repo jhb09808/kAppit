@@ -1,0 +1,28 @@
+/* One class for every face in the app. Sizes come from the component as
+   inline styles, because a photo is used at a dozen sizes and a modifier
+   class per size is how a stylesheet gets long. */
+
+.avatar {
+  flex: 0 0 auto;
+  display: inline-grid;
+  place-items: center;
+  overflow: hidden;
+  /* Variables, not a second class, so a caller can restyle a face without
+     having to out-specify .avatar.initials. */
+  background: var(--avatar-bg, var(--ube-100));
+  color: var(--avatar-fg, var(--ube));
+  font-family: var(--avatar-font, var(--font-sans));
+  font-weight: 700;
+  letter-spacing: .01em;
+  line-height: 1;
+  user-select: none;
+}
+
+/* A photo that fails to load should not leave a broken-image glyph where a
+   face was. */
+img.avatar {
+  object-fit: cover;
+  color: transparent;
+}
+
+/* ube on ube-100 is about 7:1, so the initials pass at every size. */
