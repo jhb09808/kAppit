@@ -82,7 +82,12 @@ export default function FilterSheet({ value, regions, dating, resultCount, onCha
             <Chips options={regions.map((r) => [r, r] as [string, string])} selected={f.regions} onToggle={(v) => set({ regions: toggleIn(f.regions, v) })} />
             <p className="fshint">What they're here for</p>
             <Chips options={personTypes} selected={f.personTypes} onToggle={(v) => set({ personTypes: toggleIn(f.personTypes, v) })} />
-            <Switch label="Verified only" note="Hosts and members with ID on file" on={f.verifiedOnly} onToggle={() => set({ verifiedOnly: !f.verifiedOnly })} />
+            {/* The "Verified only" switch was here, subtitled "Hosts and
+                members with ID on file". No ID is collected anywhere and
+                nothing sets is_verified, so the switch promised a check that
+                does not exist and filtered everyone out. It comes back when
+                verification means something; `verifiedOnly` stays in the
+                filter type for that day. */}
           </section>
 
           {dating && (

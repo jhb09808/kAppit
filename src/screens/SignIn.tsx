@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   PROVIDER_LABEL, enabledProviders, sendPasswordReset, signInWithEmail,
   signInWithProvider, signUpWithEmail, type OAuthProvider,
@@ -135,6 +135,14 @@ export default function SignIn() {
               <button className="btn btn-primary btn-block" type="submit" disabled={busy}>
                 {busy ? "One moment…" : copy.action}
               </button>
+
+              {mode === "up" && (
+                <p className="siagree">
+                  Making an account means you agree to the{" "}
+                  <Link to="/terms">Terms of Service</Link> and the{" "}
+                  <Link to="/privacy">Privacy Policy</Link>.
+                </p>
+              )}
             </form>
 
             <div className="silinks">

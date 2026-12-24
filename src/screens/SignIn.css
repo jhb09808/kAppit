@@ -1,9 +1,14 @@
+/* Its own scroll container, because body is overflow: hidden for the map. The
+   box is centred with margin: auto rather than place-items: center, which
+   clips the top of anything taller than the viewport instead of letting it
+   scroll. The sign-up form in a short window is exactly that case. */
 .signin {
-  min-height: 100dvh; display: grid; place-items: center;
+  position: absolute; inset: 0; overflow-y: auto; display: grid;
   background: var(--linen); background-image: var(--weave); padding: 28px 0;
 }
 .sibox {
-  width: min(420px, 100%); padding: 0 max(20px, env(safe-area-inset-left, 0px));
+  width: min(420px, 100%); margin: auto;
+  padding: 0 max(20px, env(safe-area-inset-left, 0px));
   display: grid; justify-items: stretch; text-align: center;
 }
 .sikap { width: 112px; height: auto; justify-self: center; margin-bottom: 6px; }
@@ -54,3 +59,7 @@
 /* The one line under the age gate's field. Quieter than the lead paragraph
    above the form, and tight to the button it follows. */
 .sibox > .agenote { margin: 16px 0 0; font-size: 12px; line-height: 1.45; color: var(--ink-faint); }
+
+/* The consent line under the create-account button. */
+.siagree { margin: 14px 0 0; font: 400 12px/1.5 var(--font-sans); color: var(--ink-faint); text-align: center; }
+.siagree a { color: var(--ube); }
