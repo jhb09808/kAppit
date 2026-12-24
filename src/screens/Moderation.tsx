@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Avatar from "../components/Avatar";
+import BackToMap from "../components/BackToMap";
 import {
   hideEvent, loadReportedThread, removePersonPhoto, resolveReport, suspendPerson,
   unsuspendPerson, useIsModerator, useModeration,
@@ -185,6 +186,9 @@ export default function Moderation() {
 
   return (
     <div className="mdwrap">
+      {/* The queue had no way out at all for a moderator: the only Back was in
+          the not-a-moderator branch, and the Shell has no nav behind it. */}
+      <BackToMap />
       <header className="mdhead">
         <h1 className="t-title">Moderation</h1>
         <p className="t-caption">

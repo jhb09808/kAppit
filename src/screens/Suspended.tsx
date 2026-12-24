@@ -28,7 +28,7 @@ export default function Suspended({ standing }: { standing: Standing }) {
         <p className="t-caption agenote">
           If you think this is wrong, email{" "}
           <a href="mailto:kappit.help@gmail.com?subject=Suspension%20appeal">kappit.help@gmail.com</a>{" "}
-          and we will look again. Our <Link to="/terms">Terms of Service</Link> explain what we
+          and we will look again. Our <Link to="/terms" state={{ from: "/" }}>Terms of Service</Link> explain what we
           act on and how.
         </p>
 

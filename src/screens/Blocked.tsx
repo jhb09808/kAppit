@@ -3,7 +3,6 @@ import { useNavigate } from "react-router-dom";
 import { useSettings } from "../lib/settings";
 import { unblockPerson, useBlocks } from "../lib/safety";
 import { people } from "../lib/seed";
-import BackToMap from "../components/BackToMap";
 import "./Settings.css";
 
 /**
@@ -37,7 +36,9 @@ export default function Blocked() {
 
   return (
     <div className="settings">
-      <BackToMap />
+      {/* One way out, not two. This had a Back to map above a Back to You,
+          stacked in the corner. You is where this screen is reached from, and
+          You has its own way back to the map. */}
       <header className="shead">
         <button className="back" onClick={() => nav("/you")}>← You</button>
         <h1 className="t-title">Blocked people</h1>
