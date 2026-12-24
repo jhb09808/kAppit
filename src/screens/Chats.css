@@ -64,6 +64,13 @@
 .tnote.confirmed { background: color-mix(in srgb, var(--leaf) 16%, var(--linen)); }
 
 .tbody { flex: 1; min-height: 0; overflow-y: auto; padding: 18px 20px 10px; display: flex; flex-direction: column; gap: 10px; }
+/* A short thread sits on the compose box, the way every chat app does it, rather
+   than hanging from the top with a gap underneath. Done with an auto margin on
+   the first child rather than justify-content: flex-end, because flex-end on a
+   scrolling box cuts off the top of a thread once it overflows. An auto margin
+   resolves to zero when there is no free space, so a long thread scrolls
+   normally and a short one is pushed down. */
+.tbody > *:first-child { margin-top: auto; }
 
 .bub { max-width: min(560px, 78%); align-self: flex-start; background: var(--linen); border: 1px solid var(--line); border-radius: var(--radius-lg); border-bottom-left-radius: var(--radius-xs); padding: 10px 13px; }
 .bub p { margin: 0; font-size: 14.5px; line-height: 1.5; }
