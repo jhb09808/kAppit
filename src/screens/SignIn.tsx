@@ -4,6 +4,7 @@ import {
   PROVIDER_LABEL, enabledProviders, sendPasswordReset, signInWithEmail,
   signInWithProvider, signUpWithEmail, type OAuthProvider,
 } from "../lib/auth";
+import { EARLIEST_BIRTH_DATE, isAdult, todayISO } from "../lib/age";
 import { hasBackend } from "../lib/supabase";
 import "./SignIn.css";
 
@@ -27,6 +28,7 @@ export default function SignIn() {
   const [mode, setMode] = useState<Mode>("in");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [birthDate, setBirthDate] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState<string | null>(null);
@@ -46,8 +48,14 @@ export default function SignIn() {
       return run(async () => { await sendPasswordReset(email); setSent(`Check ${email} for the link.`); });
     }
     if (mode === "up") {
+      // Checked here so the answer is a sentence rather than a database error.
+      // handle_new_user checks it again, and that one is the gate.
+      if (!isAdult(birthDate)) {
+        setError("kAppit is for adults. You need to be 18 to make an account.");
+        return;
+      }
       return run(async () => {
-        await signUpWithEmail(email, password);
+        await signUpWithEmail(email, password, birthDate);
         setSent(`Check ${email} to confirm your account.`);
       });
     }
@@ -108,6 +116,16 @@ export default function SignIn() {
                     required minLength={8}
                     autoComplete={mode === "up" ? "new-password" : "current-password"}
                     placeholder={mode === "up" ? "At least 8 characters" : ""}
+                  />
+                </label>
+              )}
+
+              {mode === "up" && (
+                <label className="sifield">
+                  Date of birth
+                  <input
+                    type="date" value={birthDate} onChange={(e) => setBirthDate(e.target.value)}
+                    required min={EARLIEST_BIRTH_DATE} max={todayISO()} autoComplete="bday"
                   />
                 </label>
               )}
