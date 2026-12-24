@@ -3,54 +3,21 @@ import { supabase } from "./supabase";
 /**
  * Profile photos.
  *
- * Resized in the browser before anything is sent. A photo off a phone is four
- * or five megabytes and three thousand pixels wide, for a circle that renders
- * at forty-four. Uploading the original would cost the person their data
+ * What arrives here is already a 1024px square JPEG: PhotoCrop produced it
+ * from the part of the image the person chose. A photo off a phone is four or
+ * five megabytes and three thousand pixels wide, for a circle that renders at
+ * forty-four, so uploading the original would cost the person their data
  * allowance, cost the bucket its quota, and cost every viewer of the map a
  * slow pin.
  *
- * The bucket caps uploads at two megabytes, which is comfortably above what
- * comes out of here and well under an unresized original, so anything that
- * reaches the cap did not come through this file.
+ * The bucket caps uploads at two megabytes, comfortably above what the crop
+ * produces and well under an unresized original, so anything that reaches the
+ * cap did not come through our code.
  */
 
-const MAX_EDGE = 1024;
-const QUALITY = 0.85;
 const BUCKET = "avatars";
 
 export class PhotoError extends Error {}
-
-/** Square, centre-cropped, at most MAX_EDGE on a side. Everything that shows a
- *  photo shows it in a circle or a rounded square, so cropping here means the
- *  stored file is the thing people actually see. */
-async function shrink(file: File): Promise<Blob> {
-  if (!file.type.startsWith("image/")) {
-    throw new PhotoError("That is not an image.");
-  }
-
-  // from-image applies the EXIF rotation, so a photo taken sideways does not
-  // arrive sideways.
-  const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" })
-    .catch(() => { throw new PhotoError("That image could not be opened."); });
-
-  const edge = Math.min(bitmap.width, bitmap.height);
-  const size = Math.min(edge, MAX_EDGE);
-  const sx = (bitmap.width - edge) / 2;
-  const sy = (bitmap.height - edge) / 2;
-
-  const canvas = document.createElement("canvas");
-  canvas.width = size;
-  canvas.height = size;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) throw new PhotoError("This browser cannot resize images.");
-  ctx.drawImage(bitmap, sx, sy, edge, edge, 0, 0, size, size);
-  bitmap.close();
-
-  const blob = await new Promise<Blob | null>((res) =>
-    canvas.toBlob(res, "image/jpeg", QUALITY));
-  if (!blob) throw new PhotoError("That image could not be processed.");
-  return blob;
-}
 
 /** The object path out of a public URL, or null if it is not one of ours. */
 function pathOf(url: string | null): string | null {
@@ -69,10 +36,9 @@ function pathOf(url: string | null): string | null {
  * is an orphaned file when the last step fails, which is rubbish rather than
  * breakage.
  */
-export async function uploadPhoto(userId: string, file: File): Promise<string> {
+export async function uploadPhoto(userId: string, blob: Blob): Promise<string> {
   if (!supabase) throw new PhotoError("No backend configured.");
 
-  const blob = await shrink(file);
   const name = `${crypto.randomUUID()}.jpg`;
   const path = `${userId}/${name}`;
 

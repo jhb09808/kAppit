@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import BackToMap from "../components/BackToMap";
 import Avatar from "../components/Avatar";
+import PhotoCrop, { loadImage } from "../components/PhotoCrop";
 import { useProfile } from "../lib/profile";
 import { useUserId } from "../lib/auth";
 import { removePhoto, uploadPhoto } from "../lib/photo";
@@ -24,6 +25,9 @@ function usePhotoPicker(name: string, url: string | null, onChange: (u: string |
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  // The picked image, waiting to be positioned. Held as a bitmap rather than a
+  // File so the crop sheet never has to decode it a second time.
+  const [pending, setPending] = useState<ImageBitmap | null>(null);
 
   const run = async (fn: () => Promise<void>) => {
     setBusy(true); setErr(null);
@@ -37,8 +41,25 @@ function usePhotoPicker(name: string, url: string | null, onChange: (u: string |
     // Clearing the input means picking the same file twice still fires.
     e.target.value = "";
     if (!file || !uid) return;
-    void run(async () => { onChange(await uploadPhoto(uid, file)); });
+    setErr(null);
+    loadImage(file).then(setPending).catch((x: Error) => setErr(x.message));
   };
+
+  const close = () => { pending?.close(); setPending(null); };
+
+  const sheet = pending && (
+    <PhotoCrop
+      bitmap={pending}
+      busy={busy}
+      onCancel={close}
+      onConfirm={(blob) => {
+        void run(async () => {
+          onChange(await uploadPhoto(uid!, blob));
+          close();
+        });
+      }}
+    />
+  );
 
   const button = (
     <button
@@ -72,7 +93,7 @@ function usePhotoPicker(name: string, url: string | null, onChange: (u: string |
       </p>
     );
 
-  return { button, note };
+  return { button, note, sheet };
 }
 
 export default function Profile() {
@@ -103,6 +124,7 @@ export default function Profile() {
         </div>
       </header>
       {photo.note}
+      {photo.sheet}
 
       <section>
         <div className="t-label">About you</div>
