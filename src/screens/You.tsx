@@ -2,12 +2,14 @@ import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import BackToMap from "../components/BackToMap";
 import Avatar from "../components/Avatar";
+import GalleryEditor from "../components/GalleryEditor";
 import PhotoCrop, { loadImage } from "../components/PhotoCrop";
 import { Icon, PERSON_TYPE_LABEL } from "../components/Icon";
 import { useAuth, signOut, useUserId } from "../lib/auth";
 import { useProfile } from "../lib/profile";
 import { removePhoto, uploadPhoto } from "../lib/photo";
 import { useBlocks } from "../lib/safety";
+import { PROVINCES, fromLine, isProvince } from "../lib/ph";
 import { useSettings } from "../lib/settings";
 import { hasBackend } from "../lib/supabase";
 import type { PersonType } from "../lib/types";
@@ -150,7 +152,7 @@ export default function You() {
   }
 
   const named = profile.displayName.trim().length > 0;
-  const sub = [PERSON_TYPE_LABEL[profile.primaryType], profile.regionPh.trim()]
+  const sub = [PERSON_TYPE_LABEL[profile.primaryType], fromLine(profile.regionPh, profile.cityPh)]
     .filter(Boolean).join(" · ");
 
   // Live, the blocked list comes from the database; on the demo build there is
@@ -181,9 +183,22 @@ export default function You() {
                  placeholder="Jerome B." maxLength={40} />
         </label>
         <label className="profld">
-          <span>Where you're from <i>in the Philippines</i></span>
-          <input value={profile.regionPh} onChange={(e) => save({ regionPh: e.target.value })}
-                 placeholder="Camarines Sur" maxLength={40} />
+          <span>Province <i>in the Philippines</i></span>
+          <select value={profile.regionPh} onChange={(e) => save({ regionPh: e.target.value })}>
+            <option value="">Pick a province</option>
+            {/* Typed before the list existed, so it is not on it. Shown rather
+                than dropped, because losing what someone wrote about where
+                they are from is worse than an odd entry in a menu. */}
+            {profile.regionPh && !isProvince(profile.regionPh) && (
+              <option value={profile.regionPh}>{profile.regionPh}</option>
+            )}
+            {PROVINCES.map((p) => <option key={p} value={p}>{p}</option>)}
+          </select>
+        </label>
+        <label className="profld">
+          <span>City or town <i>optional</i></span>
+          <input value={profile.cityPh} onChange={(e) => save({ cityPh: e.target.value })}
+                 placeholder="Pili" maxLength={40} />
         </label>
         <label className="profld">
           <span>A line about you <i>optional</i></span>
@@ -203,6 +218,11 @@ export default function You() {
             </button>
           ))}
         </div>
+      </section>
+
+      <section>
+        <div className="t-label">Your photos</div>
+        <GalleryEditor />
       </section>
 
       <section>

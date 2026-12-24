@@ -21,6 +21,7 @@ import { useSettings, type Settings } from "./settings";
 export interface ProfileFields {
   displayName: string;
   regionPh: string;
+  cityPh: string;
   bio: string;
   primaryType: PersonType;
   visible: boolean;
@@ -30,26 +31,26 @@ export interface ProfileFields {
 }
 
 const FROM_SETTINGS = (s: Settings): ProfileFields => ({
-  displayName: s.displayName, regionPh: s.regionPh, bio: s.bio, primaryType: s.primaryType,
+  displayName: s.displayName, regionPh: s.regionPh, cityPh: s.cityPh ?? "", bio: s.bio, primaryType: s.primaryType,
   visible: s.visible, openToFriends: s.openToFriends, openToDating: s.openToDating, privacyBand: s.privacyBand,
 });
 
 /** ProfileFields names on the left, the column names the database uses on the right. */
 const COLUMN: Record<keyof ProfileFields, string> = {
-  displayName: "display_name", regionPh: "region_ph", bio: "bio", primaryType: "primary_type",
+  displayName: "display_name", regionPh: "region_ph", cityPh: "city_ph", bio: "bio", primaryType: "primary_type",
   visible: "is_visible", openToFriends: "open_to_friends", openToDating: "open_to_dating",
   privacyBand: "privacy_band",
 };
 
 interface Row {
-  display_name: string | null; region_ph: string | null; bio: string | null;
+  display_name: string | null; region_ph: string | null; city_ph: string | null; bio: string | null;
   primary_type: PersonType; is_visible: boolean; open_to_friends: boolean;
   open_to_dating: boolean; privacy_band: number; exact_location: unknown;
   photo_url: string | null;
 }
 
 const fromRow = (r: Row): ProfileFields => ({
-  displayName: r.display_name ?? "", regionPh: r.region_ph ?? "", bio: r.bio ?? "",
+  displayName: r.display_name ?? "", regionPh: r.region_ph ?? "", cityPh: r.city_ph ?? "", bio: r.bio ?? "",
   primaryType: r.primary_type, visible: r.is_visible, openToFriends: r.open_to_friends,
   openToDating: r.open_to_dating, privacyBand: r.privacy_band ?? 0,
 });
@@ -77,7 +78,7 @@ export function useProfile() {
     let alive = true;
     setLoading(true);
     supabase.from("profiles")
-      .select("display_name, region_ph, bio, primary_type, is_visible, open_to_friends, open_to_dating, privacy_band, exact_location, photo_url")
+      .select("display_name, region_ph, city_ph, bio, primary_type, is_visible, open_to_friends, open_to_dating, privacy_band, exact_location, photo_url")
       .eq("id", uid).single()
       .then(({ data, error }) => {
         if (!alive) return;

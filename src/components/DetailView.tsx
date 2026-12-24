@@ -13,6 +13,7 @@ import { decideKapit, sendKapit, useKapits } from "../lib/kapits";
 import { openDm, openEventThread } from "../lib/messages";
 import { hasBackend } from "../lib/supabase";
 import { blockTarget } from "../lib/safety";
+import ProfileCard from "./ProfileCard";
 import SafetyMenu from "./SafetyMenu";
 import { thumb, title, subtitle } from "./boardbits";
 
@@ -65,6 +66,13 @@ export default function DetailView({ item, center, onBack }: { item: MapItem; ce
         />
       </div>
       <p className="dbody">{item.kind === "person" ? item.data.bio : item.data.description}</p>
+
+      {/* Town and photos: behind the kapit, so this is either the goods or the
+          reason to ask. Above the kapit button on purpose, because it is the
+          argument for pressing it. */}
+      {item.kind === "person" && (
+        <ProfileCard userId={item.data.id} firstName={item.data.display_name.split(" ")[0]} />
+      )}
 
       {item.kind === "event" && item.data.host && (
         <div className="hostrow">
