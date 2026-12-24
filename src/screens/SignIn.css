@@ -50,3 +50,7 @@
 
 .siskip { background: none; border: 0; cursor: pointer; margin-top: 26px; font: 500 13px var(--font-sans); color: var(--ink-faint); }
 .siskip:hover { color: var(--ink); }
+
+/* The one line under the age gate's field. Quieter than the lead paragraph
+   above the form, and tight to the button it follows. */
+.sibox > .agenote { margin: 16px 0 0; font-size: 12px; line-height: 1.45; color: var(--ink-faint); }
