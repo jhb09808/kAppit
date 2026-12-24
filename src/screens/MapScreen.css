@@ -98,6 +98,11 @@
 /* these act on the map, so they step aside once the sheet covers it */
 .mapscreen[data-detent="half"] .mapctrls,
 .mapscreen[data-detent="full"] .mapctrls { opacity: 0; pointer-events: none; transform: translateY(14px); }
+/* A card open at peek puts the sheet's header, and with it the ··· safety menu,
+   exactly where these controls sit, and the controls win the hit test. Report
+   and block are the last things that should be unreachable, so the controls
+   stand down whenever a card is open. */
+.mapscreen[data-detail="true"] .mapctrls { opacity: 0; pointer-events: none; transform: translateY(14px); }
 .mapctrl {
   width: 44px; height: 44px; border-radius: 50%; background: var(--linen);
   border: 1px solid var(--line); display: grid; place-items: center;
@@ -119,5 +124,8 @@
 @media (min-width: 1100px) {
   .mapctrls { bottom: calc(var(--safe-b) + 48px); }
   /* the handrail is a sidebar up here and never covers the map */
-  .mapscreen[data-detent] .mapctrls { opacity: 1; pointer-events: auto; transform: none; }
+  /* Wide enough for the sheet to sit beside the map rather than over it, so
+     nothing overlaps and the controls can stay. */
+  .mapscreen[data-detent] .mapctrls,
+  .mapscreen[data-detail="true"] .mapctrls { opacity: 1; pointer-events: auto; transform: none; }
 }

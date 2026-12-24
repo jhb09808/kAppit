@@ -7,7 +7,7 @@ import {
   openSabitList, sabit, sabitIsOpen, sabitPlace, sakay, useSocial,
 } from "../lib/social";
 import { useGate, useUserId } from "../lib/auth";
-import { decideSeat, takeSeat, useMySeats, useSeatRequests } from "../lib/seats";
+import { decideSeat, setSabitOpen, takeSeat, useMySeats, useSeatRequests } from "../lib/seats";
 import { decideKapit, sendKapit, useKapits } from "../lib/kapits";
 import { openDm, openEventThread } from "../lib/messages";
 import { hasBackend } from "../lib/supabase";
@@ -26,6 +26,10 @@ export default function DetailView({ item, center, onBack }: { item: MapItem; ce
   const kap = useKapits();
   const [kapitError, setKapitError] = useState<string | null>(null);
   const [kapitBusy, setKapitBusy] = useState(false);
+  /** Optimistic echo of the event's sabit_open. The feed is refetched on its own
+      schedule, so without this the host taps "Open the sabit list" and the
+      question sits there unanswered until something else reloads the event. */
+  const [sabitEcho, setSabitEcho] = useState<boolean | null>(null);
   const social = useSocial();
   const c = { lng: center[0], lat: center[1] };
 
@@ -98,6 +102,13 @@ export default function DetailView({ item, center, onBack }: { item: MapItem; ce
         const hosting = mine.live ? e.host_id === uid : e.host_id === ME;
         const waiting = mine.live ? asks.requests.filter((r) => r.event_id === e.id) : [];
 
+        // needsSabitDecision and sabitIsOpen both test against ME, the seed
+        // store's hardcoded id, so they are only right when signed out.
+        const queueOpen = mine.live ? (sabitEcho ?? e.sabit_open) : sabitIsOpen(e, social);
+        const askSabit = mine.live
+          ? (hosting && e.seats_total != null && e.seats_taken >= e.seats_total && !queueOpen && sabitEcho === null)
+          : needsSabitDecision(e, social);
+
         // In seed mode the thread id comes from the local store; live, the
         // server makes it and checks that you are entitled to be in it.
         const goToThread = () => run(async () =>
@@ -142,12 +153,18 @@ export default function DetailView({ item, center, onBack }: { item: MapItem; ce
                     ))}
                   </div>
                 )}
-                {needsSabitDecision(e, social) ? (
+                {askSabit ? (
                   <div className="sabitask">
                     <p className="t-caption">Your table is full. Open a sabit list so people can wait for a seat?</p>
                     <div className="sabitrow">
-                      <button className="btn btn-host" onClick={() => openSabitList(e.id)}>Open the sabit list</button>
-                      <button className="btn btn-ghost" onClick={() => closeSabitList(e.id)}>Not this time</button>
+                      <button className="btn btn-host" disabled={kapitBusy} onClick={() => run(async () => {
+                        if (mine.live) { await setSabitOpen(e.id, true); setSabitEcho(true); mine.refresh(); }
+                        else openSabitList(e.id);
+                      })}>Open the sabit list</button>
+                      <button className="btn btn-ghost" disabled={kapitBusy} onClick={() => run(async () => {
+                        if (mine.live) { await setSabitOpen(e.id, false); setSabitEcho(false); mine.refresh(); }
+                        else closeSabitList(e.id);
+                      })}>Not this time</button>
                     </div>
                   </div>
                 ) : (
@@ -155,7 +172,7 @@ export default function DetailView({ item, center, onBack }: { item: MapItem; ce
                 )}
               </>
             ) : seat === "sabit" ? (
-              <button className="btn btn-outline btn-block" disabled>You're on the sabit list{mine.live ? "" : ` — #${sabitPlace(e.id)}`}</button>
+              <button className="btn btn-outline btn-block" disabled>You're on the sabit list — #{mine.live ? (mine.places[e.id] ?? "?") : sabitPlace(e.id)}</button>
             ) : seat === "confirmed" ? (
               <button className="btn btn-outline btn-block" disabled={kapitBusy} onClick={goToThread}>You're in — open the thread</button>
             ) : seat === "declined" ? (
@@ -163,8 +180,12 @@ export default function DetailView({ item, center, onBack }: { item: MapItem; ce
             ) : seat === "pending" ? (
               <button className="btn btn-sakay btn-block" disabled>Waiting for {host} to confirm</button>
             ) : full ? (
-              sabitIsOpen(e, social)
-                ? <button className="btn btn-outline btn-block" onClick={() => gate(() => sabit(e.id))}>Join the sabit list</button>
+              queueOpen
+                ? <button className="btn btn-outline btn-block" disabled={kapitBusy} onClick={() => gate(() => run(async () => {
+                    if (!mine.live) { sabit(e.id); return; }
+                    await takeSeat(e.id);
+                    mine.refresh();
+                  }))}>Join the sabit list</button>
                 : <button className="btn btn-outline btn-block" disabled>This one's full</button>
             ) : (
               <button className="btn btn-sakay btn-block" onClick={sit}>
