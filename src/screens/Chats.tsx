@@ -93,7 +93,7 @@ export default function Chats() {
   return (
     <div className={`chatscreen${open ? " reading" : ""}`}>
       <aside className="chatlist">
-        <header className="chead"><BackToMap stop="chats" /><h2 className="t-title">Chats</h2></header>
+        <header className="chead"><BackToMap /><h2 className="t-title">Chats</h2></header>
 
         <KapitRequests />
 

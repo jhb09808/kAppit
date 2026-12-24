@@ -55,7 +55,7 @@ export default function Events() {
 
   return (
     <div className="events">
-      <BackToMap stop="tonight" />
+      <BackToMap />
       <header className="ehead">
         <h1 className="t-title">Events</h1>
         <button className="btn btn-host btn-sm" onClick={() => setSheet("pick")}>

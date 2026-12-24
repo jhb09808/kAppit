@@ -17,7 +17,7 @@ import PersonCard from "./PersonCard";
 import SafetyMenu from "./SafetyMenu";
 import { thumb, title, subtitle } from "./boardbits";
 
-/** One thing, opened. Lifted out of Handrail unchanged so the sheet shell stays readable. */
+/** One thing, opened. Lives inside the board, in place of the list. */
 export default function DetailView({ item, center, onBack }: { item: MapItem; center: [number, number]; onBack: () => void }) {
   const nav = useNavigate();
   const gate = useGate();

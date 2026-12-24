@@ -1,6 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import Shell from "./components/Shell";
 import MapScreen from "./screens/MapScreen";
+import Tonight from "./screens/Tonight";
 import Welcome from "./screens/Welcome";
 import Events from "./screens/Events";
 import Chats from "./screens/Chats";
@@ -23,6 +24,7 @@ export default function App() {
         <Route path="/terms" element={<Legal doc="terms" />} />
         <Route element={<Shell />}>
           <Route path="/" element={<MapScreen />} />
+          <Route path="/tonight" element={<Tonight />} />
           <Route path="/events" element={<Events />} />
             <Route path="/chats" element={<Chats />} />
           <Route path="/chats/:id" element={<Chats />} />

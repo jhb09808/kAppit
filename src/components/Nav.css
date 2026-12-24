@@ -1,22 +1,54 @@
+/* The nav: a floating pill on phone, a left rail on desktop.
+   
+   A full-width bar with a hairline on top is a browser chrome convention: it
+   reads as part of the device rather than part of the app, and it cuts a hard
+   line across the bottom of every screen. Floating it clear of the edges
+   keeps the content feeling like one continuous surface that the nav sits
+   over, which is what the references do. */
 .nav {
-  position: absolute; left: 0; right: 0; bottom: 0; z-index: 50;
-  height: calc(var(--nav-h) + var(--safe-b)); padding-bottom: var(--safe-b);
-  background: var(--linen); border-top: 1px solid var(--line);
-  display: flex; justify-content: space-around; align-items: center;
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: calc(10px + var(--safe-b));
+  z-index: 50;
+  height: 58px;
+  background: var(--linen);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-pill);
+  box-shadow: 0 8px 26px rgba(42, 31, 61, .13), 0 2px 6px rgba(42, 31, 61, .05);
+  display: flex;
+  align-items: center;
+  padding: 0 6px;
 }
 .brandmark { display: none; }
+
 .nv {
-  display: flex; flex-direction: column; align-items: center; gap: 5px; flex: 1;
-  font: 700 9.5px var(--font-sans); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-faint);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 3px;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 46px;
+  border-radius: var(--radius-pill);
+  font: 700 9px var(--font-sans);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  transition: background .18s, color .18s;
 }
-.nv.active { color: var(--ube); }
+/* The active one is a filled pill rather than a colour change alone, so you
+   can see where you are without reading. */
+.nv.active { color: var(--ube-700); background: var(--ube-100); }
 
 @media (min-width: 1100px) {
   .nav {
-    position: relative; height: auto; padding: 22px 0 24px; flex-direction: column; justify-content: flex-start; gap: 8px;
-    border-top: none; border-right: 1px solid var(--line);
+    position: relative; left: auto; right: auto; bottom: auto;
+    height: auto; padding: 22px 0 24px;
+    flex-direction: column; justify-content: flex-start; gap: 8px;
+    background: var(--linen);
+    border: none; border-right: 1px solid var(--line);
+    border-radius: 0;
+    box-shadow: none;
   }
   .brandmark { display: grid; place-items: center; width: 44px; height: 44px; margin-bottom: 18px; }
-  .nv { flex: 0 0 auto; width: 64px; padding: 10px 0; border-radius: var(--radius-lg); }
-  .nv.active { background: var(--ube-100); }
+  .nv { flex: 0 0 auto; width: 64px; height: auto; padding: 10px 0; border-radius: var(--radius-lg); font-size: 9.5px; }
 }

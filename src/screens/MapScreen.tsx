@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import MapView, { type LocStatus, type Located } from "../components/MapView";
-import Handrail, { type Detent, type Stop } from "../components/Handrail";
+import Board from "../components/Board";
 import { BUSINESS_CATEGORY_LABEL, EVENT_CATEGORY_LABEL, Icon, PERSON_TYPE_LABEL, Wordmark } from "../components/Icon";
 import { HOME } from "../lib/seed";
 import { useUserId } from "../lib/auth";
@@ -78,11 +78,11 @@ export default function MapScreen() {
     [feed.items, uid],
   );
   const [filters, setFilters] = useState<Set<Filter>>(new Set(["all"]));
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  /** A full screen can hand you back to a particular stop, with the sheet already open. */
-  const handedBack = (useLocation().state as { stop?: Stop } | null)?.stop;
-  const [detent, setDetent] = useState<Detent>(handedBack ? "half" : "peek");
-  const [stop, setStop] = useState<Stop>(handedBack ?? "near");
+  /** Tonight hands an item back here to be opened, since the map is where a
+   *  thing opens and the board under it is where it is read. */
+  const handedBack = (useLocation().state as { open?: string } | null)?.open ?? null;
+  const [selectedId, setSelectedId] = useState<string | null>(handedBack);
+
   const [q, setQ] = useState("");
   const [adv, setAdv] = useState<AdvFilters>(NO_FILTERS);
   const [sheet, setSheet] = useState(false);
@@ -132,25 +132,23 @@ export default function MapScreen() {
     : filters.has("near") ? "Within 1 mile of you"
     : "See who's near you tonight";
 
-  // starting a search should reveal the results on a phone, but not fight you if you close it
+  // Starting a search used to haul the sheet open. The board is always
+  // visible now, so the only thing worth doing is clearing whatever was
+  // opened, which would otherwise sit over the results.
   const hadQuery = useRef(false);
-  useEffect(() => { if (query && !hadQuery.current) { setStop("near"); setDetent("full"); } hadQuery.current = !!query; }, [query]);
+  useEffect(() => { if (query && !hadQuery.current) setSelectedId(null); hadQuery.current = !!query; }, [query]);
 
   const onSelect = useCallback((id: string | null) => setSelectedId(id), []);
 
   return (
-    <div className="mapscreen" data-detent={detent} data-detail={selectedId ? "true" : undefined}>
-      <Handrail
+    <div className="mapscreen" data-detail={selectedId ? "true" : undefined}>
+      <Board
         items={shown}
         feed={feed.status}
         feedError={feed.status === "error" ? feed.message : undefined}
         center={center}
         heading={heading}
         selectedId={selectedId}
-        detent={detent}
-        stop={stop}
-        onDetentChange={(d) => { setDetent(d); if (d !== "peek") setPriv(false); }}
-        onStopChange={(s) => { setStop(s); if (detent === "peek") { setDetent("half"); setPriv(false); } }}
         onSelect={onSelect}
       />
       <main className="mapmain">
@@ -160,7 +158,7 @@ export default function MapScreen() {
           selectedId={selectedId}
           viewerOptedIntoDating={settings.openToDating}
           wantLocation={wantLocation}
-          onSelect={(id) => { setSelectedId(id); setStop("near"); setDetent("full"); }}
+          onSelect={(id) => { setSelectedId(id); setPriv(false); }}
           onLocation={onLocation}
           selfPin={map.visible && me ? jitter("me", me.lng, me.lat, map.privacyBand) : null}
           preview={priv && me ? {

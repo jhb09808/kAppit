@@ -1,27 +1,22 @@
-/* The handrail: a bottom sheet on phone, a floating card on tablet, a sidebar on desktop. */
-.handrail {
-  position: absolute; left: 0; right: 0; bottom: calc(var(--nav-h) + var(--safe-b)); z-index: 40;
-  background: var(--ube); border-radius: var(--radius-xl) var(--radius-xl) 0 0; box-shadow: var(--shadow-sheet);
-  max-height: min(660px, 84dvh); display: flex; flex-direction: column;
-  transform: translateY(calc(100% - var(--peek-h))); transition: transform .42s cubic-bezier(.22, 1, .36, 1);
+/* The board: what is near you, under the map on a phone and beside it on a
+   desktop. No longer a sheet, so no transform, no detents and no grip. */
+.board {
+  background: var(--linen);
+  /* Rounded over the map and lifted slightly onto it, so the board reads as a
+     card resting on the ground rather than as the bottom half of a split
+     screen. The shadow does the separating; there is no border to cut a hard
+     line across the phone. */
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  margin-top: -18px;
+  box-shadow: 0 -6px 20px rgba(42, 31, 61, .09);
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
 }
-/* peek shows the stops rail and one line; half is the working height; full is everything */
-.handrail.d-peek { transform: translateY(calc(100% - var(--peek-h))); }
-.handrail.d-half { transform: translateY(46%); }
-.handrail.d-full, .handrail.detail { transform: translateY(0); }
 
-.grip { padding: 8px 0 3px; display: flex; justify-content: center; cursor: grab; }
-.grip i { width: 42px; height: 4.5px; border-radius: 999px; background: rgba(255, 255, 255, .45); }
-.phead {
-  display: flex; align-items: center; gap: 9px; padding: 0 18px 16px; color: #fff; cursor: pointer;
-  background-image: var(--weave);
-}
-.phead h3 { font: 400 19px/1.15 var(--font-serif); }
-.phead .cnt { font: 700 10.5px/1 var(--font-sans); letter-spacing: .1em; color: var(--ink); background: var(--flan); border-radius: var(--radius-xs); padding: 3px 8px; }
-.phead .chev { margin-left: auto; color: rgba(255, 255, 255, .75); transition: transform .38s; }
-.handrail.open .chev { transform: rotate(180deg); }
-
-.pbody { background: var(--linen); overflow-y: auto; flex: 1; min-height: 0; }
+.pbody { background: var(--linen); overflow-y: auto; flex: 1; min-height: 0; -webkit-overflow-scrolling: touch; }
 .list { padding: 14px; display: flex; flex-direction: column; gap: 8px; }
 .row { display: flex; gap: 12px; align-items: center; padding: 11px; border-radius: var(--radius-lg); cursor: pointer; border: 1px solid transparent; transition: .16s; }
 .row:hover { background: var(--abaca); border-color: var(--line); }
@@ -57,21 +52,20 @@
 
 /* tablet: floating card */
 @media (min-width: 768px) {
-  .handrail { left: 16px; right: auto; width: var(--panel-w); bottom: calc(var(--nav-h) + var(--safe-b) + 16px); border-radius: var(--radius-xl); max-height: calc(100dvh - var(--nav-h) - 150px); }
+  .board { width: var(--panel-w); }
 }
 
 /* desktop: permanent sidebar (the shell places it in the grid) */
 @media (min-width: 1100px) {
-  .handrail { position: relative; left: auto; right: auto; bottom: auto; width: auto; max-height: none; min-height: 0; border-radius: 0; transform: none !important; box-shadow: none; border-right: 1px solid var(--line); background: var(--linen); }
-  .grip { display: none; }
+  .board { width: auto; border-radius: 0; margin-top: 0; box-shadow: none; border-right: 1px solid var(--line); background: var(--linen); }
   .phead { cursor: default; padding: 22px 20px 16px; background: var(--ube); }
   .phead .chev { display: none; }
 }
 
 /* nothing matched the search or the filters */
-.handrail .empty { display: grid; justify-items: center; text-align: center; gap: 6px; padding: 34px 26px 42px; }
-.handrail .empty img { width: 96px; height: auto; opacity: .9; margin-bottom: 4px; }
-.handrail .empty .t-caption { max-width: 30ch; }
+.board .empty { display: grid; justify-items: center; text-align: center; gap: 6px; padding: 34px 26px 42px; }
+.board .empty img { width: 96px; height: auto; opacity: .9; margin-bottom: 4px; }
+.board .empty .t-caption { max-width: 30ch; }
 
 /* the directions button is a real link */
 .detailview a.btn { text-decoration: none; }
@@ -88,26 +82,12 @@
 .kapitrow { display: flex; gap: 10px; flex-wrap: wrap; }
 .kapitrow .btn { flex: 1; min-width: 130px; }
 
-/* ── the stops rail: this is the navigation now ───────────────── */
-.stops {
-  display: flex; align-items: center; gap: 20px; flex: 0 0 auto;
-  padding: 2px 16px 0; background: var(--ube); color: var(--on-ube, #fff);
-}
-.stop {
-  background: none; border: 0; cursor: pointer; position: relative;
-  font: 400 19px/1 var(--font-serif); color: rgba(255, 255, 255, .58);
-  padding: 8px 0 12px; border-bottom: 3px solid transparent; margin-bottom: -1px;
-}
-.stop.on { color: #fff; border-bottom-color: var(--flan); }
-.stop .sdot { width: 7px; height: 7px; border-radius: 50%; background: var(--flan); position: absolute; top: 6px; right: -10px; }
-.stops .cnt { margin-left: auto; font: 700 10.5px/1 var(--font-sans); letter-spacing: .1em; color: var(--ink); background: var(--flan); border-radius: var(--radius-xs); padding: 3px 8px; }
-
 .bsec {
   display: flex; align-items: center; gap: 8px;
   font: 600 10px/1 var(--font-sans); letter-spacing: .11em; text-transform: uppercase;
   color: var(--ink-faint); padding: 15px 16px 6px;
 }
-.bcount { color: var(--ink); background: var(--flan); border-radius: var(--radius-xs); padding: 3px 7px; letter-spacing: .06em; }
+.bcount { color: var(--ube-700); background: var(--ube-100); border-radius: var(--radius-pill); padding: 3px 9px; letter-spacing: .06em; }
 
 /* ── Tonight: hung off a clock, not sorted into categories ────── */
 .timerail { padding: 8px 16px 20px; position: relative; }
