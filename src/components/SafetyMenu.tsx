@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { useSettings } from "../lib/settings";
 import { severTies } from "../lib/social";
-import { fileReport, type ReportKind } from "../lib/safety";
+import {
+  blockPerson, fileReport, fileReportLive, unblockPerson, useBlocks, type ReportKind,
+} from "../lib/safety";
 import ReportSheet from "./ReportSheet";
 import "./SafetyMenu.css";
 
@@ -25,9 +27,13 @@ export default function SafetyMenu({ kind, subjectId, person, label, onBlocked }
   const [open, setOpen] = useState(false);
   const [reporting, setReporting] = useState(false);
   const { settings, update } = useSettings();
+  const blocks = useBlocks();
+  const [error, setError] = useState<string | null>(null);
   const box = useRef<HTMLDivElement>(null);
 
-  const blocked = person ? settings.blocked.includes(person.id) : false;
+  const blocked = person
+    ? (blocks.live ? blocks.ids.includes(person.id) : settings.blocked.includes(person.id))
+    : false;
 
   useEffect(() => {
     if (!open) return;
@@ -38,18 +44,43 @@ export default function SafetyMenu({ kind, subjectId, person, label, onBlocked }
     return () => { document.removeEventListener("mousedown", away); document.removeEventListener("keydown", esc); };
   }, [open]);
 
-  const block = () => {
+  const block = async () => {
     if (!person) return;
-    update({ blocked: [...settings.blocked, person.id] });
-    severTies(person.id);
-    setOpen(false);
-    onBlocked?.();
+    setError(null);
+    if (!blocks.live) {
+      update({ blocked: [...settings.blocked, person.id] });
+      severTies(person.id);
+      setOpen(false);
+      onBlocked?.();
+      return;
+    }
+    try {
+      // The trigger on blocks severs the kapit, the seats and the thread, so
+      // there is nothing to tear down here.
+      await blockPerson(person.id);
+      blocks.refresh();
+      setOpen(false);
+      onBlocked?.();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "That didn't go through.");
+    }
   };
 
-  const unblock = () => {
+  const unblock = async () => {
     if (!person) return;
-    update({ blocked: settings.blocked.filter((b) => b !== person.id) });
-    setOpen(false);
+    setError(null);
+    if (!blocks.live) {
+      update({ blocked: settings.blocked.filter((b) => b !== person.id) });
+      setOpen(false);
+      return;
+    }
+    try {
+      await unblockPerson(person.id);
+      blocks.refresh();
+      setOpen(false);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "That didn't go through.");
+    }
   };
 
   return (
@@ -57,6 +88,8 @@ export default function SafetyMenu({ kind, subjectId, person, label, onBlocked }
       <button className="smbtn" aria-label="More options" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
         <span aria-hidden="true">···</span>
       </button>
+
+      {error && <p className="smerr" role="alert">{error}</p>}
 
       {open && (
         <div className="smpop" role="menu">
@@ -73,15 +106,16 @@ export default function SafetyMenu({ kind, subjectId, person, label, onBlocked }
           person={person}
           onClose={() => setReporting(false)}
           onSubmit={({ reason, note }) => {
-            fileReport({ kind, subject_id: subjectId, person_id: person?.id ?? null, reason, note });
+            const r = { kind, subject_id: subjectId, person_id: person?.id ?? null, reason, note };
+            // The thank-you screen is not conditional on the write: a report that
+            // fails to send is still a person who has told us something, and
+            // making them repeat it is the wrong way round. It is logged instead.
+            if (blocks.live) fileReportLive(r).catch((e) => console.error("report failed to file", e));
+            else fileReport(r);
           }}
           onDone={({ alsoBlock }) => {
             setReporting(false);
-            if (alsoBlock && person && !settings.blocked.includes(person.id)) {
-              update({ blocked: [...settings.blocked, person.id] });
-              severTies(person.id);
-              onBlocked?.();
-            }
+            if (alsoBlock && person && !blocked) void block();
           }}
         />
       )}

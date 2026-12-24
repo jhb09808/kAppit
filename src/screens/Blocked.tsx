@@ -1,5 +1,7 @@
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useSettings } from "../lib/settings";
+import { unblockPerson, useBlocks } from "../lib/safety";
 import { people } from "../lib/seed";
 import BackToMap from "../components/BackToMap";
 import "./Settings.css";
@@ -12,9 +14,26 @@ import "./Settings.css";
 export default function Blocked() {
   const nav = useNavigate();
   const { settings, update } = useSettings();
-  const blocked = people.filter((p) => settings.blocked.includes(p.id));
+  const blocks = useBlocks();
+  const [error, setError] = useState<string | null>(null);
 
-  const unblock = (id: string) => update({ blocked: settings.blocked.filter((b) => b !== id) });
+  // blocked_people reads profiles past the block filter on purpose: everywhere
+  // else a blocked person is invisible, and a list of ids is not a list you can
+  // undo a mistake from.
+  const blocked = blocks.live
+    ? blocks.people.map((b) => ({
+        id: b.person_id,
+        display_name: b.display_name ?? "A kababayan",
+        region_ph: b.region_ph,
+      }))
+    : people.filter((p) => settings.blocked.includes(p.id));
+
+  const unblock = async (id: string) => {
+    setError(null);
+    if (!blocks.live) { update({ blocked: settings.blocked.filter((b) => b !== id) }); return; }
+    try { await unblockPerson(id); blocks.refresh(); }
+    catch (e) { setError(e instanceof Error ? e.message : "That didn't go through."); }
+  };
 
   return (
     <div className="settings">
@@ -23,6 +42,8 @@ export default function Blocked() {
         <button className="back" onClick={() => nav("/settings")}>← Settings</button>
         <h1 className="t-title">Blocked people</h1>
       </header>
+
+      {error && <p className="t-caption blocknote" role="alert">{error}</p>}
 
       {blocked.length === 0 ? (
         <div className="empty">
@@ -49,6 +70,8 @@ export default function Blocked() {
 
       <p className="t-caption blocknote">
         Blocking is silent. They're never told, and nothing you do here reaches them.
+        Unblocking does not bring back the kapit, the seat or the thread that blocking
+        tore down.
       </p>
     </div>
   );
