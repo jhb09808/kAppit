@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   PROVIDER_LABEL, enabledProviders, sendPasswordReset, signInWithEmail,
   signInWithProvider, signUpWithEmail, type OAuthProvider,
 } from "../lib/auth";
+import Captcha, { captchaOn, type CaptchaHandle } from "../components/Captcha";
 import { EARLIEST_BIRTH_DATE, isAdult, todayISO } from "../lib/age";
 import { hasBackend } from "../lib/supabase";
 import "./SignIn.css";
@@ -32,20 +33,36 @@ export default function SignIn() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState<string | null>(null);
+  const [captcha, setCaptcha] = useState<string | null>(null);
+  const widget = useRef<CaptchaHandle>(null);
+  const onToken = useCallback((t: string | null) => setCaptcha(t), []);
 
   const providers = enabledProviders();
   const copy = COPY[mode];
 
   const run = async (fn: () => Promise<void>) => {
     setBusy(true); setError(null);
-    try { await fn(); } catch (e) { setError(e instanceof Error ? e.message : "Something went wrong. Try again."); }
+    try { await fn(); }
+    catch (e) {
+      setError(e instanceof Error ? e.message : "Something went wrong. Try again.");
+      // Turnstile tokens are single use, so a second attempt with the same
+      // one is refused for a reason that has nothing to do with the password.
+      widget.current?.reset();
+    }
     finally { setBusy(false); }
   };
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (captchaOn && !captcha) {
+      setError("Tick the box below to show you are not a robot.");
+      return;
+    }
     if (mode === "reset") {
-      return run(async () => { await sendPasswordReset(email); setSent(`Check ${email} for the link.`); });
+      return run(async () => {
+        await sendPasswordReset(email, captcha ?? undefined);
+        setSent(`Check ${email} for the link.`);
+      });
     }
     if (mode === "up") {
       // Checked here so the answer is a sentence rather than a database error.
@@ -55,11 +72,11 @@ export default function SignIn() {
         return;
       }
       return run(async () => {
-        await signUpWithEmail(email, password, birthDate);
+        await signUpWithEmail(email, password, birthDate, captcha ?? undefined);
         setSent(`Check ${email} to confirm your account.`);
       });
     }
-    return run(async () => { await signInWithEmail(email, password); nav("/"); });
+    return run(async () => { await signInWithEmail(email, password, captcha ?? undefined); nav("/"); });
   };
 
   if (!hasBackend) {
@@ -129,6 +146,8 @@ export default function SignIn() {
                   />
                 </label>
               )}
+
+              <Captcha ref={widget} onToken={onToken} />
 
               {error && <p className="sierror">{error}</p>}
 
