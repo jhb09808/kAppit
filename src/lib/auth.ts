@@ -77,12 +77,21 @@ export async function signInWithProvider(provider: OAuthProvider) {
   if (error) throw error;
 }
 
-export async function signUpWithEmail(email: string, password: string) {
+/**
+ * The date of birth rides along in the signup metadata, where handle_new_user
+ * reads it. If it is short of eighteen the trigger raises and the insert into
+ * auth.users rolls back with it, so a refused signup leaves no account behind.
+ * The form checks first only so the answer comes back in plain words.
+ */
+export async function signUpWithEmail(email: string, password: string, birthDate: string) {
   if (!supabase) throw new Error("No backend configured.");
   const { error } = await supabase.auth.signUp({
     email,
     password,
-    options: { emailRedirectTo: `${window.location.origin}${import.meta.env.BASE_URL}` },
+    options: {
+      emailRedirectTo: `${window.location.origin}${import.meta.env.BASE_URL}`,
+      data: { birth_date: birthDate },
+    },
   });
   if (error) throw error;
 }
