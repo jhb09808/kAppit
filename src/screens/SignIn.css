@@ -70,3 +70,7 @@
   background: #fdf5f5; border: 1px solid #d9a3a3; border-radius: var(--radius-md);
   font: 500 14px/1.5 var(--font-sans); color: #7d2118;
 }
+
+/* Turnstile renders its own iframe; this only gives it room. */
+.captcha { margin: 4px 0 12px; min-height: 0; }
+.captcha:empty { display: none; }
