@@ -21,22 +21,29 @@ export function useMySeats() {
   const uid = useUserId();
   const live = hasBackend && !!uid;
   const [seats, setSeats] = useState<Record<string, SeatStatus>>({});
+  /** Where you stand in a waitlist, by event id. Only set for a sabit seat. */
+  const [places, setPlaces] = useState<Record<string, number>>({});
   const [tick, setTick] = useState(0);
   const refresh = useCallback(() => setTick((n) => n + 1), []);
 
   useEffect(() => {
-    if (!live || !supabase) { setSeats({}); return; }
+    if (!live || !supabase) { setSeats({}); setPlaces({}); return; }
     let alive = true;
-    supabase.from("my_seats").select("event_id, status").then(({ data }) => {
+    supabase.from("my_seats").select("event_id, status, place").then(({ data }) => {
       if (!alive || !data) return;
       const next: Record<string, SeatStatus> = {};
-      for (const r of data as { event_id: string; status: SeatStatus }[]) next[r.event_id] = r.status;
+      const where: Record<string, number> = {};
+      for (const r of data as { event_id: string; status: SeatStatus; place: number | null }[]) {
+        next[r.event_id] = r.status;
+        if (r.place != null) where[r.event_id] = r.place;
+      }
       setSeats(next);
+      setPlaces(where);
     });
     return () => { alive = false; };
   }, [live, uid, tick]);
 
-  return { seats, refresh, live };
+  return { seats, places, refresh, live };
 }
 
 export async function takeSeat(eventId: string): Promise<SeatStatus> {
@@ -82,4 +89,18 @@ export async function decideSeat(rsvpId: string, accept: boolean): Promise<SeatS
   const { data, error } = await supabase.rpc("decide_seat", { p_rsvp: rsvpId, p_accept: accept });
   if (error) throw new SeatError(clean(error.message));
   return data as SeatStatus;
+}
+
+/**
+ * The host opening or closing the waitlist on their own table.
+ *
+ * Through a function rather than an update on events: the row policy lets a
+ * non-host's update run and match nothing, so the toggle would move on screen
+ * and the list would stay shut with no error anywhere.
+ */
+export async function setSabitOpen(eventId: string, open: boolean): Promise<boolean> {
+  if (!supabase) throw new SeatError("No backend configured.");
+  const { data, error } = await supabase.rpc("set_sabit_open", { p_event: eventId, p_open: open });
+  if (error) throw new SeatError(clean(error.message));
+  return data as boolean;
 }

@@ -12,7 +12,7 @@ import { useSettings } from "../lib/settings";
 import { bandOf, jitter, milesBetween } from "../lib/geo";
 import PinPrivacy from "../components/PinPrivacy";
 import { NO_FILTERS, activeCount, matchesAdv, type AdvFilters } from "../lib/filters";
-import { hiddenByBlock } from "../lib/safety";
+import { hiddenByBlock, useBlocks } from "../lib/safety";
 import { ME, useSocial } from "../lib/social";
 import FilterSheet from "../components/FilterSheet";
 import "./MapScreen.css";
@@ -40,6 +40,10 @@ function haystack(it: MapItem): string {
 export default function MapScreen() {
   const nav = useNavigate();
   const { settings, update } = useSettings();
+  const blocks = useBlocks();
+  // The server already drops blocked people from public_profiles; this keeps
+  // seed mode filtered and covers anything cached from before the block.
+  const blockedIds = blocks.live ? blocks.ids : settings.blocked;
   const [me, setMe] = useState<Located | null>(null);
   const [locStatus, setLocStatus] = useState<LocStatus>("idle");
   const [wantLocation, setWantLocation] = useState(0);
@@ -115,12 +119,12 @@ export default function MapScreen() {
         || (filters.has("businesses") && it.kind === "business")
         || (filters.has("new") && it.kind === "person" && it.data.is_new_arrival)
       )) return false;
-      if (hiddenByBlock(it, settings.blocked)) return false;
+      if (hiddenByBlock(it, blockedIds)) return false;
       if (hiddenFromPeople && it.kind === "person") return false;
       if (!matchesAdv(it, adv, social, dating)) return false;
       return !query || haystack(it).includes(query);
     });
-  }, [items, filters, query, center, adv, social, dating, hiddenFromPeople, settings.blocked]);
+  }, [items, filters, query, center, adv, social, dating, hiddenFromPeople, blockedIds]);
 
   const heading = query
     ? `${shown.length} ${shown.length === 1 ? "result" : "results"} for \u201c${q.trim()}\u201d`
@@ -134,7 +138,7 @@ export default function MapScreen() {
   const onSelect = useCallback((id: string | null) => setSelectedId(id), []);
 
   return (
-    <div className="mapscreen" data-detent={detent}>
+    <div className="mapscreen" data-detent={detent} data-detail={selectedId ? "true" : undefined}>
       <Handrail
         items={shown}
         feed={feed.status}
