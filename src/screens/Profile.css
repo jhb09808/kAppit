@@ -24,3 +24,12 @@
 .protypes .chip { display: inline-flex; align-items: center; gap: 6px; }
 
 .prosave { margin-top: 30px; text-align: center; font-size: 12px; color: var(--ink-faint); line-height: 1.5; }
+
+/* The picker sits where the lone initials circle used to. */
+.prophoto { display: flex; gap: 14px; align-items: center; flex: 0 0 auto; }
+.prophotoacts { display: grid; gap: 6px; justify-items: start; }
+.profoto-remove {
+  background: none; border: 0; padding: 0; cursor: pointer;
+  font: 500 12.5px var(--font-sans); color: var(--ink-faint);
+}
+.profoto-remove:hover { color: var(--verm); }
