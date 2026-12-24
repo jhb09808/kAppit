@@ -21,7 +21,13 @@ a { color: var(--ube); text-decoration: none; }
 .t-label { font: 600 11px/1.3 var(--font-sans); letter-spacing: .24em; text-transform: uppercase; color: var(--ink-faint); }
 .t-caption { font: 400 13px/1.5 var(--font-sans); color: var(--ink-dim); }
 
-/* wordmark: k + App (ube) + it */
+/* Wordmark: k + App (ube) + it, Figtree 800 at -.035em.
+   This CSS form is for inside the app, where Figtree is already loaded. Anywhere
+   the font is not guaranteed (an email, a slide, an OG image, a print job) use
+   public/brand/wordmark.svg, which is the same letterforms converted to
+   outlines. On ink use wordmark-light.svg; on ube use wordmark-on-ube.svg,
+   where App turns flan because ube on ube is nothing. Never a serif, never all
+   caps, never all one colour except wordmark-ink.svg for single-colour print. */
 .wordmark { font: 800 1em/1 var(--font-sans); letter-spacing: -.035em; color: var(--ink); }
 .wordmark b { font-weight: 800; color: var(--ube); }
 
