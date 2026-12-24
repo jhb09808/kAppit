@@ -1,11 +1,10 @@
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import Shell from "./components/Shell";
 import MapScreen from "./screens/MapScreen";
 import Welcome from "./screens/Welcome";
 import Events from "./screens/Events";
-import Settings from "./screens/Settings";
 import Chats from "./screens/Chats";
-import Profile from "./screens/Profile";
+import You from "./screens/You";
 import Blocked from "./screens/Blocked";
 import Moderation from "./screens/Moderation";
 import SignIn from "./screens/SignIn";
@@ -27,8 +26,12 @@ export default function App() {
           <Route path="/events" element={<Events />} />
             <Route path="/chats" element={<Chats />} />
           <Route path="/chats/:id" element={<Chats />} />
-          <Route path="/profile" element={<Profile />} />
-          <Route path="/settings" element={<Settings />} />
+          <Route path="/you" element={<You />} />
+          {/* Profile and Settings were one screen each with a hop between
+              them. Both addresses still work, because people bookmark and
+              the app linked to them from several places. */}
+          <Route path="/profile" element={<Navigate to="/you" replace />} />
+          <Route path="/settings" element={<Navigate to="/you" replace />} />
           <Route path="/settings/blocked" element={<Blocked />} />
           {/* No link points here. The screen checks is_moderator and the
               database checks it again on every action. */}
