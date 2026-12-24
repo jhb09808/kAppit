@@ -8,6 +8,7 @@ import Chats from "./screens/Chats";
 import Profile from "./screens/Profile";
 import Blocked from "./screens/Blocked";
 import SignIn from "./screens/SignIn";
+import Legal from "./screens/Legal";
 
 export default function App() {
   return (
@@ -15,6 +16,11 @@ export default function App() {
       <Routes>
         <Route path="/welcome" element={<Welcome />} />
         <Route path="/signin" element={<SignIn />} />
+        {/* Outside the Shell on purpose: readable signed out, and readable by
+            someone who has not passed the age gate. You cannot agree to terms
+            you are not allowed to open. */}
+        <Route path="/privacy" element={<Legal doc="privacy" />} />
+        <Route path="/terms" element={<Legal doc="terms" />} />
         <Route element={<Shell />}>
           <Route path="/" element={<MapScreen />} />
           <Route path="/events" element={<Events />} />

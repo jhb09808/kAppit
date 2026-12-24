@@ -1,0 +1,105 @@
+/* The two legal documents. Prefixed lg* because this stylesheet is global like
+   every other one here, and .legal alone has already been a collision risk. */
+
+/* body carries overflow: hidden so the map never scrolls the page under
+   itself, which means any screen with more content than the viewport has to
+   be its own scroll container. These two documents are the longest screens in
+   the app by a wide margin. */
+.legal {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--linen);
+  color: var(--ink);
+}
+
+.lghead {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px max(16px, env(safe-area-inset-left, 0px))
+           12px max(16px, env(safe-area-inset-right, 0px));
+  background: var(--linen);
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.lgback {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  background: none;
+  border: 0;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  color: var(--ink);
+}
+.lgback:hover { background: var(--line-soft); }
+
+.lgswap {
+  font: 600 13px var(--font-sans);
+  color: var(--ube);
+  text-decoration: none;
+}
+.lgswap:hover { text-decoration: underline; }
+
+.lgbody {
+  max-width: 62ch;
+  margin: 0 auto;
+  padding: 26px max(18px, env(safe-area-inset-left, 0px))
+           calc(64px + env(safe-area-inset-bottom, 0px))
+           max(18px, env(safe-area-inset-right, 0px));
+}
+
+.lgbody h1 {
+  font: 400 30px/1.15 var(--font-serif);
+  margin: 0 0 20px;
+  text-wrap: balance;
+}
+
+.lgbody h2 {
+  font: 400 21px/1.2 var(--font-serif);
+  margin: 38px 0 12px;
+  text-wrap: balance;
+}
+
+.lgbody p {
+  font: 400 15.5px/1.62 var(--font-sans);
+  margin: 0 0 15px;
+  color: var(--ink-dim);
+}
+
+.lgbody ul {
+  margin: 0 0 15px;
+  padding-left: 20px;
+}
+
+.lgbody li {
+  font: 400 15.5px/1.62 var(--font-sans);
+  margin-bottom: 9px;
+  color: var(--ink-dim);
+}
+
+/* Bold is doing real work in these documents: it marks the sentence in a
+   section someone must not miss. Full ink rather than a weight change alone. */
+.lgbody strong { font-weight: 700; color: var(--ink); }
+
+.lgbody a { color: var(--ube); }
+
+.lgdate {
+  margin-top: 40px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line-soft);
+  font-size: 13px !important;
+  color: var(--ink-faint) !important;
+}
+
+@media (min-width: 760px) {
+  .lgbody h1 { font-size: 36px; }
+  .lgbody h2 { font-size: 23px; }
+}
