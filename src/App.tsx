@@ -7,6 +7,7 @@ import Settings from "./screens/Settings";
 import Chats from "./screens/Chats";
 import Profile from "./screens/Profile";
 import Blocked from "./screens/Blocked";
+import Moderation from "./screens/Moderation";
 import SignIn from "./screens/SignIn";
 import Legal from "./screens/Legal";
 
@@ -29,6 +30,9 @@ export default function App() {
           <Route path="/profile" element={<Profile />} />
           <Route path="/settings" element={<Settings />} />
           <Route path="/settings/blocked" element={<Blocked />} />
+          {/* No link points here. The screen checks is_moderator and the
+              database checks it again on every action. */}
+          <Route path="/moderation" element={<Moderation />} />
         </Route>
       </Routes>
     </BrowserRouter>
