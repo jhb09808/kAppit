@@ -45,6 +45,7 @@ interface Row {
   display_name: string | null; region_ph: string | null; bio: string | null;
   primary_type: PersonType; is_visible: boolean; open_to_friends: boolean;
   open_to_dating: boolean; privacy_band: number; exact_location: unknown;
+  photo_url: string | null;
 }
 
 const fromRow = (r: Row): ProfileFields => ({
@@ -64,6 +65,9 @@ export function useProfile() {
   const [loading, setLoading] = useState(live);
   const [saveState, setSaveState] = useState<SaveState>("idle");
   const [placed, setPlaced] = useState(false);
+  // Not one of the ProfileFields: the photo is written by uploadPhoto, not by
+  // save(), so it is held beside them rather than inside them.
+  const [photoUrl, setPhotoUrl] = useState<string | null>(null);
 
   const pending = useRef<Partial<ProfileFields>>({});
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -73,11 +77,15 @@ export function useProfile() {
     let alive = true;
     setLoading(true);
     supabase.from("profiles")
-      .select("display_name, region_ph, bio, primary_type, is_visible, open_to_friends, open_to_dating, privacy_band, exact_location")
+      .select("display_name, region_ph, bio, primary_type, is_visible, open_to_friends, open_to_dating, privacy_band, exact_location, photo_url")
       .eq("id", uid).single()
       .then(({ data, error }) => {
         if (!alive) return;
-        if (!error && data) { setRow(fromRow(data as Row)); setPlaced((data as Row).exact_location != null); }
+        if (!error && data) {
+          setRow(fromRow(data as Row));
+          setPlaced((data as Row).exact_location != null);
+          setPhotoUrl((data as Row).photo_url ?? null);
+        }
         setLoading(false);
       });
     return () => { alive = false; };
@@ -114,6 +122,8 @@ export function useProfile() {
 
   return {
     profile: live ? row : FROM_SETTINGS(settings),
+    photoUrl,
+    setPhotoUrl,
     loading,
     live,
     saveState: live ? saveState : "idle" as SaveState,

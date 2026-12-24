@@ -1,3 +1,4 @@
+import { initialsOf } from "./Avatar";
 import { useEffect, useRef, useState } from "react";
 import * as maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
@@ -41,7 +42,10 @@ function pinElement(item: MapItem, viewerOptedIntoDating: boolean): HTMLDivEleme
     const p = item.data;
     const type = p.primary_type === "dating" && !viewerOptedIntoDating ? "friends" : p.primary_type;
     el.className = `pin person${p.primary_type === "free_now" ? " live" : ""}`;
-    const initials = p.display_name.split(" ").map((s) => s[0]).join("").slice(0, 2).toUpperCase();
+    // The pin is hand-built DOM because a MapLibre marker is not React, but
+    // the initials rule is the one Avatar uses, so a face and a pin never
+    // disagree about what someone's initials are.
+    const initials = initialsOf(p.display_name);
     el.innerHTML = `${p.photo_url ? "" : initials}<span class="ty"><svg viewBox="0 0 24 24">${GLYPH[type]}</svg></span>${p.is_verified ? `<span class="ver"><svg viewBox="0 0 24 24">${GLYPH.check}</svg></span>` : ""}`;
     if (p.photo_url) el.style.backgroundImage = `url(${p.photo_url})`;
     else el.style.backgroundColor = ["#c98b6b", "#8a5a44", "#d9a37a", "#a8785a", "#7a5340"][p.id.charCodeAt(p.id.length - 1) % 5];

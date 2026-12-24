@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import Avatar from "../components/Avatar";
 import {
-  hideEvent, loadReportedThread, resolveReport, suspendPerson, unsuspendPerson,
-  useIsModerator, useModeration, type ModPerson, type ModReport, type ThreadMessage,
+  hideEvent, loadReportedThread, removePersonPhoto, resolveReport, suspendPerson,
+  unsuspendPerson, useIsModerator, useModeration,
+  type ModPerson, type ModReport, type ThreadMessage,
 } from "../lib/moderation";
 import "./Moderation.css";
 
@@ -115,6 +117,7 @@ function PersonRow({ p, onDone }: { p: ModPerson; onDone: () => void }) {
   return (
     <article className={`mdperson${p.suspended_at ? " out" : ""}`}>
       <div className="mdpmain">
+        <Avatar name={p.display_name} photoUrl={p.photo_url} size={46} square />
         <div>
           <div className="mdpname">{p.display_name}</div>
           <div className="t-caption">
@@ -128,6 +131,14 @@ function PersonRow({ p, onDone }: { p: ModPerson; onDone: () => void }) {
       {err && <p className="mderr">{err}</p>}
 
       <div className="mdacts">
+        {p.photo_url && (
+          <button disabled={busy} className="warn" onClick={() => {
+            const why = window.prompt(`Why is ${p.display_name}'s photo being removed?`);
+            if (why?.trim()) void run(() => removePersonPhoto(p.id, why));
+          }}>
+            Remove photo
+          </button>
+        )}
         {p.suspended_at ? (
           <button disabled={busy} onClick={() => run(() => unsuspendPerson(p.id, "lifted from the queue"))}>
             Lift the suspension

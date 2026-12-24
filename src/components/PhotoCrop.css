@@ -1,0 +1,74 @@
+/* The crop sheet. Prefixed pc* like every other stylesheet here, because they
+   are all global. */
+
+.pcwrap {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: max(16px, env(safe-area-inset-left, 0px));
+  background: rgba(42, 31, 61, .55);
+}
+
+.pcsheet {
+  width: min(340px, 100%);
+  max-height: 100%;
+  overflow-y: auto;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 20px 18px calc(20px + env(safe-area-inset-bottom, 0px));
+  background: var(--linen);
+  border-radius: var(--radius-xl);
+  text-align: center;
+}
+
+.pcsheet .t-caption { margin-bottom: 4px; }
+
+.pcframe {
+  position: relative;
+  width: 272px;
+  height: 272px;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: var(--abaca-2);
+  cursor: grab;
+  touch-action: none;   /* or the browser pans the page instead of the photo */
+}
+.pcframe:active { cursor: grabbing; }
+.pcframe:focus-visible { outline: 3px solid var(--ube); outline-offset: 2px; }
+
+.pcframe canvas { display: block; }
+
+/* The circle the photo will actually appear in. A round element with a huge
+   outward shadow, clipped by the frame's overflow: hidden, so the corners
+   outside the circle dim and the circle itself stays clear. */
+.pcmask {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  box-shadow: 0 0 0 9999px rgba(253, 251, 244, .66);
+  border: 2px solid rgba(255, 255, 255, .85);
+}
+
+.pczoom {
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 10px;
+  margin-top: 2px;
+  font: 600 12.5px var(--font-sans);
+  color: var(--ink-dim);
+}
+.pczoom input { width: 100%; accent-color: var(--ube); }
+
+.pcacts {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+  margin-top: 4px;
+}

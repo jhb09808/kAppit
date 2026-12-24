@@ -14,6 +14,7 @@ import { hasBackend, supabase } from "./supabase";
 export interface ModPerson {
   id: string;
   display_name: string;
+  photo_url: string | null;
   suspended_at: string | null;
   suspended_reason: string | null;
   open_reports: number;
@@ -67,6 +68,11 @@ export const unsuspendPerson = (id: string, note = "") =>
 
 export const hideEvent = (id: string, note: string) =>
   rpc("hide_event", { p_event: id, p_note: note });
+
+/** Takes the photo off every surface without touching the account. Most
+ *  photo reports do not deserve a suspension. */
+export const removePersonPhoto = (id: string, note: string) =>
+  rpc("remove_photo", { p_user: id, p_note: note });
 
 /** Only the messages of a thread someone has reported. Any other conversation
  *  comes back empty, and that is the database's doing, not this function's. */
