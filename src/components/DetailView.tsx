@@ -252,7 +252,10 @@ export default function DetailView({ item, center, onBack }: { item: MapItem; ce
         >Get directions</a>
       )}
 
-      <p className="safety">{item.kind === "person" ? "Only their general area is shown — never an exact location." : item.kind === "event" ? <>Exact address is shared once the host confirms you. <b>Verified</b> hosts have ID on file.</> : "Public business — exact address shown."}</p>
+      {/* This line sits on the screen where someone decides whether to go to a
+          stranger's house, so it must not claim more than is true. It used to
+          say verified hosts have ID on file. Nothing collects ID. */}
+      <p className="safety">{item.kind === "person" ? "Only their general area is shown — never an exact location." : item.kind === "event" ? <>Exact address is shared once the host confirms you. kAppit does not check anyone's identity, so treat a host as you would any stranger.</> : "Public business — exact address shown."}</p>
     </div>
   );
 }

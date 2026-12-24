@@ -63,10 +63,8 @@ export default function Settings() {
 
       <section>
         <div className="t-label">Legal</div>
-        <Row label="Community guidelines" onClick={() => {}} />
-        <Row label="Privacy policy" onClick={() => {}} />
-        <Row label="Terms of service" onClick={() => {}} />
-        <Row label="Safety tips for meeting up" onClick={() => {}} />
+        <Row label="Privacy policy" onClick={() => nav("/privacy")} />
+        <Row label="Terms of service" onClick={() => nav("/terms")} />
       </section>
 
       <section>
@@ -74,7 +72,13 @@ export default function Settings() {
         {hasBackend && auth.status === "in"
           ? <Row label="Signed in" hint={auth.session.user.email ?? "Signed in"} right={<button className="btn btn-outline btn-sm" onClick={() => { void signOut(); }}>Sign out</button>} />
           : <Row label="Sign in" hint="You need an account to kapit, take a seat, or message." onClick={() => nav("/signin")} />}
-        <Row label="Delete account" hint="Removes your profile, posts, and events." onClick={() => {}} />
+        {/* No button yet, and the privacy policy must not claim one. Deletion
+            is a right, not necessarily a tap: by email until it is built. */}
+        <Row
+          label="Delete account"
+          hint="Email us and we remove your profile, messages and events within 30 days."
+          onClick={() => { window.location.href = "mailto:kappit.help@gmail.com?subject=Delete%20my%20kAppit%20account"; }}
+        />
       </section>
 
       <p className="ver">kAppit · v0.1 · <i>kapit lang</i></p>
