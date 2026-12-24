@@ -81,6 +81,12 @@
 .sabitask .t-caption { margin: 0 0 12px; color: var(--ink); }
 .sabitrow { display: flex; gap: 10px; flex-wrap: wrap; }
 .sabitrow .btn { flex: 1; min-width: 140px; }
+/* Answering a kapit request from the person's own card. Same shape as the sabit
+   question above: a prompt with two answers, neither of them the default. */
+.kapitask { background: var(--ube-100); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 14px 16px; }
+.kapitask .t-caption { margin: 0 0 12px; color: var(--ink); }
+.kapitrow { display: flex; gap: 10px; flex-wrap: wrap; }
+.kapitrow .btn { flex: 1; min-width: 130px; }
 
 /* ── the stops rail: this is the navigation now ───────────────── */
 .stops {
