@@ -1,4 +1,14 @@
-.settings { height: 100%; overflow-y: auto; padding: calc(16px + var(--safe-t)) 20px 40px; max-width: 620px; margin: 0 auto; }
+/* The scroller spans the whole window; the content inside it is what gets
+   capped, by padding rather than max-width. With max-width on this element
+   the element itself was 620px (1240px on desktop) wide, so its scrollbar
+   was drawn at its own right edge: a bar down the middle of a wide screen
+   with page to the right of it. Centring with padding keeps the measure and
+   puts the scrollbar back where a scrollbar goes. */
+.settings {
+  height: 100%;
+  overflow-y: auto;
+  padding: calc(16px + var(--safe-t)) max(20px, calc((100% - 620px) / 2)) 40px;
+}
 .shead { margin-bottom: 8px; }
 .shead .back { background: none; border: none; font: 600 13px var(--font-sans); color: var(--ink-faint); padding: 8px 0 10px; }
 .settings section { margin-top: 26px; }
@@ -34,9 +44,8 @@
    drawn into the columns, so they sit outside the multi-column element. */
 @media (min-width: 1100px) {
   .settings {
-    max-width: 1240px;
-    padding-left: 40px;
-    padding-right: 40px;
+    padding-left: max(40px, calc((100% - 1240px) / 2));
+    padding-right: max(40px, calc((100% - 1240px) / 2));
   }
   .settings .seccols {
     column-count: 3;
