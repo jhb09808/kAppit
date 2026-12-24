@@ -83,7 +83,9 @@ export async function signInWithProvider(provider: OAuthProvider) {
  * auth.users rolls back with it, so a refused signup leaves no account behind.
  * The form checks first only so the answer comes back in plain words.
  */
-export async function signUpWithEmail(email: string, password: string, birthDate: string) {
+export async function signUpWithEmail(
+  email: string, password: string, birthDate: string, captchaToken?: string,
+) {
   if (!supabase) throw new Error("No backend configured.");
   const { error } = await supabase.auth.signUp({
     email,
@@ -91,21 +93,25 @@ export async function signUpWithEmail(email: string, password: string, birthDate
     options: {
       emailRedirectTo: `${window.location.origin}${import.meta.env.BASE_URL}`,
       data: { birth_date: birthDate },
+      captchaToken,
     },
   });
   if (error) throw error;
 }
 
-export async function signInWithEmail(email: string, password: string) {
+export async function signInWithEmail(email: string, password: string, captchaToken?: string) {
   if (!supabase) throw new Error("No backend configured.");
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  const { error } = await supabase.auth.signInWithPassword({
+    email, password, options: { captchaToken },
+  });
   if (error) throw error;
 }
 
-export async function sendPasswordReset(email: string) {
+export async function sendPasswordReset(email: string, captchaToken?: string) {
   if (!supabase) throw new Error("No backend configured.");
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
     redirectTo: `${window.location.origin}${import.meta.env.BASE_URL}`,
+    captchaToken,
   });
   if (error) throw error;
 }

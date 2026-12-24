@@ -33,6 +33,10 @@ The feed runs in two lanes: people you have connected with, and everyone nearby.
   `supabase/schema.sql`.
 - The client runs on seed data (`src/lib/seed.ts`) until `VITE_SUPABASE_URL` and
   `VITE_SUPABASE_ANON_KEY` are set in `.env.local`.
+- `VITE_TURNSTILE_SITE_KEY` turns the captcha on. Without it the widget does not
+  render and nothing is blocked, so local development needs no key. It only does
+  anything once Bot and Abuse Protection is on for the Supabase project: the
+  token is checked there, not here.
 
 ## Running it
 
