@@ -1,6 +1,10 @@
+import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import BackToMap from "../components/BackToMap";
+import Avatar from "../components/Avatar";
 import { useProfile } from "../lib/profile";
+import { useUserId } from "../lib/auth";
+import { removePhoto, uploadPhoto } from "../lib/photo";
 import { Icon, PERSON_TYPE_LABEL } from "../components/Icon";
 import type { PersonType } from "../lib/types";
 import "./Settings.css";
@@ -8,15 +12,61 @@ import "./Profile.css";
 
 const TYPES: PersonType[] = ["new_arrival", "friends", "dating", "cook", "student", "ate_kuya", "free_now", "konduktor"];
 
-function initials(name: string): string {
-  const t = name.trim();
-  if (!t) return "?";
-  return t.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
+/**
+ * The picker. A file input styled as a button, because a bare file input
+ * cannot be styled and every browser draws it differently.
+ */
+function PhotoPicker({ name, url, onChange }: {
+  name: string; url: string | null; onChange: (u: string | null) => void;
+}) {
+  const uid = useUserId();
+  const input = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+
+  const run = async (fn: () => Promise<void>) => {
+    setBusy(true); setErr(null);
+    try { await fn(); }
+    catch (e) { setErr(e instanceof Error ? e.message : "That did not work."); }
+    finally { setBusy(false); }
+  };
+
+  const pick = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    // Clearing the input means picking the same file twice still fires.
+    e.target.value = "";
+    if (!file || !uid) return;
+    void run(async () => { onChange(await uploadPhoto(uid, file)); });
+  };
+
+  return (
+    <div className="prophoto">
+      <Avatar name={name} photoUrl={url} size={64} className="proav" />
+      <div className="prophotoacts">
+        <input
+          ref={input} type="file" accept="image/jpeg,image/png,image/webp"
+          onChange={pick} hidden
+        />
+        <button className="btn btn-outline btn-sm" disabled={busy || !uid}
+                onClick={() => input.current?.click()}>
+          {busy ? "One moment…" : url ? "Change photo" : "Add a photo"}
+        </button>
+        {url && !busy && (
+          <button className="profoto-remove"
+                  onClick={() => uid && void run(async () => { await removePhoto(uid); onChange(null); })}>
+            Remove
+          </button>
+        )}
+        {err && <p className="sierror">{err}</p>}
+        {!uid && <p className="t-caption">Sign in to add a photo.</p>}
+      </div>
+    </div>
+  );
 }
 
 export default function Profile() {
   const nav = useNavigate();
-  const { profile, loading, live, saveState, placed, save } = useProfile();
+  const { profile, photoUrl, setPhotoUrl, loading, live, saveState, placed, save } = useProfile();
 
   if (loading || !profile) {
     return (
@@ -34,7 +84,7 @@ export default function Profile() {
     <div className="settings profile">
       <BackToMap />
       <header className="prohead">
-        <div className="proav">{initials(profile.displayName)}</div>
+        <PhotoPicker name={profile.displayName} url={photoUrl} onChange={setPhotoUrl} />
         <div className="proid">
           <h1 className="t-title">{named ? profile.displayName : "Your profile"}</h1>
           <p className="t-caption">{named ? sub : "Fill this in so kababayan know who's saying hello."}</p>
