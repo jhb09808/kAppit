@@ -28,8 +28,15 @@
     gap: 0 48px;
     align-content: start;
   }
+  /* Everything that is not a section spans the width. Miss one and it takes
+     a grid cell of its own, which pushes every section along by one and the
+     reading order stops matching the markup. The photo note did exactly
+     that: it sat alone in the first column with the sections wrapped around
+     it. */
+  .settings > .backmap,
   .settings > .shead,
   .settings > .prohead,
+  .settings > .prophotonote,
   .settings > .prosave,
   .settings > .ver { grid-column: 1 / -1; }
   .settings section { margin-top: 22px; }
