@@ -5,6 +5,7 @@ import Handrail, { type Detent, type Stop } from "../components/Handrail";
 import { BUSINESS_CATEGORY_LABEL, EVENT_CATEGORY_LABEL, Icon, PERSON_TYPE_LABEL, Wordmark } from "../components/Icon";
 import { HOME } from "../lib/seed";
 import { useUserId } from "../lib/auth";
+import Avatar from "../components/Avatar";
 import { pushLocation, useMapPrefs } from "../lib/profile";
 import { useFeed } from "../lib/data";
 import type { MapItem } from "../lib/types";
@@ -228,8 +229,10 @@ export default function MapScreen() {
               {q && <button className="clearq" aria-label="Clear search" onClick={() => setQ("")}>×</button>}
             </div>
           </div>
-          <button className="settingsbtn" aria-label="Settings" onClick={() => nav("/settings")}>
-            <Icon name="settings" size={20} stroke={1.8} />
+          {/* Your own face, not a gear. The You sheet is everything about
+              you now, and the dot still says whether you are on the map. */}
+          <button className="settingsbtn" aria-label="You" onClick={() => nav("/you")}>
+            <Avatar name={map.name} photoUrl={map.photoUrl} size={30} />
             <i className={`dot${map.visible ? " on" : ""}`} title={map.visible ? "You're visible" : "You're hidden"} />
           </button>
           <div className="chips">

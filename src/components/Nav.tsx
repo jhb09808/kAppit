@@ -16,7 +16,7 @@ export default function Nav() {
       {item("/events", "events", "Events")}
       {item("/feed", "feed", "Feed")}
       {item("/chats", "chat", "Chats")}
-      {item("/profile", "you", "Profile")}
+      {item("/you", "you", "You")}
     </nav>
   );
 }
