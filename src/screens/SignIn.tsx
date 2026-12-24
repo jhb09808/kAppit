@@ -158,8 +158,8 @@ export default function SignIn() {
               {mode === "up" && (
                 <p className="siagree">
                   Making an account means you agree to the{" "}
-                  <Link to="/terms">Terms of Service</Link> and the{" "}
-                  <Link to="/privacy">Privacy Policy</Link>.
+                  <Link to="/terms" state={{ from: "/signin" }}>Terms of Service</Link> and the{" "}
+                  <Link to="/privacy" state={{ from: "/signin" }}>Privacy Policy</Link>.
                 </p>
               )}
             </form>
