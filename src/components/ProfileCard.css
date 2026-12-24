@@ -1,33 +1,7 @@
-/* The kapit-gated half of a profile. Prefixed pc* because Vite's CSS is
-   global and every stylesheet in this app shares one namespace. */
+/* Someone's photos on their card. Prefixed pc* because Vite's CSS is global
+   and every stylesheet in this app shares one namespace. */
 
 .pcard { margin: 14px 0 16px; }
-
-/* ---- locked ---- */
-
-.pclocked {
-  background: var(--ube-100);
-  border-radius: var(--radius-md);
-  padding: 13px 14px;
-}
-
-.pclockrow { display: flex; gap: 11px; align-items: flex-start; }
-
-.pclockicon {
-  color: var(--ube);
-  flex: 0 0 auto;
-  /* Nudged to sit on the cap height of the label beside it rather than the
-     line box, which rides visibly high next to 11px uppercase text. */
-  margin-top: 2px;
-}
-
-.pclocked .t-label { color: var(--ube-700); }
-.pclocked .t-caption { margin: 3px 0 0; color: var(--ink-dim); }
-
-/* ---- unlocked ---- */
-
-.pctown { padding: 2px 0 12px; }
-.pctownv { font: 400 16px var(--font-serif); color: var(--ink); margin-top: 3px; }
 
 .pcgal {
   display: grid;
@@ -47,7 +21,27 @@
 
 .pcgcell img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-.pcempty { margin: 0; }
+/* The tile standing in for the photos this viewer has not earned. Sized and
+   shaped like a photo so the row reads as one gallery with a door at the end,
+   rather than as a gallery plus an unrelated notice. */
+.pcgcell.pclocked {
+  background: var(--ube-100);
+  color: var(--ube-700);
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 5px;
+  cursor: default;
+  text-align: center;
+  padding: 6px;
+}
+
+.pclockicon { display: block; line-height: 0; }
+
+.pclocktext {
+  font: 600 10.5px/1.3 var(--font-sans);
+  letter-spacing: .02em;
+}
 
 /* ---- one photo, full size ---- */
 

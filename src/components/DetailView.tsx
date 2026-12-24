@@ -13,9 +13,11 @@ import { decideKapit, sendKapit, useKapits } from "../lib/kapits";
 import { openDm, openEventThread } from "../lib/messages";
 import { hasBackend } from "../lib/supabase";
 import { blockTarget } from "../lib/safety";
+import { fromLine } from "../lib/ph";
 import ProfileCard from "./ProfileCard";
 import SafetyMenu from "./SafetyMenu";
 import { thumb, title, subtitle } from "./boardbits";
+import { PERSON_TYPE_LABEL } from "./Icon";
 
 /** One thing, opened. Lifted out of Handrail unchanged so the sheet shell stays readable. */
 export default function DetailView({ item, center, onBack }: { item: MapItem; center: [number, number]; onBack: () => void }) {
@@ -56,7 +58,14 @@ export default function DetailView({ item, center, onBack }: { item: MapItem; ce
         {thumb(item)}
         <div className="dtitles">
           <h3 className="t-card">{title(item)}</h3>
-          <div className="t-caption">{subtitle(item)} · {milesBetween(item, c).toFixed(1)} mi</div>
+          <div className="t-caption">
+            {item.kind === "person"
+              // The opened card has the room the list does not, so it shows
+              // the town as well as the province.
+              ? [PERSON_TYPE_LABEL[item.data.primary_type], fromLine(item.data.region_ph, item.data.city_ph)]
+                  .filter(Boolean).join(" · ")
+              : subtitle(item)} · {milesBetween(item, c).toFixed(1)} mi
+          </div>
         </div>
         <SafetyMenu
           kind={item.kind}

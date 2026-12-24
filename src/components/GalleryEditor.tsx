@@ -1,19 +1,24 @@
 import { useRef, useState } from "react";
 import PhotoCrop, { loadImage } from "./PhotoCrop";
-import { MAX_PHOTOS, addPhoto, removePhoto, useGallery } from "../lib/gallery";
+import {
+  MAX_PHOTOS, PUBLIC_PHOTOS, addPhoto, removePhoto, reorder, useGallery,
+} from "../lib/gallery";
 import { useUserId } from "../lib/auth";
 import "./GalleryEditor.css";
 
 /**
  * Your own gallery, on the You screen.
  *
- * Up to five photos, shown to your kapits and to nobody else. Goes through the
- * same crop sheet as the avatar, so what reaches the bucket is a 1024px square
- * JPEG rather than a four-megabyte original.
+ * Five photos. The first two are public; the rest open to your kapits. Which
+ * two are public is decided by where you drag them, so the choice is yours
+ * rather than a rule to work around, and every tile says out loud who sees
+ * it, which survives the grid wrapping in a way a dividing line does not.
  *
- * The cap is enforced by a trigger in the database. This hides the add tile at
- * five as a courtesy, and still reports the refusal if the person has the page
- * open twice.
+ * Reordering is pointer-based rather than HTML5 drag-and-drop, because the
+ * native API does not fire on touch and this is mostly a phone screen. Each
+ * tile also carries a pair of arrow buttons: dragging is the quick way, and
+ * the arrows are how it works with a keyboard, and how it works when a drag
+ * across a wrapped row would be awkward.
  */
 export default function GalleryEditor() {
   const uid = useUserId();
@@ -22,6 +27,7 @@ export default function GalleryEditor() {
   const [pending, setPending] = useState<ImageBitmap | null>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const [dragging, setDragging] = useState<string | null>(null);
 
   const run = async (fn: () => Promise<void>) => {
     setBusy(true);
@@ -41,6 +47,19 @@ export default function GalleryEditor() {
 
   const close = () => { pending?.close(); setPending(null); };
 
+  /** Move a photo to a new index and save the order. The screen moves first,
+   *  so a drag feels immediate; if the save fails the message says so and the
+   *  next load shows the truth. */
+  const moveTo = (id: string, to: number) => {
+    const from = photos.findIndex((p) => p.id === id);
+    if (from === -1 || to < 0 || to >= photos.length || to === from) return;
+    const next = [...photos];
+    const [moved] = next.splice(from, 1);
+    next.splice(to, 0, moved);
+    setPhotos(next);
+    void run(() => reorder(next.map((p) => p.id)));
+  };
+
   if (!uid) return <p className="t-caption gened">Sign in to add photos.</p>;
 
   const full = photos.length >= MAX_PHOTOS;
@@ -48,11 +67,40 @@ export default function GalleryEditor() {
   return (
     <>
       <div className="gegrid">
-        {photos.map((p) => (
-          <div key={p.id} className="gecell">
+        {photos.map((p, i) => (
+          <div
+            key={p.id}
+            className={
+              "gecell"
+              + (dragging === p.id ? " gedrag" : "")
+            }
+            // The whole tile is the handle. A separate grip was a fifth
+            // control on a 92px square, and the buttons below already stop
+            // this from firing when one of them is what got pressed.
+            onPointerDown={(e) => {
+              if ((e.target as HTMLElement).closest("button")) return;
+              setDragging(p.id);
+            }}
+            // Dropping onto a tile puts the dragged one in its place.
+            onPointerUp={() => { if (dragging && dragging !== p.id) moveTo(dragging, i); setDragging(null); }}
+          >
             {p.url
-              ? <img src={p.url} alt="" loading="lazy" />
+              ? <img src={p.url} alt="" loading="lazy" draggable={false} />
               : <span className="gegone">Not available</span>}
+
+            <span className={i < PUBLIC_PHOTOS ? "getag gepub" : "getag"}>
+              {i < PUBLIC_PHOTOS ? "Public" : "Kapits"}
+            </span>
+
+            <div className="gearrows">
+              <button type="button" disabled={busy || i === 0}
+                      aria-label="Move this photo earlier"
+                      onClick={() => moveTo(p.id, i - 1)}>‹</button>
+              <button type="button" disabled={busy || i === photos.length - 1}
+                      aria-label="Move this photo later"
+                      onClick={() => moveTo(p.id, i + 1)}>›</button>
+            </div>
+
             <button
               type="button"
               className="gex"
@@ -82,8 +130,9 @@ export default function GalleryEditor() {
       {!err && (
         <p className="t-caption gened">
           {loading ? "Loading your photos…"
-            : full ? `Five is the most a profile holds.`
-            : `Only your kapits see these. ${MAX_PHOTOS - photos.length} left.`}
+            : photos.length === 0
+              ? `Your first ${PUBLIC_PHOTOS} show to everyone. The rest only to your kapits.`
+              : `The first ${PUBLIC_PHOTOS} show to everyone, the rest only to your kapits. Drag to change which.`}
         </p>
       )}
 
@@ -91,6 +140,7 @@ export default function GalleryEditor() {
         <PhotoCrop
           bitmap={pending}
           busy={busy}
+          shape="square"
           onCancel={close}
           onConfirm={(blob) => {
             void run(async () => {

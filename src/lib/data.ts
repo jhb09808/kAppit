@@ -27,6 +27,7 @@ export type Feed = FeedState & { refresh: () => void };
 
 interface ProfileRow {
   id: string; display_name: string; photo_url: string | null; region_ph: string | null;
+  city_ph: string | null;
   bio: string | null; primary_type: Profile["primary_type"];
   open_to_friends: boolean; open_to_dating: boolean;
   is_new_arrival: boolean; is_verified: boolean;

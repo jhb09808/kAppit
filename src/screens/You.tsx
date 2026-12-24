@@ -175,6 +175,7 @@ export default function You() {
       {photo.note}
       {photo.sheet}
 
+      <div className="seccols">
       <section>
         <div className="t-label">About you</div>
         <label className="profld">
@@ -282,6 +283,7 @@ export default function You() {
           onClick={() => { window.location.href = "mailto:kappit.help@gmail.com?subject=Delete%20my%20kAppit%20account"; }}
         />
       </section>
+      </div>
 
       <p className="prosave">
         {!live ? "Saved on this device. Sign in and it moves to your account."

@@ -24,6 +24,11 @@ const SIGNED_FOR = 60 * 60;
 
 export const MAX_PHOTOS = 5;
 
+/** How many of a gallery anyone can see. The rest open on a kapit. Matches
+ *  gallery_public_count() in the database, which is the one that counts: this
+ *  copy only decides what the interface labels and explains. */
+export const PUBLIC_PHOTOS = 2;
+
 export class GalleryError extends Error {}
 
 export interface GalleryPhoto {
@@ -55,7 +60,7 @@ async function sign(paths: string[]): Promise<(string | null)[]> {
  * whether it is unlocked, and says so in words rather than showing an empty
  * grid and letting the viewer guess.
  */
-export function useGallery(userId: string | null) {
+export function useGallery(userId: string | null, demoUnlocked = true) {
   const [photos, setPhotos] = useState<GalleryPhoto[]>([]);
   const [loading, setLoading] = useState(false);
 
@@ -65,11 +70,11 @@ export function useGallery(userId: string | null) {
       return;
     }
 
-    // No backend: the demo's own photos, already inline, nothing to sign.
+    // No backend: the demo's own photos, already inline, nothing to sign. The
+    // split is applied here because there is no database to apply it.
     if (!hasBackend || !supabase) {
-      setPhotos(
-        seedGallery(userId).map((url, i) => ({ id: `${userId}-${i}`, path: "", url })),
-      );
+      const all = seedGallery(userId).map((url, i) => ({ id: `${userId}-${i}`, path: "", url }));
+      setPhotos(demoUnlocked ? all : all.slice(0, PUBLIC_PHOTOS));
       return;
     }
     let alive = true;
@@ -101,7 +106,7 @@ export function useGallery(userId: string | null) {
     return () => {
       alive = false;
     };
-  }, [userId]);
+  }, [userId, demoUnlocked]);
 
   return { photos, loading, setPhotos };
 }
@@ -156,4 +161,15 @@ export async function removePhoto(photo: GalleryPhoto): Promise<void> {
   if (error) throw new GalleryError(error.message);
 
   await supabase.storage.from(BUCKET).remove([photo.path]);
+}
+
+/**
+ * Save a new order. The whole list goes in one call, because a half-applied
+ * reorder would briefly leave a photo public that the person had just dragged
+ * out of the public two.
+ */
+export async function reorder(ids: string[]): Promise<void> {
+  if (!supabase) return;              // demo: the order is local and already set
+  const { error } = await supabase.rpc("reorder_gallery", { p_ids: ids });
+  if (error) throw new GalleryError(error.message);
 }

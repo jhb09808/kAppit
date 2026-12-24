@@ -1,73 +1,55 @@
 import { useEffect, useState } from "react";
 import { hasBackend, supabase } from "./supabase";
-import { people as seedPeople } from "./seed";
+import { gallery as seedGallery } from "./seed";
 import { useSocial } from "./social";
 
 /**
- * A profile card: everything a person shows, and whether this viewer has
- * earned the rest of it.
+ * Whether this viewer has the whole of someone's gallery.
  *
- * `unlocked` is the database's answer, not the client's guess. profile_cards
- * returns city_ph as null to anyone who is not a kapit, so a bug in the
- * interface shows nothing rather than showing too much. The flag comes back
- * from the same row for the sake of the wording: "unlocks when you kapit" and
- * "they have not filled this in" look identical from a null alone.
+ * Everything a person writes about themselves is public, so there is nothing
+ * else to ask for. What a kapit changes is the last three photos, and this is
+ * the database's answer about that, not the client's guess: profile_cards
+ * works it out from the kapits table.
  */
-
-export interface ProfileCard {
-  id: string;
-  /** Null unless unlocked, or unless they never filled it in. */
-  cityPh: string | null;
+export interface CardState {
   unlocked: boolean;
+  /** Their whole gallery, counted by the view rather than by what arrived.
+   *  Lets the card say how many photos are behind the kapit instead of
+   *  assuming a full five. */
+  photoCount: number;
 }
 
-export function useProfileCard(userId: string | null) {
+export function useCard(userId: string | null): CardState {
   const social = useSocial();
-  const [card, setCard] = useState<ProfileCard | null>(null);
-
-  // Read before the effect, so the demo path does not depend on hook order.
   const demoMutual = userId ? social.kapits[userId] === "mutual" : false;
+  const [state, setState] = useState<CardState>({ unlocked: false, photoCount: 0 });
 
   useEffect(() => {
-    if (!userId) {
-      setCard(null);
-      return;
-    }
+    if (!userId) { setState({ unlocked: false, photoCount: 0 }); return; }
 
-    // No backend: the seed is the data and the device-local kapit is the gate.
+    // No backend: the device-local kapit is the gate, and the demo gallery is
+    // the count.
     if (!hasBackend || !supabase) {
-      const p = seedPeople.find((x) => x.id === userId);
-      setCard({
-        id: userId,
-        cityPh: demoMutual ? (p?.city_ph ?? null) : null,
-        unlocked: demoMutual,
-      });
+      setState({ unlocked: demoMutual, photoCount: seedGallery(userId).length });
       return;
     }
 
     let alive = true;
     supabase
       .from("profile_cards")
-      .select("id, city_ph, unlocked")
+      .select("unlocked, photo_count")
       .eq("id", userId)
       .maybeSingle()
       .then(({ data }) => {
         if (!alive) return;
-        setCard(
-          data
-            ? {
-                id: data.id as string,
-                cityPh: (data.city_ph as string | null) ?? null,
-                unlocked: !!data.unlocked,
-              }
-            : null,
-        );
+        setState({
+          unlocked: !!data?.unlocked,
+          photoCount: (data?.photo_count as number | undefined) ?? 0,
+        });
       });
 
-    return () => {
-      alive = false;
-    };
+    return () => { alive = false; };
   }, [userId, demoMutual]);
 
-  return card;
+  return state;
 }

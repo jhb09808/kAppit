@@ -34,9 +34,7 @@ export interface Profile {
   display_name: string;
   photo_url: string | null;
   region_ph: string | null;        // the province, chosen from PROVINCES in ph.ts
-  /** City or town. Absent on the map: it is on a profile card, and only
-   *  on one you are allowed to see the whole of. */
-  city_ph?: string | null;
+  city_ph: string | null;          // city or town, public like the province
   bio: string | null;
   primary_type: PersonType;
   open_to_friends: boolean;
