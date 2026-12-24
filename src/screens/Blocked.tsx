@@ -39,7 +39,7 @@ export default function Blocked() {
     <div className="settings">
       <BackToMap />
       <header className="shead">
-        <button className="back" onClick={() => nav("/settings")}>← Settings</button>
+        <button className="back" onClick={() => nav("/you")}>← You</button>
         <h1 className="t-title">Blocked people</h1>
       </header>
 

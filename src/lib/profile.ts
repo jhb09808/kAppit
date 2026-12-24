@@ -174,9 +174,14 @@ export async function pushLocation(lng: number, lat: number): Promise<void> {
  * about this browser, not about the person.
  */
 export function useMapPrefs() {
-  const { profile, live, save } = useProfile();
+  const { profile, photoUrl, live, save } = useProfile();
   const { settings, update } = useSettings();
   return {
+    // The map's own button is the person's face now, so it needs the two
+    // fields an Avatar takes. useProfile is already subscribed here; asking
+    // for it again in MapScreen would be a second copy of the same row.
+    name: profile?.displayName ?? "",
+    photoUrl,
     visible: live ? (profile?.visible ?? false) : settings.visible,
     privacyBand: live ? (profile?.privacyBand ?? 0) : settings.privacyBand,
     setVisible: (v: boolean) => { save({ visible: v }); update({ askedVisibility: true }); },
