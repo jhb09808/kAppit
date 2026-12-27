@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useFeed } from "../lib/data";
 import { useMapPrefs } from "../lib/profile";
@@ -10,6 +11,7 @@ import { hasBackend } from "../lib/supabase";
 import type { Event, MapItem, Profile } from "../lib/types";
 import Avatar from "../components/Avatar";
 import { Icon } from "../components/Icon";
+import SearchBar from "../components/SearchBar";
 import "./Home.css";
 
 /**
@@ -34,6 +36,14 @@ export default function Home() {
   const { note } = useMyNote(uid);
 
   const first = (map.name || "kababayan").split(" ")[0];
+  const [q, setQ] = useState("");
+
+  /* Home searches everything on home, because home is already a mix: a
+     person, an event and a post are all things you might half-remember and
+     come back looking for. Each section filters itself, so an empty one
+     simply does not draw. */
+  const match = (...parts: (string | null | undefined)[]) =>
+    !q.trim() || parts.filter(Boolean).join(" ").toLowerCase().includes(q.trim().toLowerCase());
 
   const items: MapItem[] = feed.status === "ready" ? feed.items : [];
   const people = items.filter((i): i is MapItem & { kind: "person"; data: Profile } => i.kind === "person");
@@ -44,15 +54,19 @@ export default function Home() {
      same default the map starts at, so they are honest about being rough and
      nobody is asked for a permission to read a list. */
   const here = { lng: HOME[0], lat: HOME[1] };
-  const near = [...people].sort((a, b) => milesBetween(a, here) - milesBetween(b, here)).slice(0, 10);
+  const near = [...people]
+    .filter((p) => match(p.data.display_name, p.data.region_ph, p.data.city_ph, p.data.bio))
+    .sort((a, b) => milesBetween(a, here) - milesBetween(b, here))
+    .slice(0, 10);
   const soon = [...events]
     .filter((e) => new Date(e.data.starts_at).getTime() > Date.now() - 3_600_000)
     .sort((a, b) => +new Date(a.data.starts_at) - +new Date(b.data.starts_at))
+    .filter((e) => match(e.data.title, e.data.host?.display_name, e.data.venue))
     .slice(0, 6);
 
   // Posts have no write path yet, so the feed is still the seed. The rest of
   // this screen is live wherever the server is.
-  const posts = seedPosts.slice(0, 8);
+  const posts = seedPosts.filter((p) => match(p.body)).slice(0, 8);
 
   const open = (id: string) => nav("/map", { state: { open: id } });
 
@@ -72,9 +86,18 @@ export default function Home() {
         </Link>
       </header>
 
+      <div className="hmsearch">
+        <SearchBar value={q} onChange={setQ}
+                   placeholder="Search people, events, posts" />
+      </div>
+
       {/* A note is the one thing you can do in five seconds that makes other
           people able to find you, so it is asked for first. */}
-      {!note && (
+      {q.trim() && soon.length === 0 && near.length === 0 && posts.length === 0 && (
+        <p className="srchnone">Nothing here matches &ldquo;{q.trim()}&rdquo;.</p>
+      )}
+
+      {!q.trim() && !note && (
         <Link to="/you" className="hmnote">
           <p>What are you up to today?</p>
           <span>Add a note</span>
@@ -133,6 +156,7 @@ export default function Home() {
         </section>
       )}
 
+      {posts.length > 0 && (
       <section className="hmsec">
         <div className="hmsechead"><h2>From kababayan near you</h2></div>
 
@@ -140,11 +164,13 @@ export default function Home() {
             still keeps a new post in memory only. Wiring it to the database
             is its own piece of work, with a table, a rate limit and the same
             reporting the rest of the app has. */}
+        {!q.trim() && (
         <Link to="/feed" className="hmcompose">
           <Avatar name={map.name} photoUrl={map.photoUrl} size={34} />
           <span>Share something with kababayan near you</span>
           <span className="hmcbtn" aria-hidden="true"><Icon name="plus" size={18} /></span>
         </Link>
+        )}
 
         {posts.map((p) => {
           const author = people.find((x) => x.data.id === p.author_id)?.data;
@@ -175,6 +201,7 @@ export default function Home() {
           );
         })}
       </section>
+      )}
     </div>
   );
 }

@@ -24,6 +24,8 @@
 .hmnote p { margin: 0; flex: 1; font: 400 13.5px var(--font-sans); color: var(--ube-700); }
 .hmnote span { font: 700 13px var(--font-sans); color: var(--ube); white-space: nowrap; }
 
+.hmsearch { padding: 14px 18px 0; }
+
 .hmsec { padding: 22px 0 0; }
 .hmsechead { display: flex; align-items: baseline; gap: 10px; padding: 0 18px 10px; }
 .hmsechead h2 {

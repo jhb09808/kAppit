@@ -1,6 +1,5 @@
 import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import BackToMap from "../components/BackToMap";
 import Avatar from "../components/Avatar";
 import GalleryEditor from "../components/GalleryEditor";
 import NoteEditor from "../components/NoteEditor";
@@ -146,7 +145,6 @@ export default function You() {
   if (loading || !profile) {
     return (
       <div className="settings profile">
-        <BackToMap />
         <p className="t-caption prosave">Loading…</p>
       </div>
     );
@@ -162,7 +160,6 @@ export default function You() {
 
   return (
     <div className="settings profile">
-      <BackToMap />
 
       <header className="prohead">
         {photo.button}

@@ -1,0 +1,47 @@
+/* The search bar, shared by home, events, chats and the map. */
+
+.srch {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  background: var(--linen);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  padding: 0 6px 0 13px;
+  height: 44px;
+}
+.srch:focus-within { border-color: var(--ube); }
+
+.srchicon { display: grid; place-items: center; color: var(--ink-faint); flex: 0 0 auto; }
+
+.srch input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: none;
+  font: 400 15px var(--font-sans);
+  color: var(--ink);
+  /* Safari draws its own clear button on type=search and it does not match. */
+  appearance: none;
+}
+.srch input::-webkit-search-cancel-button { display: none; }
+.srch input:focus { outline: none; }
+.srch input::placeholder { color: var(--ink-faint); }
+
+.srchx {
+  flex: 0 0 auto;
+  width: 32px; height: 32px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--abaca-2);
+  color: var(--ink-dim);
+  font: 400 17px/1 var(--font-sans);
+  cursor: pointer;
+}
+
+/* A screen with nothing matching says so where the list would be. */
+.srchnone {
+  padding: 34px 20px;
+  text-align: center;
+  color: var(--ink-dim);
+}

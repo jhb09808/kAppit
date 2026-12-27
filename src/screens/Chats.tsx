@@ -4,8 +4,8 @@ import { acceptThread, ignoreThread, nameOf, useSocial } from "../lib/social";
 import {
   markReadEither, sendEither, useChatRows, useChatThread, type ChatRow,
 } from "../lib/messages";
-import BackToMap from "../components/BackToMap";
 import KapitRequests from "../components/KapitRequests";
+import SearchBar from "../components/SearchBar";
 import SafetyMenu from "../components/SafetyMenu";
 import "./Chats.css";
 
@@ -41,15 +41,26 @@ export default function Chats() {
   const social = useSocial();
   const { rows, live, refresh } = useChatRows();
   const thread = useChatThread(id);
+  const [q, setQ] = useState("");
   const [draft, setDraft] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
 
-  const { requests, inbox } = useMemo(() => ({
-    requests: rows.filter((r) => r.isRequest && !r.lastFromMe),
-    inbox: rows.filter((r) => !(r.isRequest && !r.lastFromMe)),
-  }), [rows]);
+  /* Searching chats means searching what was said, not just who said it.
+     The thread list only carries the latest message, so this matches the
+     name and that line; finding a word from deep inside a thread needs the
+     server to search message bodies, which is its own piece of work. */
+  const { requests, inbox } = useMemo(() => {
+    const needle = q.trim().toLowerCase();
+    const hit = (r: typeof rows[number]) =>
+      !needle || [r.title, r.lastBody].filter(Boolean).join(" ").toLowerCase().includes(needle);
+    const found = rows.filter(hit);
+    return {
+      requests: found.filter((r) => r.isRequest && !r.lastFromMe),
+      inbox: found.filter((r) => !(r.isRequest && !r.lastFromMe)),
+    };
+  }, [rows, q]);
 
   const open = id ? rows.find((r) => r.id === id) ?? null : null;
 
@@ -93,7 +104,12 @@ export default function Chats() {
   return (
     <div className={`chatscreen${open ? " reading" : ""}`}>
       <aside className="chatlist">
-        <header className="chead"><BackToMap /><h2 className="t-title">Chats</h2></header>
+        <header className="chead"><h2 className="t-title">Chats</h2></header>
+
+        <div className="csearch">
+          <SearchBar value={q} onChange={setQ}
+                     placeholder="Search messages and people" />
+        </div>
 
         <KapitRequests />
 
@@ -106,6 +122,9 @@ export default function Chats() {
 
         {inbox.length > 0 && requests.length > 0 && <div className="csec">Inbox</div>}
         {inbox.map((r) => <Row key={r.id} r={r} active={r.id === id} onClick={() => nav(`/chats/${r.id}`)} />)}
+        {q.trim() && requests.length === 0 && inbox.length === 0 && (
+          <p className="srchnone">No chats match &ldquo;{q.trim()}&rdquo;.</p>
+        )}
 
         {rows.length === 0 && (
           <div className="cempty">
