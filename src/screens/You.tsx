@@ -1,17 +1,17 @@
 import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Avatar from "../components/Avatar";
+import GalleryCover from "../components/GalleryCover";
 import GalleryEditor from "../components/GalleryEditor";
 import NoteEditor from "../components/NoteEditor";
 import PhotoCrop, { loadImage } from "../components/PhotoCrop";
 import { Icon, PERSON_TYPE_LABEL } from "../components/Icon";
-import { useAuth, signOut, useUserId } from "../lib/auth";
+import { useMyPosts, removeMyPost } from "../lib/posts";
+import { useUserId } from "../lib/auth";
+import { useGallery } from "../lib/gallery";
 import { useProfile } from "../lib/profile";
 import { removePhoto, uploadPhoto } from "../lib/photo";
-import { useBlocks } from "../lib/safety";
 import { PROVINCES, fromLine, isProvince } from "../lib/ph";
-import { useSettings } from "../lib/settings";
-import { hasBackend } from "../lib/supabase";
 import type { PersonType } from "../lib/types";
 import "./Settings.css";
 import "./Profile.css";
@@ -25,31 +25,19 @@ import "./Profile.css";
  * premium". Worse, "Show me on the map" lived on both, which is two controls
  * for one fact.
  *
- * One screen, one order: who you are, what you are here for, who can see you,
- * then the things you touch once.
+ * One screen for who you are. The switches, the policies and the account sat
+ * under it until the gallery landed, and then the things a person opens this
+ * screen to change were the things furthest down it. Those moved behind the
+ * gear; see screens/Settings.tsx.
+ *
+ * What is left is ordered the way the profile card reads: photos, your note,
+ * your name and where you are from, what you are here for. Then your posts,
+ * which are the only part of this screen that grows over time.
  */
 
 const TYPES: PersonType[] = [
   "new_arrival", "friends", "dating", "cook", "student", "ate_kuya", "free_now", "konduktor",
 ];
-
-function Row({ label, hint, right, onClick }: {
-  label: string; hint?: string; right?: React.ReactNode; onClick?: () => void;
-}) {
-  return (
-    <div className={`srow${onClick ? " tap" : ""}`} onClick={onClick}>
-      <div><div className="sl">{label}</div>{hint && <div className="sh">{hint}</div>}</div>
-      <div className="sr">{right ?? (onClick ? "›" : null)}</div>
-    </div>
-  );
-}
-
-function Switch({ on, onChange }: { on: boolean; onChange: (v: boolean) => void }) {
-  return (
-    <button role="switch" aria-checked={on} className={`switch${on ? " on" : ""}`}
-            onClick={() => onChange(!on)}><i /></button>
-  );
-}
 
 /**
  * The picker, as two elements and a sheet rather than one component.
@@ -136,10 +124,11 @@ function usePhotoPicker(name: string, url: string | null, onChange: (u: string |
 
 export default function You() {
   const nav = useNavigate();
-  const auth = useAuth();
-  const blocks = useBlocks();
-  const { settings } = useSettings();
-  const { profile, photoUrl, setPhotoUrl, loading, live, saveState, placed, save } = useProfile();
+  const uid = useUserId();
+  const gallery = useGallery(uid);
+  const [editingPhotos, setEditingPhotos] = useState(false);
+  const myPosts = useMyPosts();
+  const { profile, photoUrl, setPhotoUrl, loading, live, saveState, save } = useProfile();
   const photo = usePhotoPicker(profile?.displayName ?? "", photoUrl, setPhotoUrl);
 
   if (loading || !profile) {
@@ -154,13 +143,13 @@ export default function You() {
   const sub = [PERSON_TYPE_LABEL[profile.primaryType], fromLine(profile.regionPh, profile.cityPh)]
     .filter(Boolean).join(" · ");
 
-  // Live, the blocked list comes from the database; on the demo build there is
-  // only the count the device store kept.
-  const blockedCount = blocks.live ? blocks.people.length : settings.blocked.length;
-
   return (
-    <div className="settings profile">
+    <div className="settings profile youpage">
 
+      <GalleryCover photos={gallery.photos} loading={gallery.loading}
+                    onEdit={() => setEditingPhotos(true)} />
+
+      <div className="youinner">
       <header className="prohead">
         {photo.button}
         <div className="proid">
@@ -169,6 +158,12 @@ export default function You() {
             {named ? sub : "Fill this in so kababayan know who's saying hello."}
           </p>
         </div>
+        {/* The only way into Settings. It sits in the header rather than at
+            the end of a list, so getting to it never means scrolling past
+            the photos someone came here to change. */}
+        <button className="progear" aria-label="Settings" onClick={() => nav("/settings")}>
+          <Icon name="settings" size={21} />
+        </button>
       </header>
       {photo.note}
       {photo.sheet}
@@ -224,67 +219,37 @@ export default function You() {
         </div>
       </section>
 
+      {/* The only part of this screen that grows. Posts have no server yet,
+          which the empty state says plainly rather than leaving a person to
+          wonder where last week's went. */}
       <section>
-        <div className="t-label">Your photos</div>
-        <GalleryEditor />
-      </section>
-
-      <section>
-        <div className="t-label">Who can see you</div>
-        {/* One switch for one fact. This lived on both screens before, so a
-            person could turn themselves on in one place and still read
-            "you're hidden" in the other. */}
-        <Row
-          label="Show me on the map"
-          hint={!profile.visible
-            ? "You're hidden. You can still see everyone else."
-            : placed
-              ? "Kababayan nearby can see you. General area only, never exact."
-              : "Visible, but not placed yet. Open the map and allow location so your pin has somewhere to go."}
-          right={<Switch on={profile.visible} onChange={(v) => save({ visible: v })} />}
-        />
-        <Row
-          label="Open to friends"
-          right={<Switch on={profile.openToFriends} onChange={(v) => save({ openToFriends: v })} />}
-        />
-        <Row
-          label="Open to dating"
-          hint="Only people who also turn this on can see it. Off by default."
-          right={<Switch on={profile.openToDating} onChange={(v) => save({ openToDating: v })} />}
-        />
-      </section>
-
-      <section>
-        <div className="t-label">Privacy</div>
-        <Row label="Location" hint="Your exact position never leaves the server. The map shows an area 200–400 m off, and widening that setting moves the pin in a different direction too." />
-        <Row label="Addresses" hint="A host's address is shared only after they confirm you. Yours works the same way." />
-        <Row
-          label="Blocked people"
-          hint={blockedCount ? `${blockedCount} ${blockedCount === 1 ? "person" : "people"}.` : "Nobody blocked."}
-          onClick={() => nav("/settings/blocked")}
-        />
-      </section>
-
-      <section>
-        <div className="t-label">Legal</div>
-        <Row label="Privacy policy" onClick={() => nav("/privacy")} />
-        <Row label="Terms of service" onClick={() => nav("/terms")} />
-      </section>
-
-      <section>
-        <div className="t-label">Account</div>
-        {hasBackend && auth.status === "in"
-          ? <Row label="Signed in" hint={auth.session.user.email ?? "Signed in"}
-                 right={<button className="btn btn-outline btn-sm" onClick={() => { void signOut(); }}>Sign out</button>} />
-          : <Row label="Sign in" hint="You need an account to kapit, take a seat, or message."
-                 onClick={() => nav("/signin")} />}
-        {/* No button yet, and the privacy policy must not claim one. Deletion
-            is a right, not necessarily a tap: by email until it is built. */}
-        <Row
-          label="Delete account"
-          hint="Email us and we remove your profile, messages and events within 30 days."
-          onClick={() => { window.location.href = "mailto:kappit.help@gmail.com?subject=Delete%20my%20kAppit%20account"; }}
-        />
+        <div className="t-label">My posts</div>
+        {myPosts.length === 0 ? (
+          <p className="t-caption pronote">
+            Nothing yet. Write something on Home and it shows up here.
+          </p>
+        ) : (
+          <>
+            <p className="t-caption pronote">
+              Kept on this phone only. Posts don't reach anyone else yet.
+            </p>
+            <div className="youposts">
+              {myPosts.map((post) => (
+                <article key={post.id} className="youpost">
+                  <div className="youpbody">
+                    <p>{post.body}</p>
+                    <div className="youpwhen">{new Date(post.created_at).toLocaleDateString()}</div>
+                  </div>
+                  {post.media[0] && post.media[0].type === "image" && (
+                    <img src={post.media[0].url} alt={post.media[0].alt ?? ""} loading="lazy" />
+                  )}
+                  <button className="youpdel" aria-label="Delete this post"
+                          onClick={() => removeMyPost(post.id)}>×</button>
+                </article>
+              ))}
+            </div>
+          </>
+        )}
       </section>
       </div>
 
@@ -297,6 +262,24 @@ export default function You() {
       </p>
 
       <p className="ver">kAppit · v0.1 · <i>kapit lang</i></p>
+      </div>
+
+      {editingPhotos && (
+        <div className="gsheet" onClick={(e) => {
+          if (e.target === e.currentTarget) setEditingPhotos(false);
+        }}>
+          <div className="gsheetbox">
+            <h2>Your photos</h2>
+            <p className="t-caption">
+              Drag them, or use the arrows. The first two show to anyone; the rest
+              open when you and someone kapit.
+            </p>
+            <GalleryEditor photos={gallery.photos} setPhotos={gallery.setPhotos}
+                           loading={gallery.loading} />
+            <button className="gsheetdone" onClick={() => setEditingPhotos(false)}>Done</button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -1,7 +1,7 @@
 import type { BusinessCategory, EventCategory, PersonType } from "../lib/types";
 
 /** Line glyphs, 24×24 viewBox, stroke = currentColor. One set for the whole app. */
-export const GLYPH: Record<PersonType | EventCategory | BusinessCategory | "check" | "search" | "map" | "home" | "events" | "feed" | "plus" | "chat" | "you" | "recenter" | "chevron" | "eye" | "eye_off" | "radius" | "settings" | "business", string> = {
+export const GLYPH: Record<PersonType | EventCategory | BusinessCategory | "check" | "search" | "map" | "home" | "events" | "feed" | "plus" | "camera" | "chat" | "plane" | "you" | "recenter" | "chevron" | "eye" | "eye_off" | "radius" | "settings" | "business", string> = {
   new_arrival: '<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M8 8V6a4 4 0 0 1 8 0v2M3 13h18"/>',
   friends: '<circle cx="9" cy="8" r="3.2"/><circle cx="16.5" cy="9.5" r="2.6"/><path d="M2.5 19c0-3.5 3-5.5 6.5-5.5S15.5 15.5 15.5 19M14 14c3 0 5.5 1.5 5.5 4.5"/>',
   dating: '<path d="M12 8c1.4-2.5 4.5-2.5 5.5 0 .8 2-1 4-5.5 8-4.5-4-6.3-6-5.5-8 1-2.5 4.1-2.5 5.5 0z"/>',
@@ -35,7 +35,13 @@ export const GLYPH: Record<PersonType | EventCategory | BusinessCategory | "chec
   home: '<path d="M3 21h18"/><path d="M5 21V9l7-5 7 5v12"/><path d="M9 21v-5h6v5"/>',
   events: '<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4M16 3v4M4 11h16"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
+  camera: '<path d="M3 8h3.2l1.8-2h8l1.8 2H21v11H3z"/><circle cx="12" cy="13" r="3.4"/>',
   chat: '<path d="M4 5h16v11H8l-4 4V5z"/>',
+  /* Sending, not a speech bubble. Chats is where you reach someone.
+     It flies up-left rather than the usual up-right: the unread count hangs
+     off the top-right corner of this glyph, and a plane pointing that way
+     puts its tip, the part that makes it a plane, under the badge. */
+  plane: '<path d="M2.5 2.5 13 13"/><path d="M2.5 2.5 9 21.5l4-8.5 8.5-4-19-6.5z"/>',
   you: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
   recenter: '<circle cx="12" cy="12" r="3.4"/><circle cx="12" cy="12" r="8"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/>',
   chevron: '<path d="m6 15 6-6 6 6"/>',

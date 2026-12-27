@@ -1,28 +1,27 @@
-/* Phone: the map takes a fixed slice of the screen and the board has the
-   rest. Both are always visible, which is the point of dropping the sheet:
-   nothing has to be dragged into view. */
+/* The map is the whole screen. It was sharing it with a list of who is
+   nearby, which Home already shows: the same answer twice, on the screen
+   with the least room for it. */
 .mapscreen {
   /* In flow, not absolute: an absolutely positioned child is laid out
      against its container's padding box, so inset:0 would run under the
      strip the shell reserves for the nav. */
   position: relative;
   height: 100%;
-  display: grid;
-  grid-template-rows: var(--map-h) minmax(0, 1fr);
 }
-/* Source order puts the board first so it reads before the map in the
-   markup; the rows are assigned, not inferred, so neither depends on that. */
-.mapscreen > .mapmain { grid-row: 1; }
-.mapscreen > .board { grid-row: 2; }
-
-/* Opening something gives it the screen. A detail view squeezed into half a
-   phone is a detail view nobody reads. */
-.mapscreen[data-detail="true"] { grid-template-rows: 0 minmax(0, 1fr); }
+/* What you tapped, over the map, with its own scroll. Full height on a
+   phone: a profile squeezed into a corner is a profile nobody reads. */
+.mapdetail {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  background: var(--linen);
+  overflow-y: auto;
+}
 /* The map used to be the whole screen with a sheet over it, so it was
    absolutely positioned and its pins could sit anywhere. It is a row in a
    grid now: relative so its overlays are measured against it, clipped so the
-   pins and controls cannot spill onto the board beneath. */
-.mapmain { position: relative; min-height: 0; overflow: hidden; }
+   pins and controls cannot spill outside it. */
+.mapmain { position: absolute; inset: 0; overflow: hidden; }
 
 .top {
   position: absolute; top: 0; left: 0; right: 0; z-index: 30;
@@ -34,7 +33,10 @@
 /* One flex context for the whole bar so the chips can join the search row
    at the widths where they actually fit, instead of leaving it half empty. */
 .top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-.searchrow { flex: 1 1 240px; min-width: 0; display: flex; gap: 10px; align-items: center; }
+/* 200, not 240: at 390px wide a 240 basis plus the avatar and the gap
+   overflowed by ten pixels, so the avatar wrapped onto its own line and
+   landed on top of whatever was below. */
+.searchrow { flex: 1 1 200px; min-width: 0; display: flex; gap: 10px; align-items: center; }
 .settingsbtn { order: 2; }
 .chips { order: 3; flex: 0 0 100%; }
 .brand { display: none; align-items: center; margin-right: 6px; }
@@ -72,11 +74,10 @@
 
 /* desktop: rail | sidebar | map */
 @media (min-width: 1100px) {
-  .mapscreen { display: grid; grid-template-columns: var(--panel-w) 1fr; grid-template-rows: minmax(0, 1fr); }
-  .mapscreen[data-detail="true"] { grid-template-rows: minmax(0, 1fr); }
-  .mapscreen > .mapmain, .mapscreen > .board { grid-row: 1; }
-  .mapscreen > .board { grid-column: 1; }
-  .mapmain { position: relative; grid-column: 2; }
+  /* Desktop has the width for both, so what you tapped sits beside the map
+     rather than over it. */
+  .mapdetail { inset: 0 auto 0 0; width: var(--panel-w); border-right: 1px solid var(--line); }
+  .mapmain { position: absolute; inset: 0; }
   .brand { display: flex; }
   .top { padding: 16px 24px; }
   .recenter { bottom: 24px !important; right: 24px; }
@@ -85,7 +86,7 @@
 
 /* location bar: sits under the chips until we have a fix */
 .locbar {
-  position: absolute; left: 16px; right: 16px; top: calc(118px + var(--safe-t)); z-index: 29;
+  order: 4; flex: 1 1 100%;
   display: flex; align-items: center; gap: 12px; padding: 10px 12px 10px 16px;
   background: var(--linen); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-card);
   font-size: 13.5px; color: var(--ink-dim); max-width: 520px;
@@ -93,8 +94,6 @@
 .locbar b { color: var(--ink); }
 .locbar .btn { margin-left: auto; white-space: nowrap; }
 .locbar.denied, .locbar.insecure { border-color: var(--flan); }
-@media (min-width: 768px) { .locbar { left: 24px; } }
-@media (min-width: 1100px) { .locbar { top: 122px; } }
 
 /* clear-the-search button, only present while there is something to clear */
 .clearq {
@@ -137,7 +136,7 @@
 .mapctrl.off { color: var(--ink); border-color: var(--ink); }
 
 .hiddennote {
-  margin: 8px 0 0; padding: 9px 13px; border-radius: var(--radius-pill);
+  order: 5; flex: 1 1 100%; margin: 0; padding: 9px 13px; border-radius: var(--radius-pill);
   background: var(--linen); border: 1px solid var(--line);
   font-size: 12.5px; color: var(--ink-dim); display: inline-block;
 }
