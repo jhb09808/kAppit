@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { EVENT_CATEGORY_LABEL, Icon } from "../components/Icon";
 import EventForm from "../components/EventForm";
-import BackToMap from "../components/BackToMap";
+import SearchBar from "../components/SearchBar";
 import { HOME, events as seedEvents } from "../lib/seed";
 import { useFeed } from "../lib/data";
 import { createEvent, type EventDraft } from "../lib/events";
@@ -17,6 +17,7 @@ export default function Events() {
   const [cat, setCat] = useState<EventCategory | "all">("all");
   const [sheet, setSheet] = useState<"pick" | EventCategory | null>(null);
   const feed = useFeed();
+  const [q, setQ] = useState("");
   const [local, setLocal] = useState<Event[]>([]);
 
   /** Live events when there is a backend; the seed plus anything hosted this session otherwise. */
@@ -28,8 +29,18 @@ export default function Events() {
   );
 
   const list = useMemo(
-    () => all.filter((e) => cat === "all" || e.category === cat).sort((a, b) => a.starts_at.localeCompare(b.starts_at)),
-    [cat, all],
+    () => all
+      .filter((e) => cat === "all" || e.category === cat)
+      // Title, host, venue and the written description: the four things
+      // somebody would actually half-remember about a meal they saw.
+      .filter((e) => {
+        const needle = q.trim().toLowerCase();
+        if (!needle) return true;
+        return [e.title, e.description, e.venue, e.host?.display_name]
+          .filter(Boolean).join(" ").toLowerCase().includes(needle);
+      })
+      .sort((a, b) => a.starts_at.localeCompare(b.starts_at)),
+    [cat, all, q],
   );
 
   const create = async (draft: EventDraft) => {
@@ -55,13 +66,17 @@ export default function Events() {
 
   return (
     <div className="events">
-      <BackToMap stop="tonight" />
       <header className="ehead">
         <h1 className="t-title">Events</h1>
         <button className="btn btn-host btn-sm" onClick={() => setSheet("pick")}>
           <Icon name="plus" size={16} stroke={2.4} />Host
         </button>
       </header>
+
+      <div className="esearch">
+        <SearchBar value={q} onChange={setQ} placeholder="Search events" />
+      </div>
+
       <div className="chips cats">
         {CATS.map((c) => (
           <button key={c} className={`chip${cat === c ? " on" : ""}`} onClick={() => setCat(c)}>
@@ -71,6 +86,9 @@ export default function Events() {
       </div>
 
       <div className="elist">
+        {q.trim() && list.length === 0 && (
+          <p className="srchnone">No events match &ldquo;{q.trim()}&rdquo;.</p>
+        )}
         {list.map((e) => {
           const food = e.category === "food_share";
           const seats = e.seats_total != null ? `${e.seats_total - e.seats_taken} of ${e.seats_total} seats left` : `${e.seats_taken} going`;

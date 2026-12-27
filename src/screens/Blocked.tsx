@@ -59,7 +59,7 @@ export default function Blocked() {
             <div className="srow" key={p.id}>
               <div>
                 <div className="sl">{p.display_name}</div>
-                <div className="sh">{p.region_ph ?? "Unknown region"} · hidden from your map, boards and chats</div>
+                <div className="sh">{p.region_ph ?? "Unknown province"} · hidden from your map, boards and chats</div>
               </div>
               <div className="sr">
                 <button className="btn btn-outline btn-sm" onClick={() => unblock(p.id)}>Unblock</button>

@@ -33,7 +33,8 @@ export interface Profile {
   id: string;
   display_name: string;
   photo_url: string | null;
-  region_ph: string | null;        // "Iloilo", "Cebu" — where in the Philippines they're from
+  region_ph: string | null;        // the province, chosen from PROVINCES in ph.ts
+  city_ph: string | null;          // city or town, public like the province
   bio: string | null;
   primary_type: PersonType;
   open_to_friends: boolean;

@@ -13,10 +13,11 @@ import { decideKapit, sendKapit, useKapits } from "../lib/kapits";
 import { openDm, openEventThread } from "../lib/messages";
 import { hasBackend } from "../lib/supabase";
 import { blockTarget } from "../lib/safety";
+import PersonCard from "./PersonCard";
 import SafetyMenu from "./SafetyMenu";
 import { thumb, title, subtitle } from "./boardbits";
 
-/** One thing, opened. Lifted out of Handrail unchanged so the sheet shell stays readable. */
+/** One thing, opened. Lives inside the board, in place of the list. */
 export default function DetailView({ item, center, onBack }: { item: MapItem; center: [number, number]; onBack: () => void }) {
   const nav = useNavigate();
   const gate = useGate();
@@ -51,20 +52,40 @@ export default function DetailView({ item, center, onBack }: { item: MapItem; ce
   return (
     <div className="detailview">
       <button className="back" onClick={onBack}>← Back to the board</button>
-      <div className="dhead">
-        {thumb(item)}
-        <div className="dtitles">
-          <h3 className="t-card">{title(item)}</h3>
-          <div className="t-caption">{subtitle(item)} · {milesBetween(item, c).toFixed(1)} mi</div>
-        </div>
-        <SafetyMenu
-          kind={item.kind}
-          subjectId={item.data.id}
-          person={blockTarget(item)}
-          label={title(item)}
-        />
-      </div>
-      <p className="dbody">{item.kind === "person" ? item.data.bio : item.data.description}</p>
+      {item.kind === "person" ? (
+        <>
+          {/* No header row on a person card, so the safety menu floats over
+              the photos instead of sitting in one. */}
+          <div className="dfloatmenu">
+            <SafetyMenu
+              kind={item.kind}
+              subjectId={item.data.id}
+              person={blockTarget(item)}
+              label={title(item)}
+            />
+          </div>
+          <PersonCard person={item.data} miles={milesBetween(item, c)} />
+        </>
+      ) : (
+        <>
+          <div className="dhead">
+            {thumb(item)}
+            <div className="dtitles">
+              <h3 className="t-card">{title(item)}</h3>
+              <div className="t-caption">
+                {subtitle(item)} · <span className="dmi">{milesBetween(item, c).toFixed(1)} mi</span>
+              </div>
+            </div>
+            <SafetyMenu
+              kind={item.kind}
+              subjectId={item.data.id}
+              person={blockTarget(item)}
+              label={title(item)}
+            />
+          </div>
+          <p className="dbody">{item.data.description}</p>
+        </>
+      )}
 
       {item.kind === "event" && item.data.host && (
         <div className="hostrow">

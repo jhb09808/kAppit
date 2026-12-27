@@ -1,4 +1,14 @@
-.settings { height: 100%; overflow-y: auto; padding: calc(16px + var(--safe-t)) 20px 40px; max-width: 620px; margin: 0 auto; }
+/* The scroller spans the whole window; the content inside it is what gets
+   capped, by padding rather than max-width. With max-width on this element
+   the element itself was 620px (1240px on desktop) wide, so its scrollbar
+   was drawn at its own right edge: a bar down the middle of a wide screen
+   with page to the right of it. Centring with padding keeps the measure and
+   puts the scrollbar back where a scrollbar goes. */
+.settings {
+  height: 100%;
+  overflow-y: auto;
+  padding: calc(16px + var(--safe-t)) max(20px, calc((100% - 620px) / 2)) 40px;
+}
 .shead { margin-bottom: 8px; }
 .shead .back { background: none; border: none; font: 600 13px var(--font-sans); color: var(--ink-faint); padding: 8px 0 10px; }
 .settings section { margin-top: 26px; }
@@ -17,29 +27,38 @@
 .premium .t-caption { color: rgba(255,255,255,.82); margin: 8px 0 14px; }
 .ver { margin-top: 36px; text-align: center; font-size: 12px; color: var(--ink-faint); }
 
-/* Desktop: fill the width by flowing sections into columns, instead of one
-   narrow strip. Text keeps a readable measure because each column is capped. */
+/* Desktop: the sections pack into columns instead of one narrow strip.
+   
+   A grid was wrong for this. Grid aligns rows, so every row grew to the
+   height of its tallest section and the short ones ("Your photos", "Legal")
+   left canyons of empty space beneath them, with the next row starting far
+   below where the eye expects it.
+   
+   Multi-column flows each section directly under the one above it in the
+   same column, which is what a settings page should look like. break-inside
+   keeps a section whole rather than splitting it across a column boundary.
+   Reading order runs down a column and then to the next, which is the normal
+   way to read a page of columns.
+   
+   The header, the photo note and the footer are not sections and must not be
+   drawn into the columns, so they sit outside the multi-column element. */
 @media (min-width: 1100px) {
   .settings {
-    max-width: 1240px;
-    padding-left: 40px; padding-right: 40px;
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
-    gap: 0 48px;
-    align-content: start;
+    padding-left: max(40px, calc((100% - 1240px) / 2));
+    padding-right: max(40px, calc((100% - 1240px) / 2));
   }
-  /* Everything that is not a section spans the width. Miss one and it takes
-     a grid cell of its own, which pushes every section along by one and the
-     reading order stops matching the markup. The photo note did exactly
-     that: it sat alone in the first column with the sections wrapped around
-     it. */
-  .settings > .backmap,
-  .settings > .shead,
-  .settings > .prohead,
-  .settings > .prophotonote,
-  .settings > .prosave,
-  .settings > .ver { grid-column: 1 / -1; }
-  .settings section { margin-top: 22px; }
+  .settings .seccols {
+    column-count: 3;
+    column-gap: 48px;
+    /* Clear of the header and the photo note above, which are not in the
+       columns and would otherwise sit right on top of the first label. */
+    margin-top: 26px;
+  }
+  .settings .seccols section {
+    break-inside: avoid;
+    margin: 0 0 30px;
+    display: block;
+  }
 }
 
 .blocknote { margin: 20px 2px 0; color: var(--ink-faint); line-height: 1.5; }

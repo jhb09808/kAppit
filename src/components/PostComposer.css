@@ -1,0 +1,85 @@
+/* Writing a post, as a sheet over home. */
+
+.pcompwrap {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  background: rgba(42, 31, 61, .5);
+  display: flex;
+  align-items: flex-end;
+}
+.pcomp {
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  background: var(--linen);
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  padding: 14px 16px calc(18px + var(--safe-b));
+  max-height: 88dvh;
+  overflow-y: auto;
+}
+
+.pcomphead { display: flex; align-items: center; gap: 12px; }
+.pcomphead h2 { flex: 1; text-align: center; margin: 0; font: 400 17px var(--font-serif); color: var(--ink); }
+.pcompx { border: none; background: none; cursor: pointer; font: 600 14px var(--font-sans); color: var(--ink-dim); }
+.pcomppost {
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--ube);
+  color: #fff;
+  padding: 9px 18px;
+  font: 700 14px var(--font-sans);
+  cursor: pointer;
+}
+.pcomppost:disabled { opacity: .4; cursor: default; }
+
+.pcompwho { display: flex; align-items: center; gap: 10px; margin: 14px 0 10px; }
+.pcompwho span { font: 400 12.5px var(--font-sans); color: var(--ink-faint); }
+
+.pcompbox {
+  width: 100%;
+  min-height: 118px;
+  resize: none;
+  border: none;
+  background: none;
+  font: 400 16px/1.45 var(--font-sans);
+  color: var(--ink);
+}
+.pcompbox:focus { outline: none; }
+
+.pcompmedia { display: flex; gap: 8px; margin-top: 4px; }
+.pcompthumb { position: relative; width: 96px; height: 96px; border-radius: var(--radius-md); overflow: hidden; }
+.pcompthumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pcompthumb button {
+  position: absolute;
+  top: 4px; right: 4px;
+  width: 26px; height: 26px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: rgba(42, 31, 61, .72);
+  color: #fff;
+  font: 400 16px/1 var(--font-sans);
+  cursor: pointer;
+}
+
+.pcompfoot { display: flex; align-items: center; gap: 12px; margin-top: 14px; }
+.pcompadd {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--linen);
+  padding: 8px 14px;
+  font: 600 13.5px var(--font-sans);
+  color: var(--ink);
+  cursor: pointer;
+}
+.pcompadd:disabled { opacity: .5; cursor: default; }
+.pcompcount { margin-left: auto; font: 400 12px var(--font-sans); color: var(--ink-faint); }
+
+.pcompwarn {
+  margin: 12px 0 0;
+  font: 400 12px/1.4 var(--font-sans);
+  color: var(--ink-faint);
+}

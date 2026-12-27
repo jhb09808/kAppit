@@ -1,0 +1,98 @@
+/* Your own gallery on the You screen. ge* because Vite's CSS is global. */
+
+.gegrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 7px;
+  margin: 8px 0 0;
+  touch-action: none;   /* a drag must not scroll the page under it */
+}
+
+.gecell {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--abaca-2);
+}
+
+.gecell img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  display: block;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.gecell.gedrag { outline: 2px solid var(--ube); outline-offset: -2px; opacity: .75; }
+
+.gegone {
+  display: grid; place-items: center;
+  height: 100%; padding: 6px; text-align: center;
+  font: 400 11px var(--font-sans); color: var(--ink-faint);
+}
+
+/* Who sees this one. Sits bottom-left, where a photo's subject usually is
+   not, and is readable on any photo because of the scrim behind it. */
+.getag {
+  position: absolute;
+  left: 4px; bottom: 4px;
+  padding: 2px 6px;
+  border-radius: var(--radius-pill);
+  background: rgba(42, 31, 61, 0.72);
+  color: #fff;
+  font: 600 9.5px/1.4 var(--font-sans);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.getag.gepub { background: var(--ube); }
+
+/* 28px target, because a 20px one on a photo is a coin toss with a thumb. */
+.gex {
+  position: absolute;
+  top: 4px; right: 4px;
+  width: 28px; height: 28px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: rgba(42, 31, 61, 0.72);
+  color: #fff;
+  font: 400 17px/1 var(--font-sans);
+  cursor: pointer;
+}
+.gex:disabled { opacity: .5; }
+
+/* The tile is the drag handle, so it says so on a pointer device. */
+.gecell { cursor: grab; }
+.gecell:active { cursor: grabbing; }
+
+/* The keyboard and small-screen way to reorder. */
+.gearrows {
+  position: absolute;
+  right: 4px; bottom: 4px;
+  display: flex; gap: 3px;
+}
+.gearrows button {
+  width: 24px; height: 24px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: rgba(42, 31, 61, 0.72);
+  color: #fff;
+  font: 400 15px/1 var(--font-sans);
+  cursor: pointer;
+}
+.gearrows button:disabled { opacity: .3; cursor: default; }
+
+.geadd {
+  aspect-ratio: 1;
+  display: grid; place-items: center; gap: 2px; align-content: center;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--linen);
+  color: var(--ink-dim);
+  font: 400 20px var(--font-sans);
+  cursor: pointer;
+}
+.geadd:disabled { opacity: .6; }
+.geadd .t-caption { font-size: 11px; }
+
+.gened { margin: 8px 2px 0; }

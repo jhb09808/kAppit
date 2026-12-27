@@ -1,22 +1,90 @@
+/* The nav: a floating pill, five slots, the middle one raised.
+   
+   Floating rather than a full-width bar with a hairline on top: that shape
+   reads as part of the device rather than part of the app, and it cuts a hard
+   line across the bottom of every screen. */
 .nav {
-  position: absolute; left: 0; right: 0; bottom: 0; z-index: 50;
-  height: calc(var(--nav-h) + var(--safe-b)); padding-bottom: var(--safe-b);
-  background: var(--linen); border-top: 1px solid var(--line);
-  display: flex; justify-content: space-around; align-items: center;
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(14px + var(--safe-b));
+  z-index: 50;
+  width: min(372px, calc(100% - 28px));
+  height: 64px;
+  background: var(--linen);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-pill);
+  box-shadow: 0 10px 30px rgba(42, 31, 61, .16), 0 2px 6px rgba(42, 31, 61, .06);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 14px;
 }
+
 .brandmark { display: none; }
+
+/* The slots divide the width evenly rather than sitting at the ends, so the
+   middle stays the middle however long a label is. */
 .nv {
-  display: flex; flex-direction: column; align-items: center; gap: 5px; flex: 1;
-  font: 700 9.5px var(--font-sans); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-faint);
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font: 700 9px var(--font-sans);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  text-decoration: none;
+  transition: color .18s;
 }
-.nv.active { color: var(--ube); }
+.nv span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nv.on { color: var(--ube); }
+.navav { --avatar-bg: var(--ube-100); --avatar-fg: var(--ube-700); --avatar-font: 600 9px var(--font-sans); }
+
+.navmid { position: relative; width: 60px; height: 60px; flex: 0 0 auto; margin-top: -26px; }
+.navmidbtn {
+  width: 60px; height: 60px;
+  border-radius: var(--radius-pill);
+  background: var(--ube);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 8px 20px rgba(106, 63, 160, .42);
+}
+.navbadge {
+  position: absolute;
+  top: -1px; right: -1px;
+  min-width: 21px; height: 21px;
+  padding: 0 5px;
+  border-radius: var(--radius-pill);
+  border: 2px solid var(--linen);
+  background: var(--verm);
+  color: #fff;
+  font: 700 11px var(--font-sans);
+  display: grid;
+  place-items: center;
+}
 
 @media (min-width: 1100px) {
   .nav {
-    position: relative; height: auto; padding: 22px 0 24px; flex-direction: column; justify-content: flex-start; gap: 8px;
-    border-top: none; border-right: 1px solid var(--line);
+    position: relative;
+    left: auto; right: auto; bottom: auto;
+    transform: none;
+    width: auto; height: auto;
+    padding: 22px 0 24px;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 10px;
+    border: none;
+    border-right: 1px solid var(--line);
+    border-radius: 0;
+    box-shadow: none;
   }
-  .brandmark { display: grid; place-items: center; width: 44px; height: 44px; margin-bottom: 18px; }
-  .nv { flex: 0 0 auto; width: 64px; padding: 10px 0; border-radius: var(--radius-lg); }
-  .nv.active { background: var(--ube-100); }
+  .brandmark { display: grid; place-items: center; width: 44px; height: 44px; margin-bottom: 16px; }
+  .nv { flex: 0 0 auto; width: 64px; padding: 10px 0; border-radius: var(--radius-lg); font-size: 9.5px; }
+  /* Nothing is raised in a vertical rail: there is no middle to raise it out of. */
+  .navmid { margin-top: 0; width: 54px; height: 54px; }
+  .navmidbtn { width: 54px; height: 54px; }
 }

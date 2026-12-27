@@ -115,3 +115,5 @@
   font: 400 12px/1.4 var(--font-sans);
   color: var(--verm-600);
 }
+
+.csearch { padding: 4px 16px 10px; }

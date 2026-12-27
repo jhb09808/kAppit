@@ -29,12 +29,18 @@ export async function loadImage(file: File): Promise<ImageBitmap> {
 }
 
 export default function PhotoCrop({
-  bitmap, busy, onCancel, onConfirm,
+  bitmap, busy, onCancel, onConfirm, shape = "circle",
 }: {
   bitmap: ImageBitmap;
   busy: boolean;
   onCancel: () => void;
   onConfirm: (blob: Blob) => void;
+  /** The mask drawn over the frame. A circle for the avatar, because that is
+   *  the shape it appears in everywhere; a square for a gallery photo, which
+   *  is shown as a square tile and must not be cropped to a circle. The
+   *  exported pixels are the same either way: the mask is what people are
+   *  choosing against, so it has to match where the photo ends up. */
+  shape?: "circle" | "square";
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const drag = useRef<{ x: number; y: number; ox: number; oy: number } | null>(null);
@@ -129,7 +135,7 @@ export default function PhotoCrop({
     <div className="pcwrap" role="dialog" aria-modal="true" aria-label="Position your photo">
       <div className="pcsheet">
         <h2 className="t-card">Position your photo</h2>
-        <p className="t-caption">Drag to move, and use the slider to zoom. The circle is what people see.</p>
+        <p className="t-caption">{"Drag to move, and use the slider to zoom. The " + (shape === "square" ? "square" : "circle") + " is what people see."}</p>
 
         <div
           className="pcframe"
@@ -143,7 +149,7 @@ export default function PhotoCrop({
           onKeyDown={key}
         >
           <canvas ref={canvas} width={FRAME} height={FRAME} />
-          <div className="pcmask" aria-hidden="true" />
+          <div className={shape === "square" ? "pcmask pcsquare" : "pcmask"} aria-hidden="true" />
         </div>
 
         <label className="pczoom">

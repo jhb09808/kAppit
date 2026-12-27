@@ -1,5 +1,28 @@
-.mapscreen { position: absolute; inset: 0; }
-.mapmain { position: absolute; inset: 0; }
+/* Phone: the map takes a fixed slice of the screen and the board has the
+   rest. Both are always visible, which is the point of dropping the sheet:
+   nothing has to be dragged into view. */
+.mapscreen {
+  /* In flow, not absolute: an absolutely positioned child is laid out
+     against its container's padding box, so inset:0 would run under the
+     strip the shell reserves for the nav. */
+  position: relative;
+  height: 100%;
+  display: grid;
+  grid-template-rows: var(--map-h) minmax(0, 1fr);
+}
+/* Source order puts the board first so it reads before the map in the
+   markup; the rows are assigned, not inferred, so neither depends on that. */
+.mapscreen > .mapmain { grid-row: 1; }
+.mapscreen > .board { grid-row: 2; }
+
+/* Opening something gives it the screen. A detail view squeezed into half a
+   phone is a detail view nobody reads. */
+.mapscreen[data-detail="true"] { grid-template-rows: 0 minmax(0, 1fr); }
+/* The map used to be the whole screen with a sheet over it, so it was
+   absolutely positioned and its pins could sit anywhere. It is a row in a
+   grid now: relative so its overlays are measured against it, clipped so the
+   pins and controls cannot spill onto the board beneath. */
+.mapmain { position: relative; min-height: 0; overflow: hidden; }
 
 .top {
   position: absolute; top: 0; left: 0; right: 0; z-index: 30;
@@ -50,7 +73,9 @@
 /* desktop: rail | sidebar | map */
 @media (min-width: 1100px) {
   .mapscreen { display: grid; grid-template-columns: var(--panel-w) 1fr; grid-template-rows: minmax(0, 1fr); }
-  .mapscreen > .handrail { grid-column: 1; }
+  .mapscreen[data-detail="true"] { grid-template-rows: minmax(0, 1fr); }
+  .mapscreen > .mapmain, .mapscreen > .board { grid-row: 1; }
+  .mapscreen > .board { grid-column: 1; }
   .mapmain { position: relative; grid-column: 2; }
   .brand { display: flex; }
   .top { padding: 16px 24px; }
@@ -91,13 +116,11 @@
 /* Eye and pin-privacy, stacked above MapLibre's own recenter control. */
 .mapctrls {
   position: absolute; z-index: 40; right: 20px;
-  bottom: calc(var(--peek-h) + var(--safe-b) + 16px);
+  bottom: 16px;
   display: grid; gap: 10px;
   transition: opacity .3s, transform .3s;
 }
 /* these act on the map, so they step aside once the sheet covers it */
-.mapscreen[data-detent="half"] .mapctrls,
-.mapscreen[data-detent="full"] .mapctrls { opacity: 0; pointer-events: none; transform: translateY(14px); }
 /* A card open at peek puts the sheet's header, and with it the ··· safety menu,
    exactly where these controls sit, and the controls win the hit test. Report
    and block are the last things that should be unreachable, so the controls
@@ -126,6 +149,5 @@
   /* the handrail is a sidebar up here and never covers the map */
   /* Wide enough for the sheet to sit beside the map rather than over it, so
      nothing overlaps and the controls can stay. */
-  .mapscreen[data-detent] .mapctrls,
   .mapscreen[data-detail="true"] .mapctrls { opacity: 1; pointer-events: auto; transform: none; }
 }

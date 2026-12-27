@@ -48,9 +48,9 @@
   --shadow-host: 0 6px 16px rgba(242, 169, 59, 0.45);
 
   /* layout */
-  --nav-h: 0px;   /* no tab bar: the handrail is the nav */
+  --nav-h: 78px;  /* the floating nav pill plus the air around it */
   --rail-w: 0px;  /* no desktop rail either */
-  --peek-h: 96px; /* how much of the handrail shows at rest; the map controls sit above it */
+  --map-h: 46dvh; /* how much of the phone screen the map keeps; the board has the rest */
   --panel-w: 400px;
   --safe-b: env(safe-area-inset-bottom, 0px);
   --safe-t: env(safe-area-inset-top, 0px);

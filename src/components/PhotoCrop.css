@@ -41,9 +41,10 @@
 
 .pcframe canvas { display: block; }
 
-/* The circle the photo will actually appear in. A round element with a huge
-   outward shadow, clipped by the frame's overflow: hidden, so the corners
-   outside the circle dim and the circle itself stays clear. */
+/* The shape the photo will actually appear in. An element with a huge
+   outward shadow, clipped by the frame's overflow: hidden, so everything
+   outside it dims and the shape itself stays clear. Round for the avatar,
+   square for a gallery tile. */
 .pcmask {
   position: absolute;
   inset: 0;
@@ -52,6 +53,9 @@
   box-shadow: 0 0 0 9999px rgba(253, 251, 244, .66);
   border: 2px solid rgba(255, 255, 255, .85);
 }
+
+/* A gallery photo is shown as a rounded square, never a circle. */
+.pcmask.pcsquare { border-radius: var(--radius-sm); }
 
 .pczoom {
   width: 100%;
