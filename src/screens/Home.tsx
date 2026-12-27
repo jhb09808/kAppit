@@ -13,6 +13,7 @@ import Avatar from "../components/Avatar";
 import { Icon } from "../components/Icon";
 import SearchBar from "../components/SearchBar";
 import PostComposer from "../components/PostComposer";
+import { addMyPost, useMyPosts } from "../lib/posts";
 import "./Home.css";
 
 /**
@@ -39,10 +40,10 @@ export default function Home() {
   const first = (map.name || "kababayan").split(" ")[0];
   const [q, setQ] = useState("");
   const [writing, setWriting] = useState(false);
-  /* Posts written here have nowhere to go yet, so they live in this list
-     until the page reloads. The composer says as much rather than letting
-     someone write a paragraph and silently lose it. */
-  const [mine, setMine] = useState<typeof seedPosts>([]);
+  /* Your own posts live in a small store on this device, so writing one
+     here and then opening You does not lose it. There is still no server
+     for them; see lib/posts.ts for why that is deliberate. */
+  const mine = useMyPosts();
 
   /* Home searches everything on home, because home is already a mix: a
      person, an event and a post are all things you might half-remember and
@@ -214,18 +215,7 @@ export default function Home() {
           photoUrl={map.photoUrl}
           onClose={() => setWriting(false)}
           onPost={(body: string, media: PostMedia[]) => {
-            setMine((xs) => [{
-              id: `local-${Date.now()}`,
-              author_id: uid ?? "me",
-              body,
-              media,
-              link: null,
-              event_id: null,
-              business_id: null,
-              kapit_count: 0,
-              reply_count: 0,
-              created_at: new Date().toISOString(),
-            }, ...xs]);
+            addMyPost(uid ?? "me", body, media);
             setWriting(false);
           }}
         />

@@ -12,21 +12,28 @@ import "./Nav.css";
  * so it read as off-centre however it was measured. Two either side is the
  * only arrangement where the middle is actually the middle.
  *
- * The circle goes to Chats because it is the only part of the app that is
- * waiting on a reply from you. It carries no label: it is the one raised,
- * filled shape in the nav, and what a person needs from it is not "this is
- * Chats" but "three are waiting", which the badge says louder than a word
- * would. A label there would also hang below the pill, into the strip where
- * a phone draws its home indicator.
+ * The circle goes to the map. The map is what this app is: the thing a
+ * person opens it to do, and the one screen the others are arranged around.
+ * It carries no label, because it is the one raised, filled shape in the nav
+ * and nothing else in the bar looks remotely like it. A label there would
+ * also hang below the pill, into the strip where a phone draws its home
+ * indicator.
+ *
+ * Chats sits in an ordinary slot and keeps its unread badge, which is the
+ * part that actually has to catch an eye. A count on a labelled slot is a
+ * long-settled pattern; it does not need the raised circle to be seen.
  */
 export default function Nav() {
   const social = useSocial();
   const map = useMapPrefs();
   const unread = social.threads.filter(isUnread).length;
 
-  const item = (to: string, icon: keyof typeof GLYPH, label: string) => (
+  const item = (to: string, icon: keyof typeof GLYPH, label: string, badge?: number) => (
     <NavLink to={to} end={to === "/"} className={({ isActive }) => (isActive ? "nv on" : "nv")}>
-      <Icon name={icon} size={22} />
+      <span className="nvicon">
+        <Icon name={icon} size={22} />
+        {badge ? <span className="nvbadge">{badge > 9 ? "9+" : badge}</span> : null}
+      </span>
       <span>{label}</span>
     </NavLink>
   );
@@ -37,18 +44,12 @@ export default function Nav() {
       {item("/events", "events", "Events")}
 
       <div className="navmid">
-        <NavLink to="/chats" className="navmidbtn" aria-label="Chats">
-          {/* A paper plane: sending, not a speech bubble. */}
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-               strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M21.5 2.5 11 13" />
-            <path d="M21.5 2.5 15 21.5l-4-8.5-8.5-4 19-6.5z" />
-          </svg>
+        <NavLink to="/map" className="navmidbtn" aria-label="Map">
+          <Icon name="map" size={25} stroke={1.8} />
         </NavLink>
-        {unread > 0 && <span className="navbadge">{unread > 9 ? "9+" : unread}</span>}
       </div>
 
-      {item("/map", "map", "Map")}
+      {item("/chats", "plane", "Chats", unread)}
 
       <NavLink to="/you" className={({ isActive }) => (isActive ? "nv on" : "nv")}>
         <Avatar name={map.name} photoUrl={map.photoUrl} size={23} className="navav" />

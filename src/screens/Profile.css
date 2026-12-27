@@ -72,3 +72,50 @@
   color: var(--ink);
 }
 .profld select:focus { outline: none; border-color: var(--ube); }
+
+/* The gear sits at the end of the header row, clear of the name, which may
+   be long. .proid takes the slack so the gear stays pinned right. */
+.proid { flex: 1 1 auto; }
+.progear {
+  flex: 0 0 auto;
+  width: 40px; height: 40px;
+  display: grid; place-items: center;
+  border: 1px solid var(--line); border-radius: 50%;
+  background: var(--linen); color: var(--ink-dim);
+  cursor: pointer;
+  transition: color .18s, border-color .18s;
+}
+.progear:hover { color: var(--ube); border-color: var(--ube); }
+
+/* Settings has no avatar, so its header is a back arrow over a title rather
+   than a row. One arrow, and it always goes to You. */
+.sethead { margin-bottom: 18px; }
+.sethead .back { margin-bottom: 10px; }
+
+/* Your own posts. A thumbnail where there is one, the words either way, and
+   a delete that does not need a menu to reach. */
+.youposts { display: grid; gap: 10px; }
+.youpost {
+  position: relative;
+  display: flex; gap: 12px; align-items: flex-start;
+  padding: 12px 38px 12px 14px;
+  border: 1px solid var(--line); border-radius: var(--radius-lg);
+  background: var(--linen);
+}
+.youpbody { flex: 1 1 auto; min-width: 0; }
+.youpbody p {
+  margin: 0; font: 400 14.5px/1.5 var(--font-sans); color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.youpwhen { margin-top: 5px; font: 400 12px var(--font-sans); color: var(--ink-faint); }
+.youpost img {
+  flex: 0 0 auto; width: 56px; height: 56px;
+  object-fit: cover; border-radius: var(--radius-md);
+}
+.youpdel {
+  position: absolute; top: 8px; right: 8px;
+  width: 26px; height: 26px; border: 0; border-radius: 50%;
+  background: transparent; color: var(--ink-faint);
+  font-size: 18px; line-height: 1; cursor: pointer;
+}
+.youpdel:hover { background: var(--abaca); color: var(--ink); }

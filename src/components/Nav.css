@@ -53,6 +53,27 @@
   place-items: center;
   box-shadow: 0 8px 20px rgba(106, 63, 160, .42);
 }
+/* The icon, not the whole slot, is what the count hangs off. The slot is a
+   full-width flex column, so a badge anchored to it would float out beside
+   the label rather than on the glyph. */
+/* .nv span above clips with an ellipsis, which is right for a label and
+   wrong for this: the badge hangs outside the glyph by design. */
+.nv .nvicon { position: relative; display: grid; place-items: center; line-height: 0; overflow: visible; }
+.nvbadge {
+  position: absolute;
+  top: -5px; left: 11px;
+  min-width: 17px; height: 17px;
+  padding: 0 4px;
+  border-radius: var(--radius-pill);
+  border: 2px solid var(--linen);
+  background: var(--verm);
+  color: #fff;
+  font: 700 10px var(--font-sans);
+  letter-spacing: 0;
+  display: grid;
+  place-items: center;
+}
+
 .navbadge {
   position: absolute;
   top: -1px; right: -1px;

@@ -6,6 +6,7 @@ import Welcome from "./screens/Welcome";
 import Events from "./screens/Events";
 import Chats from "./screens/Chats";
 import You from "./screens/You";
+import Settings from "./screens/Settings";
 import Blocked from "./screens/Blocked";
 import Moderation from "./screens/Moderation";
 import SignIn from "./screens/SignIn";
@@ -31,15 +32,12 @@ export default function App() {
             <Route path="/chats" element={<Chats />} />
           <Route path="/chats/:id" element={<Chats />} />
           <Route path="/you" element={<You />} />
-          {/* Profile and Settings were one screen each with a hop between
-              them. Both addresses still work, because people bookmark and
-              the app linked to them from several places. */}
           {/* Both of these were screens once. A bookmark or an old link
               should land somewhere rather than on a blank page. */}
           <Route path="/feed" element={<Navigate to="/" replace />} />
           <Route path="/tonight" element={<Navigate to="/" replace />} />
           <Route path="/profile" element={<Navigate to="/you" replace />} />
-          <Route path="/settings" element={<Navigate to="/you" replace />} />
+          <Route path="/settings" element={<Settings />} />
           <Route path="/settings/blocked" element={<Blocked />} />
           {/* No link points here. The screen checks is_moderator and the
               database checks it again on every action. */}
