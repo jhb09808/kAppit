@@ -167,3 +167,20 @@
   color: var(--verm); border-radius: var(--radius-lg);
   padding: 10px 13px; font-size: 13.5px; line-height: 1.45; margin: 0 0 10px;
 }
+
+/* The person card bleeds to the edges, so it needs to know what it is
+   bleeding against. One variable rather than a repeated 18px, so changing the
+   detail view's padding does not leave the card hanging. */
+.detailview { --dpad: 18px; position: relative; }
+
+/* With no header row to sit in, the safety menu floats over the photos. */
+.dfloatmenu {
+  position: absolute;
+  top: calc(16px + 26px);
+  right: 14px;
+  z-index: 5;
+}
+.dfloatmenu .safetybtn, .dfloatmenu button { color: #fff; }
+
+/* "1.0 mi" is one thing; letting it break leaves "mi" alone on a line. */
+.detailview .dmi { white-space: nowrap; }

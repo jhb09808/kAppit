@@ -1,0 +1,124 @@
+/* A person, opened. pc* because Vite's CSS is global and every stylesheet in
+   this app shares one namespace. */
+
+.pcard {
+  /* Full bleed: the detail view is padded for text, and this is not text.
+     The negative margin undoes that padding on both sides. */
+  margin: 0 calc(var(--dpad, 18px) * -1) 16px;
+}
+
+/* ---- the carousel ---- */
+
+.pcphotos { position: relative; }
+
+.pcstrip {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.pcstrip::-webkit-scrollbar { display: none; }
+
+.pcslide {
+  flex: 0 0 100%;
+  scroll-snap-align: start;
+  aspect-ratio: 4 / 3;
+  background: var(--abaca-2);
+}
+.pcslide img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* A photo you have not earned. Deliberately flat and dark rather than a
+   blurred photo: there is no photo here to blur, and a blur implies the app
+   sent you the picture and then obscured it. */
+.pcslide.pclocked {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  background: var(--ink);
+  color: rgba(255, 255, 255, .86);
+}
+.pclocktext {
+  font: 600 11px var(--font-sans);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+/* Dots down the right edge, as in the mockup. Vertical keeps them clear of
+   the avatar, which sits centred on the seam below. */
+.pcdots {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.pcdots button {
+  width: 8px; height: 8px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .5);
+  box-shadow: 0 0 3px rgba(42, 31, 61, .45);
+  cursor: pointer;
+}
+.pcdots button.on { background: #fff; }
+
+/* ---- the panel ---- */
+
+.pcpanel {
+  background: var(--ube);
+  color: #fff;
+  padding: 0 22px 24px;
+  text-align: center;
+}
+/* No photos, so nothing to straddle: the avatar needs its own room. */
+.pcpanel.bare { padding-top: 24px; }
+.pcpanel.bare .pcav { margin-top: 0; }
+
+/* The avatar sits half on the photo and half on the panel. The ring is the
+   panel's own colour so it reads as a hole punched through the seam. */
+.pcav {
+  margin: -52px auto 10px;
+  width: 112px; height: 112px;
+  border-radius: 999px;
+  background: var(--linen);
+  display: grid;
+  place-items: center;
+  position: relative;
+  z-index: 2;
+  --avatar-bg: var(--linen);
+  --avatar-fg: var(--ube-700);
+}
+
+.pcname {
+  font: 400 27px/1.15 var(--font-serif);
+  margin: 0;
+  color: #fff;
+}
+
+.pcmeta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 14px;
+  margin-top: 7px;
+  font: 400 12px var(--font-sans);
+  color: rgba(255, 255, 255, .8);
+}
+/* "1.0 mi" is one thing; letting it break leaves "mi" on a line alone. */
+.pcmi { white-space: nowrap; }
+
+.pcbio {
+  margin: 15px auto 0;
+  max-width: 34ch;
+  font: 400 16px/1.5 var(--font-sans);
+  color: rgba(255, 255, 255, .95);
+}
+
+@media (min-width: 700px) {
+  .pcslide { aspect-ratio: 16 / 9; }
+}
