@@ -18,7 +18,9 @@ import SafetyMenu from "./SafetyMenu";
 import { thumb, title, subtitle } from "./boardbits";
 
 /** One thing, opened. Lives inside the board, in place of the list. */
-export default function DetailView({ item, center, onBack }: { item: MapItem; center: [number, number]; onBack: () => void }) {
+// The caller says where back goes, because this view is opened from two
+// places now: the list on Home and, over the map, a tapped pin.
+export default function DetailView({ item, center, onBack, backLabel = "Back" }: { item: MapItem; center: [number, number]; onBack: () => void; backLabel?: string }) {
   const nav = useNavigate();
   const gate = useGate();
   const uid = useUserId();
@@ -51,7 +53,7 @@ export default function DetailView({ item, center, onBack }: { item: MapItem; ce
 
   return (
     <div className="detailview">
-      <button className="back" onClick={onBack}>← Back to the board</button>
+      <button className="back" onClick={onBack}>← {backLabel}</button>
       {item.kind === "person" ? (
         <>
           {/* No header row on a person card, so the safety menu floats over

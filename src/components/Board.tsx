@@ -39,7 +39,7 @@ export default function Board({ items, feed, feedError, center, heading, selecte
   return (
     <aside className={`board${selected ? " detail" : ""}`}>
       <div className="pbody">
-        {selected && <DetailView item={selected} center={center} onBack={() => onSelect(null)} />}
+        {selected && <DetailView item={selected} center={center} onBack={() => onSelect(null)} backLabel="Back to the list" />}
 
         {!selected && (
           feed === "loading" ? (

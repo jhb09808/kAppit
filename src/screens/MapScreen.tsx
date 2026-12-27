@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import MapView, { type LocStatus, type Located } from "../components/MapView";
-import Board from "../components/Board";
+import DetailView from "../components/DetailView";
 import { BUSINESS_CATEGORY_LABEL, EVENT_CATEGORY_LABEL, Icon, PERSON_TYPE_LABEL, Wordmark } from "../components/Icon";
 import { HOME } from "../lib/seed";
 import { useUserId } from "../lib/auth";
@@ -127,15 +127,6 @@ export default function MapScreen() {
     });
   }, [items, filters, query, center, adv, social, dating, hiddenFromPeople, blockedIds]);
 
-  /* No heading over the default list: the map above it has already said what
-     this is, and a line of advertising copy over a list you are already
-     looking at is just a row you have to scroll past. A heading appears only
-     when the list is not the obvious one, which is when a search or a filter
-     has narrowed it. */
-  const heading = query
-    ? `${shown.length} ${shown.length === 1 ? "result" : "results"} for \u201c${q.trim()}\u201d`
-    : filters.has("near") ? "Within 1 mile of you"
-    : "";
 
   // Starting a search used to haul the sheet open. The board is always
   // visible now, so the only thing worth doing is clearing whatever was
@@ -143,19 +134,20 @@ export default function MapScreen() {
   const hadQuery = useRef(false);
   useEffect(() => { if (query && !hadQuery.current) setSelectedId(null); hadQuery.current = !!query; }, [query]);
 
+  const selected = shown.find((i) => i.id === selectedId) ?? null;
+
   const onSelect = useCallback((id: string | null) => setSelectedId(id), []);
 
   return (
     <div className="mapscreen" data-detail={selectedId ? "true" : undefined}>
-      <Board
-        items={shown}
-        feed={feed.status}
-        feedError={feed.status === "error" ? feed.message : undefined}
-        center={center}
-        heading={heading}
-        selectedId={selectedId}
-        onSelect={onSelect}
-      />
+      {/* Tapping a pin opens the thing itself, over the map. There is no
+          list under the map any more: Home already answers "who is near me",
+          and the map answers "where". */}
+      {selected && (
+        <div className="mapdetail">
+          <DetailView item={selected} center={center} onBack={() => onSelect(null)} backLabel="Back to the map" />
+        </div>
+      )}
       <main className="mapmain">
         <MapView
           items={shown}
@@ -212,17 +204,6 @@ export default function MapScreen() {
           />
         )}
 
-        {locStatus !== "granted" && (
-          <div className={`locbar ${locStatus}`}>
-            {locStatus === "idle" && <><span>See what's near <b>you</b>, not the default spot.</span><button className="btn btn-primary btn-sm" onClick={requestLocation}>Use my location</button></>}
-            {locStatus === "locating" && <span>Finding you…</span>}
-            {locStatus === "denied" && <span>Location is off for this site. On iPhone: Settings → Safari → Location → Allow, then reload.</span>}
-            {locStatus === "insecure" && <span>Location needs HTTPS. Open the <b>https://</b> address from the dev server (or the deployed site).</span>}
-            {locStatus === "unsupported" && <span>This browser can't share location.</span>}
-            {locStatus === "error" && <><span>Couldn't get a fix.</span><button className="btn btn-outline btn-sm" onClick={requestLocation}>Try again</button></>}
-          </div>
-        )}
-
         <div className="top">
           <div className="searchrow">
             <div className="brand"><Wordmark size={18} /></div>
@@ -247,6 +228,21 @@ export default function MapScreen() {
               return <button key={f.id} className={`chip${filters.has(f.id) ? " on" : ""}`} disabled={off} title={off ? "Hidden from the map, so people are hidden from you" : undefined} onClick={() => toggle(f.id)}>{f.label}</button>;
             })}
           </div>
+          {/* In the flow of the overlay rather than pinned at a fixed
+              offset. It used to sit at a hardcoded 118px, which assumed
+              nothing else was above it, so it drew straight over the hidden
+              note whenever both had something to say. */}
+          {locStatus !== "granted" && (
+            <div className={`locbar ${locStatus}`}>
+              {locStatus === "idle" && <><span>See what's near <b>you</b>, not the default spot.</span><button className="btn btn-primary btn-sm" onClick={requestLocation}>Use my location</button></>}
+              {locStatus === "locating" && <span>Finding you…</span>}
+              {locStatus === "denied" && <span>Location is off for this site. On iPhone: Settings → Safari → Location → Allow, then reload.</span>}
+              {locStatus === "insecure" && <span>Location needs a secure page. On your phone, run the dev server with <b>npm run dev:https</b> and open the https address.</span>}
+              {locStatus === "unsupported" && <span>This browser can't share location.</span>}
+              {locStatus === "error" && <><span>Couldn't get a fix.</span><button className="btn btn-outline btn-sm" onClick={requestLocation}>Try again</button></>}
+            </div>
+          )}
+
           {hiddenFromPeople && (
             <p className="hiddennote">
               You're hidden, so people are hidden from you. Meals, events and businesses still work.
