@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import BackToMap from "../components/BackToMap";
 import Avatar from "../components/Avatar";
 import GalleryEditor from "../components/GalleryEditor";
+import NoteEditor from "../components/NoteEditor";
 import PhotoCrop, { loadImage } from "../components/PhotoCrop";
 import { Icon, PERSON_TYPE_LABEL } from "../components/Icon";
 import { useAuth, signOut, useUserId } from "../lib/auth";
@@ -177,6 +178,11 @@ export default function You() {
 
       <div className="seccols">
       <section>
+        <div className="t-label">Your note</div>
+        <NoteEditor />
+      </section>
+
+      <section>
         <div className="t-label">About you</div>
         <label className="profld">
           <span>Name</span>
@@ -204,7 +210,7 @@ export default function You() {
         <label className="profld">
           <span>A line about you <i>optional</i></span>
           <textarea rows={2} value={profile.bio} onChange={(e) => save({ bio: e.target.value })}
-                    placeholder="Landed in August. Looking for people to watch ball with." maxLength={160} />
+                    placeholder="Landed in August. Looking for people to watch ball with." maxLength={300} />
         </label>
       </section>
 

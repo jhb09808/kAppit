@@ -1,0 +1,55 @@
+/* Your note, on the You screen. ne* because Vite's CSS is global. */
+
+.nebubble {
+  background: var(--ube-100);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  margin-top: 8px;
+}
+.netext { margin: 0; font: 400 15px/1.4 var(--font-sans); color: var(--ink); }
+
+.nerow { display: flex; align-items: center; gap: 14px; margin-top: 9px; }
+.nerowend { justify-content: flex-end; margin-top: 10px; }
+
+.nelife {
+  margin-right: auto;
+  font: 700 10px var(--font-sans);
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  color: var(--ube-700);
+}
+.nelink {
+  border: none; background: none; padding: 0; cursor: pointer;
+  font: 600 13px var(--font-sans); color: var(--ube);
+}
+.nelink.nedel { color: #B23A2A; }
+.nelink:disabled { opacity: .5; }
+
+.neadd {
+  margin-top: 8px;
+  width: 100%;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-md);
+  background: var(--linen);
+  padding: 13px;
+  font: 600 14px var(--font-sans);
+  color: var(--ink-dim);
+  cursor: pointer;
+}
+.neadd:disabled { opacity: .6; }
+
+.nebox {
+  margin-top: 8px;
+  width: 100%;
+  resize: none;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--linen);
+  padding: 11px 13px;
+  font: 400 15px/1.4 var(--font-sans);
+  color: var(--ink);
+}
+.nebox:focus { outline: none; border-color: var(--ube); }
+
+.necount { margin-right: auto; font: 400 12px var(--font-sans); color: var(--ink-faint); }
+.nehint { margin: 8px 2px 0; }

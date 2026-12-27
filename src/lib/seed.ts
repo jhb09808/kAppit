@@ -7,9 +7,9 @@ export const HOME: [number, number] = [-117.07, 32.655];
 const h = (hours: number) => new Date(Date.now() + hours * 3600e3).toISOString();
 
 export const people: Profile[] = [
-  { id: "p1", display_name: "Maria R.", photo_url: null, region_ph: "Iloilo", city_ph: "Iloilo City", bio: "Just moved from Iloilo for a nursing job. Missing home cooking — who's making sinigang?", primary_type: "new_arrival", open_to_friends: true, open_to_dating: false, gender: "woman", birth_year: 1996, is_new_arrival: true, is_verified: true, is_visible: true, approx_lng: -117.099, approx_lat: 32.678 },
+  { id: "p1", display_name: "Maria R.", photo_url: null, region_ph: "Iloilo", city_ph: "Iloilo City", bio: "Landed from Iloilo in August for a nursing job, still working out which bus goes where. I miss my lola's cooking more than I expected to, so I have been teaching myself. Looking for people to eat with, practise Bisaya with, or just sit somewhere and complain about the cold.", primary_type: "new_arrival", open_to_friends: true, open_to_dating: false, gender: "woman", birth_year: 1996, is_new_arrival: true, is_verified: true, is_visible: true, approx_lng: -117.099, approx_lat: 32.678 },
   { id: "p2", display_name: "Liza M.", photo_url: null, region_ph: "Iloilo", city_ph: "Passi", bio: "Night-shift nurse, weekends free. Looking for kababayan to have merienda with.", primary_type: "cook", open_to_friends: true, open_to_dating: false, gender: "woman", birth_year: 1991, is_new_arrival: false, is_verified: true, is_visible: true, approx_lng: -117.02, approx_lat: 32.66 },
-  { id: "p3", display_name: "Danny C.", photo_url: null, region_ph: "Cebu", city_ph: "Cebu City", bio: "Free until 3. Halo-halo at Seafood City?", primary_type: "free_now", open_to_friends: true, open_to_dating: true, gender: "man", birth_year: 1997, is_new_arrival: false, is_verified: false, is_visible: true, approx_lng: -117.06, approx_lat: 32.652 },
+  { id: "p3", display_name: "Danny C.", photo_url: null, region_ph: "Cebu", city_ph: "Cebu City", bio: "Nurse on nights at St. Mary's, three years in now. I cook far too much sinigang for one person and I am always looking for someone to help me finish it. Weekends I am usually at the courts, or driving somewhere with no particular plan. Say hi, I promise I do not bite.", primary_type: "free_now", open_to_friends: true, open_to_dating: true, gender: "man", birth_year: 1997, is_new_arrival: false, is_verified: false, is_visible: true, approx_lng: -117.06, approx_lat: 32.652 },
   { id: "p4", display_name: "Josh T.", photo_url: null, region_ph: "Cebu", city_ph: "Mandaue", bio: "Grad student at SDSU. Down to trade recipes or watch the game.", primary_type: "friends", open_to_friends: true, open_to_dating: false, gender: "man", birth_year: 1999, is_new_arrival: false, is_verified: true, is_visible: true, approx_lng: -117.03, approx_lat: 32.622 },
   { id: "p5", display_name: "Ate Ana", photo_url: null, region_ph: "Metro Manila", city_ph: "Manila", bio: "In South Bay 14 years. Ask me anything — DMV, apartments, where the good pandesal is.", primary_type: "ate_kuya", open_to_friends: true, open_to_dating: false, gender: "woman", birth_year: 1984, is_new_arrival: false, is_verified: true, is_visible: true, approx_lng: -117.08, approx_lat: 32.61 },
   { id: "p6", display_name: "Kuya Ben", photo_url: null, region_ph: "Pampanga", city_ph: "San Fernando", bio: "Hosts a lumpia night every other Saturday. Bring your own containers.", primary_type: "konduktor", open_to_friends: true, open_to_dating: false, gender: "man", birth_year: 1982, is_new_arrival: false, is_verified: true, is_visible: true, approx_lng: -117.075, approx_lat: 32.685 },
@@ -123,3 +123,15 @@ const demo_gallery: Record<string, string[]> = {
 };
 
 export const gallery = (id: string): string[] => demo_gallery[id] ?? [];
+
+/**
+ * Notes for the demo. Only two people have one, which is roughly the share
+ * you would expect: a note is something you write when you actually have
+ * something on, not a field everyone fills in.
+ */
+const demo_notes: Record<string, string> = {
+  p1: "Making kakanin this afternoon, too much for one person",
+  p3: "Off shift at 3, anyone around Mira Mesa?",
+};
+
+export const note = (id: string): string | null => demo_notes[id] ?? null;

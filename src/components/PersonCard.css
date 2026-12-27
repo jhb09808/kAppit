@@ -79,10 +79,42 @@
 .pcpanel.bare { padding-top: 24px; }
 .pcpanel.bare .pcav { margin-top: 0; }
 
+/* The note, above the avatar. The wrapper has no size of its own, so the
+   bubble and the avatar are each their own target. */
+.pcavwrap { position: relative; width: 112px; margin: 0 auto 10px; }
+
+.pcnote {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% - 6px);
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: min(78vw, 300px);
+  background: var(--linen);
+  color: var(--ink);
+  border-radius: 14px;
+  padding: 9px 13px;
+  font: 400 13px/1.35 var(--font-sans);
+  text-align: center;
+  box-shadow: 0 3px 14px rgba(42, 31, 61, .24);
+}
+.pcnote::after {
+  content: "";
+  position: absolute;
+  left: 50%; top: 100%;
+  transform: translateX(-50%);
+  border: 7px solid transparent;
+  border-top-color: var(--linen);
+  border-bottom: 0;
+}
+
 /* The avatar sits half on the photo and half on the panel. The ring is the
    panel's own colour so it reads as a hole punched through the seam. */
 .pcav {
-  margin: -52px auto 10px;
+  margin: -52px auto 0;
+  padding: 0;
+  border: none;
+  cursor: pointer;
   width: 112px; height: 112px;
   border-radius: 999px;
   background: var(--linen);
@@ -112,12 +144,96 @@
 /* "1.0 mi" is one thing; letting it break leaves "mi" on a line alone. */
 .pcmi { white-space: nowrap; }
 
+.pcbio.clamp {
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.pcmore {
+  margin-top: 8px;
+  border: none;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  font: 600 13px var(--font-sans);
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .pcbio {
   margin: 15px auto 0;
   max-width: 34ch;
   font: 400 16px/1.5 var(--font-sans);
   color: rgba(255, 255, 255, .95);
 }
+
+/* ---- full screen ---- */
+
+.pcfull {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  background: #15101F;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  padding-top: var(--safe-t);
+  padding-bottom: var(--safe-b);
+}
+
+.pcftop { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; }
+.pcfcount {
+  font: 600 13px var(--font-sans);
+  letter-spacing: .04em;
+  color: rgba(255, 255, 255, .72);
+}
+.pcfclose {
+  width: 40px; height: 40px;
+  border: none;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .14);
+  color: #fff;
+  font: 400 19px/1 var(--font-sans);
+  cursor: pointer;
+}
+
+.pcfstrip {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  min-height: 0;
+}
+.pcfstrip::-webkit-scrollbar { display: none; }
+
+.pcfslide {
+  flex: 0 0 100%;
+  scroll-snap-align: start;
+  display: grid;
+  place-items: center;
+  padding: 0 10px;
+  min-width: 0;
+}
+.pcfslide img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: 8px;
+}
+.pcfav img { border-radius: 999px; max-width: min(82vw, 420px); }
+
+.pcflocked { color: rgba(255, 255, 255, .8); text-align: center; align-content: center; gap: 12px; }
+.pcflocktext {
+  font: 700 12px var(--font-sans);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+.pcfdots { display: flex; justify-content: center; gap: 7px; padding: 16px; }
+.pcfdots i { width: 7px; height: 7px; border-radius: 999px; background: rgba(255, 255, 255, .3); }
+.pcfdots i.on { background: #fff; }
 
 @media (min-width: 700px) {
   .pcslide { aspect-ratio: 16 / 9; }
