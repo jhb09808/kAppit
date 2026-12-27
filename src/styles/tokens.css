@@ -48,7 +48,18 @@
   --shadow-host: 0 6px 16px rgba(242, 169, 59, 0.45);
 
   /* layout */
-  --nav-h: 78px;  /* the floating nav pill plus the air around it */
+  --nav-h: 78px;  /* kept for anything still measuring the old reserved strip */
+  --pill-h: 64px; /* the pill itself */
+  /* How far the pill sits off the bottom edge. max(), not a sum: in a browser
+     tab the inset is 0 and 8px is the whole gap, while installed on a home
+     screen the inset is the home indicator and the pill sits exactly on it
+     rather than 14px above it. One value covers both without asking which
+     one we are in. */
+  --nav-gap: max(8px, var(--safe-b));
+  /* What a screen must leave free at its bottom so its last row can be read.
+     The pill floats over the page now, so this is padding inside a scroller,
+     not a strip cut out of the layout. */
+  --nav-clear: calc(var(--pill-h) + var(--nav-gap) + 12px);
   --rail-w: 0px;  /* no desktop rail either */
   --map-h: 46dvh; /* how much of the phone screen the map keeps; the board has the rest */
   --panel-w: 400px;
@@ -61,4 +72,10 @@
 
 @media (min-width: 1500px) {
   :root { --panel-w: 460px; }
+}
+
+/* Past this width the nav is a rail on the left, not a pill at the bottom,
+   so screens stop reserving room underneath themselves. */
+@media (min-width: 1100px) {
+  :root { --nav-gap: 0px; --nav-clear: 28px; }
 }

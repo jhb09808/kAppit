@@ -16,6 +16,7 @@
   z-index: 40;
   background: var(--linen);
   overflow-y: auto;
+  padding-bottom: var(--nav-clear);
 }
 /* The map used to be the whole screen with a sheet over it, so it was
    absolutely positioned and its pins could sit anywhere. It is a row in a
@@ -115,7 +116,8 @@
 /* Eye and pin-privacy, stacked above MapLibre's own recenter control. */
 .mapctrls {
   position: absolute; z-index: 40; right: 20px;
-  bottom: 16px;
+  /* above the pill, which now floats over the map */
+  bottom: var(--nav-clear);
   display: grid; gap: 10px;
   transition: opacity .3s, transform .3s;
 }
