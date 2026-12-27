@@ -1,12 +1,14 @@
 import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Avatar from "../components/Avatar";
+import GalleryCover from "../components/GalleryCover";
 import GalleryEditor from "../components/GalleryEditor";
 import NoteEditor from "../components/NoteEditor";
 import PhotoCrop, { loadImage } from "../components/PhotoCrop";
 import { Icon, PERSON_TYPE_LABEL } from "../components/Icon";
 import { useMyPosts, removeMyPost } from "../lib/posts";
 import { useUserId } from "../lib/auth";
+import { useGallery } from "../lib/gallery";
 import { useProfile } from "../lib/profile";
 import { removePhoto, uploadPhoto } from "../lib/photo";
 import { PROVINCES, fromLine, isProvince } from "../lib/ph";
@@ -122,6 +124,9 @@ function usePhotoPicker(name: string, url: string | null, onChange: (u: string |
 
 export default function You() {
   const nav = useNavigate();
+  const uid = useUserId();
+  const gallery = useGallery(uid);
+  const [editingPhotos, setEditingPhotos] = useState(false);
   const myPosts = useMyPosts();
   const { profile, photoUrl, setPhotoUrl, loading, live, saveState, save } = useProfile();
   const photo = usePhotoPicker(profile?.displayName ?? "", photoUrl, setPhotoUrl);
@@ -139,8 +144,12 @@ export default function You() {
     .filter(Boolean).join(" · ");
 
   return (
-    <div className="settings profile">
+    <div className="settings profile youpage">
 
+      <GalleryCover photos={gallery.photos} loading={gallery.loading}
+                    onEdit={() => setEditingPhotos(true)} />
+
+      <div className="youinner">
       <header className="prohead">
         {photo.button}
         <div className="proid">
@@ -160,10 +169,6 @@ export default function You() {
       {photo.sheet}
 
       <div className="seccols">
-      <section>
-        <div className="t-label">Your photos</div>
-        <GalleryEditor />
-      </section>
       <section>
         <div className="t-label">Your note</div>
         <NoteEditor />
@@ -257,6 +262,24 @@ export default function You() {
       </p>
 
       <p className="ver">kAppit · v0.1 · <i>kapit lang</i></p>
+      </div>
+
+      {editingPhotos && (
+        <div className="gsheet" onClick={(e) => {
+          if (e.target === e.currentTarget) setEditingPhotos(false);
+        }}>
+          <div className="gsheetbox">
+            <h2>Your photos</h2>
+            <p className="t-caption">
+              Drag them, or use the arrows. The first two show to anyone; the rest
+              open when you and someone kapit.
+            </p>
+            <GalleryEditor photos={gallery.photos} setPhotos={gallery.setPhotos}
+                           loading={gallery.loading} />
+            <button className="gsheetdone" onClick={() => setEditingPhotos(false)}>Done</button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

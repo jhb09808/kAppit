@@ -65,3 +65,11 @@
 .settings .empty { text-align: center; padding: 40px 24px; display: grid; justify-items: center; gap: 4px; }
 .settings .empty img { width: 100px; height: auto; opacity: .9; margin-bottom: 8px; }
 .settings .empty .t-caption { max-width: 30ch; line-height: 1.5; }
+
+/* The cover runs the full width, so the page padding moves off the scroller
+   and onto a wrapper the cover sits outside of. Keeping it on .settings and
+   cancelling it with a negative margin does not work: a percentage in the
+   child's margin resolves against the already-padded content box, not the
+   window. */
+.youpage { padding-left: 0; padding-right: 0; padding-top: 0; }
+.youinner { padding: 16px max(20px, calc((100% - 620px) / 2)) 0; }

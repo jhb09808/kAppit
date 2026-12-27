@@ -1,8 +1,9 @@
 import { useRef, useState } from "react";
 import PhotoCrop, { loadImage } from "./PhotoCrop";
 import {
-  MAX_PHOTOS, PUBLIC_PHOTOS, addPhoto, removePhoto, reorder, useGallery,
+  MAX_PHOTOS, PUBLIC_PHOTOS, addPhoto, removePhoto, reorder,
 } from "../lib/gallery";
+import type { GalleryPhoto } from "../lib/gallery";
 import { useUserId } from "../lib/auth";
 import "./GalleryEditor.css";
 
@@ -20,9 +21,15 @@ import "./GalleryEditor.css";
  * the arrows are how it works with a keyboard, and how it works when a drag
  * across a wrapped row would be awkward.
  */
-export default function GalleryEditor() {
+/* The photos come from the caller rather than from a second useGallery.
+   Two copies of the hook meant two copies of the list, so reordering here
+   left the cover above showing the old order until a reload. */
+export default function GalleryEditor({ photos, setPhotos, loading }: {
+  photos: GalleryPhoto[];
+  setPhotos: React.Dispatch<React.SetStateAction<GalleryPhoto[]>>;
+  loading: boolean;
+}) {
   const uid = useUserId();
-  const { photos, setPhotos, loading } = useGallery(uid);
   const input = useRef<HTMLInputElement>(null);
   const [pending, setPending] = useState<ImageBitmap | null>(null);
   const [busy, setBusy] = useState(false);
