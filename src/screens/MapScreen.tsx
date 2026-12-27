@@ -127,10 +127,15 @@ export default function MapScreen() {
     });
   }, [items, filters, query, center, adv, social, dating, hiddenFromPeople, blockedIds]);
 
+  /* No heading over the default list: the map above it has already said what
+     this is, and a line of advertising copy over a list you are already
+     looking at is just a row you have to scroll past. A heading appears only
+     when the list is not the obvious one, which is when a search or a filter
+     has narrowed it. */
   const heading = query
     ? `${shown.length} ${shown.length === 1 ? "result" : "results"} for \u201c${q.trim()}\u201d`
     : filters.has("near") ? "Within 1 mile of you"
-    : "See who's near you tonight";
+    : "";
 
   // Starting a search used to haul the sheet open. The board is always
   // visible now, so the only thing worth doing is clearing whatever was

@@ -2,7 +2,6 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import Shell from "./components/Shell";
 import MapScreen from "./screens/MapScreen";
 import Home from "./screens/Home";
-import Feed from "./screens/Feed";
 import Welcome from "./screens/Welcome";
 import Events from "./screens/Events";
 import Chats from "./screens/Chats";
@@ -28,7 +27,6 @@ export default function App() {
               its own rather than the toll gate in front of everything. */}
           <Route path="/" element={<Home />} />
           <Route path="/map" element={<MapScreen />} />
-          <Route path="/feed" element={<Feed />} />
           <Route path="/events" element={<Events />} />
             <Route path="/chats" element={<Chats />} />
           <Route path="/chats/:id" element={<Chats />} />
@@ -36,12 +34,19 @@ export default function App() {
           {/* Profile and Settings were one screen each with a hop between
               them. Both addresses still work, because people bookmark and
               the app linked to them from several places. */}
+          {/* Both of these were screens once. A bookmark or an old link
+              should land somewhere rather than on a blank page. */}
+          <Route path="/feed" element={<Navigate to="/" replace />} />
+          <Route path="/tonight" element={<Navigate to="/" replace />} />
           <Route path="/profile" element={<Navigate to="/you" replace />} />
           <Route path="/settings" element={<Navigate to="/you" replace />} />
           <Route path="/settings/blocked" element={<Blocked />} />
           {/* No link points here. The screen checks is_moderator and the
               database checks it again on every action. */}
           <Route path="/moderation" element={<Moderation />} />
+          {/* Anything else is a typo or a dead bookmark. Home is a better
+              answer than a white screen. */}
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>
     </BrowserRouter>

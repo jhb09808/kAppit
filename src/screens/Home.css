@@ -144,6 +144,9 @@
 /* ---- the feed ---- */
 
 .hmcompose {
+  width: calc(100% - 36px);
+  text-align: left;
+  cursor: pointer;
   display: flex;
   align-items: center;
   gap: 11px;

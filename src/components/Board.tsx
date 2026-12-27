@@ -61,7 +61,9 @@ export default function Board({ items, feed, feedError, center, heading, selecte
             </div>
           ) : (
             <>
-              <div className="bsec">{heading}<span className="bcount">{sorted.length}</span></div>
+              {heading && (
+                <div className="bsec">{heading}<span className="bcount">{sorted.length}</span></div>
+              )}
               <div className="list">
                 {sorted.map((it) => (
                   <div key={it.id} className="row" onClick={() => onSelect(it.id)}>

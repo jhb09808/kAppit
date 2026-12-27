@@ -8,10 +8,11 @@ import { milesBetween } from "../lib/geo";
 import { HOME } from "../lib/seed";
 import { note as demoNote, posts as seedPosts } from "../lib/seed";
 import { hasBackend } from "../lib/supabase";
-import type { Event, MapItem, Profile } from "../lib/types";
+import type { Event, MapItem, PostMedia, Profile } from "../lib/types";
 import Avatar from "../components/Avatar";
 import { Icon } from "../components/Icon";
 import SearchBar from "../components/SearchBar";
+import PostComposer from "../components/PostComposer";
 import "./Home.css";
 
 /**
@@ -37,6 +38,11 @@ export default function Home() {
 
   const first = (map.name || "kababayan").split(" ")[0];
   const [q, setQ] = useState("");
+  const [writing, setWriting] = useState(false);
+  /* Posts written here have nowhere to go yet, so they live in this list
+     until the page reloads. The composer says as much rather than letting
+     someone write a paragraph and silently lose it. */
+  const [mine, setMine] = useState<typeof seedPosts>([]);
 
   /* Home searches everything on home, because home is already a mix: a
      person, an event and a post are all things you might half-remember and
@@ -66,7 +72,7 @@ export default function Home() {
 
   // Posts have no write path yet, so the feed is still the seed. The rest of
   // this screen is live wherever the server is.
-  const posts = seedPosts.filter((p) => match(p.body)).slice(0, 8);
+  const posts = [...mine, ...seedPosts].filter((p) => match(p.body)).slice(0, 8);
 
   const open = (id: string) => nav("/map", { state: { open: id } });
 
@@ -165,11 +171,11 @@ export default function Home() {
             is its own piece of work, with a table, a rate limit and the same
             reporting the rest of the app has. */}
         {!q.trim() && (
-        <Link to="/feed" className="hmcompose">
+        <button type="button" className="hmcompose" onClick={() => setWriting(true)}>
           <Avatar name={map.name} photoUrl={map.photoUrl} size={34} />
           <span>Share something with kababayan near you</span>
           <span className="hmcbtn" aria-hidden="true"><Icon name="plus" size={18} /></span>
-        </Link>
+        </button>
         )}
 
         {posts.map((p) => {
@@ -201,6 +207,28 @@ export default function Home() {
           );
         })}
       </section>
+      )}
+      {writing && (
+        <PostComposer
+          name={map.name}
+          photoUrl={map.photoUrl}
+          onClose={() => setWriting(false)}
+          onPost={(body: string, media: PostMedia[]) => {
+            setMine((xs) => [{
+              id: `local-${Date.now()}`,
+              author_id: uid ?? "me",
+              body,
+              media,
+              link: null,
+              event_id: null,
+              business_id: null,
+              kapit_count: 0,
+              reply_count: 0,
+              created_at: new Date().toISOString(),
+            }, ...xs]);
+            setWriting(false);
+          }}
+        />
       )}
     </div>
   );
