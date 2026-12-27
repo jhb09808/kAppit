@@ -1,9 +1,0 @@
-.tonight {
-  height: 100%;
-  overflow-y: auto;
-  padding: calc(16px + var(--safe-t)) max(20px, calc((100% - 640px) / 2)) 40px;
-}
-.tnhead { margin: 2px 0 14px; }
-.tnhead .t-caption { margin-top: 3px; }
-.tonight .empty { display: grid; justify-items: center; text-align: center; gap: 6px; padding: 40px 26px; }
-.tonight .empty img { width: 96px; height: auto; opacity: .9; margin-bottom: 4px; }

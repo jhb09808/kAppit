@@ -8,7 +8,7 @@ import { useNavigate } from "react-router-dom";
 export default function BackToMap({ label = "Map" }: { label?: string }) {
   const nav = useNavigate();
   return (
-    <button className="backmap" onClick={() => nav("/")}>
+    <button className="backmap" onClick={() => nav("/map")}>
       <span aria-hidden="true">←</span> {label}
     </button>
   );

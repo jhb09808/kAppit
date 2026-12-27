@@ -1,0 +1,204 @@
+/* Home: the landing screen. hm* because Vite's CSS is global. */
+
+.plaza {
+  height: 100%;
+  overflow-y: auto;
+  padding: calc(14px + var(--safe-t)) 0 32px;
+}
+
+.hmhead { display: flex; align-items: flex-start; gap: 12px; padding: 4px 18px 0; }
+.hmhead > div { flex: 1; min-width: 0; }
+.hmhead .t-caption { margin-top: 3px; }
+.hmme { flex: 0 0 auto; display: block; border-radius: var(--radius-pill); }
+
+.hmnote {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 14px 18px 0;
+  padding: 13px 15px;
+  background: var(--ube-100);
+  border-radius: var(--radius-md);
+  text-decoration: none;
+}
+.hmnote p { margin: 0; flex: 1; font: 400 13.5px var(--font-sans); color: var(--ube-700); }
+.hmnote span { font: 700 13px var(--font-sans); color: var(--ube); white-space: nowrap; }
+
+.hmsec { padding: 22px 0 0; }
+.hmsechead { display: flex; align-items: baseline; gap: 10px; padding: 0 18px 10px; }
+.hmsechead h2 {
+  margin: 0;
+  font: 700 12px var(--font-sans);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+.hmsechead a {
+  margin-left: auto;
+  font: 600 13px var(--font-sans);
+  color: var(--ube);
+  text-decoration: none;
+}
+
+/* ---- on soon ---- */
+
+.hmrail {
+  display: flex;
+  gap: 11px;
+  overflow-x: auto;
+  padding: 0 18px 4px;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.hmrail::-webkit-scrollbar { display: none; }
+
+.hmcard {
+  flex: 0 0 72%;
+  scroll-snap-align: start;
+  display: flex;
+  gap: 11px;
+  text-align: left;
+  padding: 13px;
+  border: none;
+  background: var(--linen);
+  border-radius: var(--radius-lg);
+  cursor: pointer;
+}
+.hmcicon {
+  flex: 0 0 auto;
+  width: 42px; height: 42px;
+  border-radius: var(--radius-md);
+  background: var(--flan-100, var(--abaca-2));
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+}
+.hmcbody { min-width: 0; display: block; }
+.hmctime {
+  display: block;
+  font: 700 11px var(--font-sans);
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  color: var(--verm);
+}
+.hmctitle {
+  display: block;
+  margin: 3px 0 2px;
+  font: 400 16px/1.2 var(--font-serif);
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.hmcmeta {
+  display: block;
+  font: 400 12.5px var(--font-sans);
+  color: var(--ink-dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---- near you now ---- */
+
+.hmpeople { display: flex; gap: 14px; overflow-x: auto; padding: 0 18px 4px; scrollbar-width: none; }
+.hmpeople::-webkit-scrollbar { display: none; }
+
+.hmperson {
+  flex: 0 0 auto;
+  width: 72px;
+  padding: 0;
+  border: none;
+  background: none;
+  text-align: center;
+  cursor: pointer;
+}
+/* The ring says "this one has a note". Flan gold rather than ube, because ube
+   is already the colour of every control on the screen. Faces without a note
+   get the same size box and no ring, so the row stays aligned. */
+.hmpav {
+  width: 66px; height: 66px;
+  margin: 0 auto;
+  border-radius: var(--radius-pill);
+  border: 2px solid transparent;
+  display: grid;
+  place-items: center;
+}
+.hmpav.on { border-color: var(--flan); }
+.hmpname {
+  display: block;
+  margin-top: 6px;
+  font: 600 12px var(--font-sans);
+  color: var(--ink);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.hmpnote {
+  display: block;
+  font: 400 11px var(--font-sans);
+  color: var(--ink-faint);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+/* ---- the feed ---- */
+
+.hmcompose {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin: 0 18px 14px;
+  padding: 9px 10px 9px 13px;
+  background: var(--linen);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  text-decoration: none;
+}
+.hmcompose > span:first-of-type {
+  flex: 1; min-width: 0;
+  font: 400 14px var(--font-sans);
+  color: var(--ink-faint);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.hmcbtn {
+  flex: 0 0 auto;
+  width: 38px; height: 38px;
+  border-radius: var(--radius-pill);
+  background: var(--ube-100);
+  color: var(--ube);
+  display: grid;
+  place-items: center;
+}
+
+.hmpost {
+  background: var(--linen);
+  border-radius: var(--radius-lg);
+  margin: 0 18px 14px;
+  overflow: hidden;
+}
+.hmphead { display: flex; align-items: center; gap: 10px; padding: 13px 15px 11px; }
+.hmpwho { font: 600 14px var(--font-sans); color: var(--ink); }
+.hmpwhen { font: 400 12px var(--font-sans); color: var(--ink-faint); }
+.hmptext { margin: 0; padding: 0 15px 12px; font: 400 15px/1.45 var(--font-sans); color: var(--ink); }
+/* Post media. One fills the width; two share it. More than two is rare
+   enough that the extra ones wait for a post detail screen rather than
+   turning every card into a gallery. */
+.hmpmedia { display: grid; gap: 3px; background: var(--abaca-2); }
+.hmpmedia.pair { grid-template-columns: 1fr 1fr; }
+.hmpmedia img, .hmpmedia video {
+  width: 100%;
+  display: block;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+.hmpmedia:not(.pair) img, .hmpmedia:not(.pair) video { aspect-ratio: 16 / 10; }
+
+.hmpfoot {
+  display: flex; gap: 18px;
+  padding: 11px 15px 13px;
+  font: 400 13px var(--font-sans);
+  color: var(--ink-dim);
+}
+
+@media (min-width: 1100px) {
+  .plaza { padding-left: max(24px, calc((100% - 760px) / 2)); padding-right: max(24px, calc((100% - 760px) / 2)); }
+  .hmcard { flex-basis: 46%; }
+}

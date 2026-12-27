@@ -1,7 +1,7 @@
 import type { BusinessCategory, EventCategory, PersonType } from "../lib/types";
 
 /** Line glyphs, 24×24 viewBox, stroke = currentColor. One set for the whole app. */
-export const GLYPH: Record<PersonType | EventCategory | BusinessCategory | "check" | "search" | "map" | "events" | "feed" | "plus" | "chat" | "you" | "recenter" | "chevron" | "eye" | "eye_off" | "radius" | "settings" | "business", string> = {
+export const GLYPH: Record<PersonType | EventCategory | BusinessCategory | "check" | "search" | "map" | "home" | "events" | "feed" | "plus" | "chat" | "you" | "recenter" | "chevron" | "eye" | "eye_off" | "radius" | "settings" | "business", string> = {
   new_arrival: '<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M8 8V6a4 4 0 0 1 8 0v2M3 13h18"/>',
   friends: '<circle cx="9" cy="8" r="3.2"/><circle cx="16.5" cy="9.5" r="2.6"/><path d="M2.5 19c0-3.5 3-5.5 6.5-5.5S15.5 15.5 15.5 19M14 14c3 0 5.5 1.5 5.5 4.5"/>',
   dating: '<path d="M12 8c1.4-2.5 4.5-2.5 5.5 0 .8 2-1 4-5.5 8-4.5-4-6.3-6-5.5-8 1-2.5 4.1-2.5 5.5 0z"/>',
@@ -28,7 +28,11 @@ export const GLYPH: Record<PersonType | EventCategory | BusinessCategory | "chec
   settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
   check: '<path d="M20 6 9 17l-5-5"/>',
   search: '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
-  map: '<path d="M3 10.5 12 3l9 7.5M5 9v11h14V9"/>',
+  /* A folded map. The old glyph here was a house, which is the shape the
+     home tab wants, so the two were swapped rather than sharing one. */
+  map: '<path d="M9 3 3 5.4v15L9 18l6 3 6-2.4v-15L15 6 9 3z"/><path d="M9 3v15"/><path d="M15 6v15"/>',
+  /* The town hall on the square: the place you go without arranging to. */
+  home: '<path d="M3 21h18"/><path d="M5 21V9l7-5 7 5v12"/><path d="M9 21v-5h6v5"/>',
   events: '<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4M16 3v4M4 11h16"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
   chat: '<path d="M4 5h16v11H8l-4 4V5z"/>',
