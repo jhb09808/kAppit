@@ -86,8 +86,22 @@
   font: 600 14.5px var(--font-sans); cursor: pointer;
 }
 
-@media (min-width: 768px) {
-  .gcov { height: 260px; }
+/* Edge to edge is right on a phone, where the content runs edge to edge
+   too. On a wide screen the page below is a 620px column, so a band across
+   the whole window would be a banner for something that is not there. It
+   takes the same measure as the column and gets corners, which also stops
+   it reading as a clipped photo. */
+@media (min-width: 660px) {
+  .gcov, .gcovempty {
+    height: 240px;
+    max-width: 620px;
+    margin: 18px auto 0;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+  .gcovempty { height: 190px; border: 1px dashed var(--line); }
+  .gcovedit { top: 12px; }
+  .gcovnote { text-align: center; }
   .gsheet { place-items: center; }
   .gsheetbox { width: min(560px, 92vw); border-radius: var(--radius-lg); max-height: 84vh; }
 }
