@@ -26,4 +26,3 @@ dist-ssr
 # local secrets
 .env.local
 .env
-CLAUDE.md
