@@ -49,6 +49,10 @@ export interface Profile {
   /** Jittered coordinates only — the exact location never leaves the server. */
   approx_lng: number | null;
   approx_lat: number | null;
+  /** Whether this person and the viewer are kapits. Answered by the server,
+   *  so the map can mark a pin without the client guessing. Absent without a
+   *  database, where there is nobody to be kapits with. */
+  is_kapit?: boolean;
 }
 
 export interface Event {

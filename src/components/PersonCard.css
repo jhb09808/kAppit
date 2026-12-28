@@ -11,19 +11,38 @@
 
 .pcphotos { position: relative; }
 
+/* Down the way, not across. A card you are already scrolling vertically and a
+   photo strip you swipe horizontally fight each other on a phone: the strip
+   swallows a scroll meant for the page, and a flick down the photos does
+   nothing. One axis for both. */
 .pcstrip {
   display: flex;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
+  flex-direction: column;
+  height: var(--pcslide-h);
+  overflow-y: auto;
+  overflow-x: hidden;
+  scroll-snap-type: y mandatory;
+  /* none, not contain: contain still lets the gesture chain once the strip
+     reaches an end, which on a phone reads as the page lurching under your
+     finger mid-swipe. The strip keeps the gesture or it does not get it. */
+  overscroll-behavior: none;
+  /* The strip takes vertical drags; everything else stays with the page. */
+  touch-action: pan-y;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
 }
 .pcstrip::-webkit-scrollbar { display: none; }
 
+/* A fixed height rather than an aspect ratio: with the strip scrolling down,
+   every slide has to be exactly the strip's height or the snap lands between
+   two photos. 4:3 of the widest the card gets. */
+.pcphotos { --pcslide-h: min(78vw, 420px); }
 .pcslide {
-  flex: 0 0 100%;
+  flex: 0 0 var(--pcslide-h);
+  height: var(--pcslide-h);
   scroll-snap-align: start;
-  aspect-ratio: 4 / 3;
+  /* One photo per swipe. Without it a fast flick skips three. */
+  scroll-snap-stop: always;
   background: var(--abaca-2);
 }
 .pcslide img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -198,10 +217,15 @@
   cursor: pointer;
 }
 
+/* Same axis as the card it opened from, so the gesture does not change
+   meaning when a photo goes full screen. */
 .pcfstrip {
   display: flex;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
+  flex-direction: column;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scroll-snap-type: y mandatory;
+  overscroll-behavior: contain;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
   min-height: 0;
@@ -210,6 +234,7 @@
 
 .pcfslide {
   flex: 0 0 100%;
+  height: 100%;
   scroll-snap-align: start;
   display: grid;
   place-items: center;
@@ -238,3 +263,52 @@
 @media (min-width: 700px) {
   .pcslide { aspect-ratio: 16 / 9; }
 }
+
+/* ---- how many kapits, and since when ---- */
+
+.pckap {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 5px 12px;
+  margin-top: 9px;
+  font: 400 13px var(--font-sans);
+  color: rgba(255, 255, 255, .8);
+}
+.pcsince { position: relative; }
+/* A separator only when something precedes it, so a person with no kapits
+   but a tie to you does not get a floating dot. */
+.pckap span + .pcsince::before {
+  content: "";
+  position: absolute; left: -7px; top: 50%;
+  width: 3px; height: 3px; margin-top: -1px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .5);
+}
+
+/* The control sits under where they are from, which is the pair a stranger is
+   deciding on. It used to be below the bio, where a long bio pushed it off a
+   phone screen entirely. */
+.pcact { margin-top: 16px; }
+.pcact .btn-block { width: 100%; }
+.pcact .btn-primary {
+  background: var(--linen);
+  color: var(--ube-700);
+  border-color: var(--linen);
+}
+.pcact .btn-primary:hover { background: #fff; }
+.pcact .btn-outline {
+  border-color: rgba(255, 255, 255, .55);
+  color: #fff;
+  background: transparent;
+}
+.pcact .kapitask .t-caption { color: rgba(255, 255, 255, .85); }
+.pcact .kapitrow { display: flex; gap: 8px; }
+.pcact .kapitrow .btn { flex: 1 1 0; }
+.pcact .btn-ghost { color: #fff; }
+.pcact .seaterror { color: #ffd9d0; }
+
+/* The bio follows the control now, so it needs the gap the control used to
+   leave above it. */
+.pcbio { margin-top: 16px; }

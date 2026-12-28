@@ -41,7 +41,10 @@ function pinElement(item: MapItem, viewerOptedIntoDating: boolean): HTMLDivEleme
   if (item.kind === "person") {
     const p = item.data;
     const type = p.primary_type === "dating" && !viewerOptedIntoDating ? "friends" : p.primary_type;
-    el.className = `pin person${p.primary_type === "free_now" ? " live" : ""}`;
+    // A ring rather than a third badge. The pin already carries what they
+    // are here for and a verified check, and a kapit is a fact about the whole
+    // person rather than another attribute to tack on a corner.
+    el.className = `pin person${p.primary_type === "free_now" ? " live" : ""}${p.is_kapit ? " kapit" : ""}`;
     // The pin is hand-built DOM because a MapLibre marker is not React, but
     // the initials rule is the one Avatar uses, so a face and a pin never
     // disagree about what someone's initials are.

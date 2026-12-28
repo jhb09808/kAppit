@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import type React from "react";
 import type { Profile } from "../lib/types";
 import { PERSON_TYPE_LABEL } from "./Icon";
 import { fromLine } from "../lib/ph";
@@ -21,8 +22,15 @@ import "./PersonCard.css";
  * person swiping to the end should learn that there is more rather than
  * assume they have seen everything.
  */
-export default function PersonCard({ person, miles }: { person: Profile; miles: number }) {
-  const { unlocked, photoCount, note } = useCard(person.id);
+export default function PersonCard({ person, miles, action }: {
+  person: Profile;
+  miles: number;
+  /** The kapit or message control. It lives in DetailView, which owns the
+   *  request logic, but it belongs on the panel directly under where someone
+   *  is from: that pair is the whole decision a stranger is making. */
+  action?: React.ReactNode;
+}) {
+  const { unlocked, photoCount, note, kapitCount, kapitsSince } = useCard(person.id);
   const { photos } = useGallery(person.id, unlocked);
   const [at, setAt] = useState(0);
   const strip = useRef<HTMLDivElement>(null);
@@ -30,6 +38,15 @@ export default function PersonCard({ person, miles }: { person: Profile; miles: 
    *  or "avatar" for the profile photo. */
   const [full, setFull] = useState<number | "avatar" | null>(null);
   const [more, setMore] = useState(false);
+
+  // Open on the first photo. A snap container restores whatever scroll
+  // position the browser remembers for it, and when the card is reopened for
+  // a different person that is somebody else's slide number.
+  useEffect(() => {
+    const el = strip.current;
+    if (el) el.scrollTop = 0;
+    setAt(0);
+  }, [person.id]);
 
   const open = photos.filter((p) => p.url);
   const locked = unlocked ? 0 : Math.max(0, photoCount - PUBLIC_PHOTOS);
@@ -40,12 +57,12 @@ export default function PersonCard({ person, miles }: { person: Profile; miles: 
   const onScroll = () => {
     const el = strip.current;
     if (!el) return;
-    setAt(Math.round(el.scrollLeft / el.clientWidth));
+    setAt(Math.round(el.scrollTop / el.clientHeight));
   };
 
   const goTo = (i: number) => {
     const el = strip.current;
-    if (el) el.scrollTo({ left: i * el.clientWidth, behavior: "smooth" });
+    if (el) el.scrollTo({ top: i * el.clientHeight, behavior: "smooth" });
   };
 
   return (
@@ -113,6 +130,19 @@ export default function PersonCard({ person, miles }: { person: Profile; miles: 
           <span className="pcmi">{miles.toFixed(1)} mi</span>
         </div>
 
+        {/* Nothing at zero. A new person reads as having nobody rather than
+            as being new, and that is a judgement the card should not make. */}
+        {(kapitCount > 0 || kapitsSince) && (
+          <div className="pckap">
+            {kapitCount > 0 && (
+              <span>{kapitCount} {kapitCount === 1 ? "kapit" : "kapits"}</span>
+            )}
+            {kapitsSince && <span className="pcsince">Kapits since {since(kapitsSince)}</span>}
+          </div>
+        )}
+
+        {action && <div className="pcact">{action}</div>}
+
         {person.bio && (
           // Clamped, because a 300 character bio pushes the Kapit button off
           // a phone screen, and the button is the entire point of the card.
@@ -171,19 +201,22 @@ function FullScreen({
   useEffect(() => {
     if (isAvatar) return;
     const el = strip.current;
-    if (el) el.scrollLeft = (start as number) * el.clientWidth;
+    if (el) el.scrollTop = (start as number) * el.clientHeight;
   }, [isAvatar, start]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") { onClose(); return; }
       if (isAvatar) return;
-      const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+      // Down and up, because the strip does. Left and right still work, since
+      // an arrow key is about stepping through rather than about a direction.
+      const step = e.key === "ArrowDown" || e.key === "ArrowRight" ? 1
+                 : e.key === "ArrowUp" || e.key === "ArrowLeft" ? -1 : 0;
       if (!step) return;
       const el = strip.current;
       if (!el) return;
-      const next = Math.round(el.scrollLeft / el.clientWidth) + step;
-      if (next >= 0 && next < total) el.scrollTo({ left: next * el.clientWidth, behavior: "smooth" });
+      const next = Math.round(el.scrollTop / el.clientHeight) + step;
+      if (next >= 0 && next < total) el.scrollTo({ top: next * el.clientHeight, behavior: "smooth" });
     };
     addEventListener("keydown", onKey);
     return () => removeEventListener("keydown", onKey);
@@ -191,7 +224,7 @@ function FullScreen({
 
   const onScroll = () => {
     const el = strip.current;
-    if (el) setAt(Math.round(el.scrollLeft / el.clientWidth));
+    if (el) setAt(Math.round(el.scrollTop / el.clientHeight));
   };
 
   return (
@@ -237,4 +270,13 @@ function FullScreen({
       )}
     </div>
   );
+}
+
+/** Month and year. A kapit made last week and one made in March are the same
+ *  kind of fact on a profile, and a day number invites arithmetic nobody is
+ *  doing. */
+function since(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  return d.toLocaleDateString(undefined, { month: "long", year: "numeric" });
 }
