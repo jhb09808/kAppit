@@ -51,6 +51,58 @@ export default function DetailView({ item, center, onBack, backLabel = "Back" }:
     ? { total: item.data.seats_total, taken: item.data.seats_taken } : null;
   const full = seats ? seats.taken >= seats.total : false;
 
+  /**
+   * The kapit control, or the message button once you are kapits.
+   *
+   * It renders on the card's panel rather than down here, under where the
+   * person is from, because that pair is the decision a stranger is making.
+   * Below the bio it fell off a phone screen whenever the bio ran long, which
+   * is the one place this button must never be.
+   */
+  const personAction = () => {
+    if (item.kind !== "person") return null;
+        const p = item.data;
+        const first = p.display_name.split(" ")[0];
+
+        // Without a backend the kapit is still the device-local one: one-sided,
+        // no request to answer. Everything below the fallback is the real thing.
+        if (!kap.live) {
+          const k = social.kapits[p.id];
+          if (k === "mutual") return <button className="btn btn-primary btn-block" onClick={() => gate(() => nav(`/chats/${ensureDm(p.id)}`))}>Message {first}</button>;
+          if (k === "sent") return <button className="btn btn-outline btn-block" disabled>Kapit sent, waiting on {first}</button>;
+          return <button className="btn btn-primary btn-block" onClick={() => gate(() => kapit(p.id))}>Kapit {first}</button>;
+        }
+
+        const tie = kap.ties[p.id];
+
+        return (
+          <>
+            {kapitError && <p className="seaterror">{kapitError}</p>}
+
+            {tie?.status === "accepted" ? (
+              <button
+                className="btn btn-primary btn-block"
+                disabled={kapitBusy}
+                onClick={() => run(async () => nav(`/chats/${await openDm(p.id)}`))}
+              >Message {first}</button>
+            ) : tie?.direction === "in" ? (
+              // They asked first. Answering here is the same call the Chats list makes.
+              <div className="kapitask">
+                <p className="t-caption">{first} wants to kapit you.</p>
+                <div className="kapitrow">
+                  <button className="btn btn-primary" disabled={kapitBusy} onClick={() => run(() => decideKapit(p.id, true))}>Kapit back</button>
+                  <button className="btn btn-ghost" disabled={kapitBusy} onClick={() => run(() => decideKapit(p.id, false))}>Not now</button>
+                </div>
+              </div>
+            ) : tie ? (
+              <button className="btn btn-outline btn-block" disabled>Kapit sent, waiting on {first}</button>
+            ) : (
+              <button className="btn btn-primary btn-block" disabled={kapitBusy} onClick={() => gate(() => run(() => sendKapit(p.id)))}>Kapit {first}</button>
+            )}
+          </>
+        );
+  };
+
   return (
     <div className="detailview">
       <button className="back" onClick={onBack}>← {backLabel}</button>
@@ -66,7 +118,7 @@ export default function DetailView({ item, center, onBack, backLabel = "Back" }:
               label={title(item)}
             />
           </div>
-          <PersonCard person={item.data} miles={milesBetween(item, c)} />
+          <PersonCard person={item.data} miles={milesBetween(item, c)} action={personAction()} />
         </>
       ) : (
         <>
@@ -220,48 +272,6 @@ export default function DetailView({ item, center, onBack, backLabel = "Back" }:
         );
       })()}
 
-      {item.kind === "person" && (() => {
-        const p = item.data;
-        const first = p.display_name.split(" ")[0];
-
-        // Without a backend the kapit is still the device-local one: one-sided,
-        // no request to answer. Everything below the fallback is the real thing.
-        if (!kap.live) {
-          const k = social.kapits[p.id];
-          if (k === "mutual") return <button className="btn btn-primary btn-block" onClick={() => gate(() => nav(`/chats/${ensureDm(p.id)}`))}>Message {first}</button>;
-          if (k === "sent") return <button className="btn btn-outline btn-block" disabled>Kapit sent, waiting on {first}</button>;
-          return <button className="btn btn-primary btn-block" onClick={() => gate(() => kapit(p.id))}>Kapit {first}</button>;
-        }
-
-        const tie = kap.ties[p.id];
-
-        return (
-          <>
-            {kapitError && <p className="seaterror">{kapitError}</p>}
-
-            {tie?.status === "accepted" ? (
-              <button
-                className="btn btn-primary btn-block"
-                disabled={kapitBusy}
-                onClick={() => run(async () => nav(`/chats/${await openDm(p.id)}`))}
-              >Message {first}</button>
-            ) : tie?.direction === "in" ? (
-              // They asked first. Answering here is the same call the Chats list makes.
-              <div className="kapitask">
-                <p className="t-caption">{first} wants to kapit you.</p>
-                <div className="kapitrow">
-                  <button className="btn btn-primary" disabled={kapitBusy} onClick={() => run(() => decideKapit(p.id, true))}>Kapit back</button>
-                  <button className="btn btn-ghost" disabled={kapitBusy} onClick={() => run(() => decideKapit(p.id, false))}>Not now</button>
-                </div>
-              </div>
-            ) : tie ? (
-              <button className="btn btn-outline btn-block" disabled>Kapit sent, waiting on {first}</button>
-            ) : (
-              <button className="btn btn-primary btn-block" disabled={kapitBusy} onClick={() => gate(() => run(() => sendKapit(p.id)))}>Kapit {first}</button>
-            )}
-          </>
-        );
-      })()}
 
       {item.kind === "business" && (
         // a real link, not window.open: it survives an iOS home screen app, and it hands

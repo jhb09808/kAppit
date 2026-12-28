@@ -51,3 +51,10 @@
 
 /* MapLibre never draws your real position. The only pin for you is the public, offset one. */
 .maplibregl-user-location-dot, .maplibregl-user-location-accuracy-circle { display: none !important; }
+
+/* Someone you are already kapits with, told at a glance so the map does not
+   have to be tapped pin by pin to find them. The ring sits outside the pin's
+   own border, so it reads on a photo and on initials alike. */
+.pin.person.kapit {
+  box-shadow: 0 0 0 2px var(--abaca), 0 0 0 5px var(--saffron), var(--shadow-pin, 0 2px 6px rgba(36, 21, 54, .3));
+}
