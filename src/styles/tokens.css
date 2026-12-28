@@ -50,12 +50,16 @@
   /* layout */
   --nav-h: 78px;  /* kept for anything still measuring the old reserved strip */
   --pill-h: 64px; /* the pill itself */
-  /* How far the pill sits off the bottom edge. max(), not a sum: in a browser
-     tab the inset is 0 and 8px is the whole gap, while installed on a home
-     screen the inset is the home indicator and the pill sits exactly on it
-     rather than 14px above it. One value covers both without asking which
-     one we are in. */
-  --nav-gap: max(8px, var(--safe-b));
+  /* How far the pill sits off the bottom edge.
+     The inset is not a wall to stand behind. iOS reports about 34px at the
+     bottom of a home-indicator phone, but the indicator itself is a thin bar
+     near the bottom of that band, so clearing the whole 34 left the pill
+     floating well above it. Take the band and give most of it back: what is
+     left is enough to clear the bar and nothing more.
+     In a browser tab the inset is 0, the subtraction goes negative, and the
+     8px floor is the whole gap. One expression covers both without asking
+     which one we are in. */
+  --nav-gap: max(8px, calc(var(--safe-b) - 18px));
   /* What a screen must leave free at its bottom so its last row can be read.
      The pill floats over the page now, so this is padding inside a scroller,
      not a strip cut out of the layout. */
