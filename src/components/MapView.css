@@ -56,5 +56,12 @@
    have to be tapped pin by pin to find them. The ring sits outside the pin's
    own border, so it reads on a photo and on initials alike. */
 .pin.person.kapit {
-  box-shadow: 0 0 0 2px var(--abaca), 0 0 0 5px var(--saffron), var(--shadow-pin, 0 2px 6px rgba(36, 21, 54, .3));
+  /* --flan is the host gold. An undefined custom property here takes the
+     whole declaration down with it, which is how the first attempt at this
+     ring came out a washed-out pink. */
+  box-shadow: 0 0 0 2px var(--abaca), 0 0 0 5px var(--flan), var(--shadow-pin);
 }
+/* Free now draws its own pulsing ring on ::after at -7px, which would sit
+   right on top of the gold one. Push it out so a kapit who is also free now
+   reads as two rings rather than one muddy one. */
+.pin.person.kapit.live::after { inset: -11px; }
