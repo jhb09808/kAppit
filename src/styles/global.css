@@ -1,7 +1,8 @@
 @import "./tokens.css";
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-html, body, #root { height: 100%; }
+html, body { height: 100%; }
+#root { height: 100dvh; }
 body {
   background: var(--abaca);
   color: var(--ink);

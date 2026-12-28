@@ -56,7 +56,11 @@
   margin: 0 auto;
   text-align: center;
   border-inline: 1px solid var(--border);
-  min-height: 100svh;
+  /* dvh, not svh or a percentage: in a mobile browser the toolbars come and
+     go, and anything pinned to the bottom of a box measured once ends up
+     under them or floating above a gap. dvh follows the viewport as it
+     changes. */
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
   box-sizing: border-box;

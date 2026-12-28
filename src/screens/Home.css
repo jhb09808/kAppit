@@ -3,7 +3,7 @@
 .home {
   height: 100%;
   overflow-y: auto;
-  padding: calc(14px + var(--safe-t)) 0 32px;
+  padding: calc(14px + var(--safe-t)) 0 var(--nav-clear);
 }
 
 .hmhead { display: flex; align-items: flex-start; gap: 12px; padding: 4px 18px 0; }

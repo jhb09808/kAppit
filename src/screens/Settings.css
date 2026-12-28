@@ -7,7 +7,7 @@
 .settings {
   height: 100%;
   overflow-y: auto;
-  padding: calc(16px + var(--safe-t)) max(20px, calc((100% - 620px) / 2)) 40px;
+  padding: calc(16px + var(--safe-t)) max(20px, calc((100% - 620px) / 2)) var(--nav-clear);
 }
 .shead { margin-bottom: 8px; }
 .shead .back { background: none; border: none; font: 600 13px var(--font-sans); color: var(--ink-faint); padding: 8px 0 10px; }
@@ -71,5 +71,5 @@
    cancelling it with a negative margin does not work: a percentage in the
    child's margin resolves against the already-padded content box, not the
    window. */
-.youpage { padding-left: 0; padding-right: 0; padding-top: 0; }
+.youpage { padding-left: 0; padding-right: 0; padding-top: 0; padding-bottom: var(--nav-clear); }
 .youinner { padding: 16px max(20px, calc((100% - 620px) / 2)) 0; }

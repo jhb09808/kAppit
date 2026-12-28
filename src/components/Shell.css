@@ -1,5 +1,10 @@
 .shell { position: absolute; inset: 0; }
-.content { position: absolute; inset: 0; padding-bottom: calc(var(--nav-h) + var(--safe-b)); }
+/* No reserved strip under the nav. The pill floats over the page, so a
+   screen runs the full height and its own scroller leaves room at the
+   bottom with --nav-clear. Cutting the height here instead left a band of
+   bare page below every screen, and the pill looked like it was sitting on
+   a shelf rather than over the content. */
+.content { position: absolute; inset: 0; }
 /* The age gate and the suspension screen have no nav, so they get the whole
    height rather than a strip of reserved air at the bottom. */
 .content.nonav { padding-bottom: 0; }

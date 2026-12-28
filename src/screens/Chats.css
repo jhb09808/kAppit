@@ -5,7 +5,7 @@
 
 /* ---------- the list ---------- */
 
-.chatlist { min-height: 0; overflow-y: auto; background: var(--linen); border-right: 1px solid var(--line); padding-bottom: 28px; }
+.chatlist { min-height: 0; overflow-y: auto; background: var(--linen); border-right: 1px solid var(--line); padding-bottom: var(--nav-clear); }
 .chead { padding: calc(16px + var(--safe-t)) 20px 10px; position: sticky; top: 0; background: var(--linen); z-index: 2; }
 
 .csec {

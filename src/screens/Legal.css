@@ -12,6 +12,7 @@
   overscroll-behavior: contain;
   background: var(--linen);
   color: var(--ink);
+  padding-bottom: var(--nav-clear);
 }
 
 .lghead {
