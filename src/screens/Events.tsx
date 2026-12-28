@@ -15,15 +15,10 @@ import "./Events.css";
 
 const CATS: (EventCategory | "all")[] = ["all", "food_share", "birthday", "karaoke", "sports", "church", "outdoors", "gathering"];
 
-/** What you are looking at: everything near you, the ones you are running, or
- *  the ones you took a seat at. The last two are the only places an event you
- *  care about can be found again once it has started. */
-type Scope = "all" | "hosting" | "going";
-const SCOPES: { id: Scope; label: string }[] = [
-  { id: "all", label: "Near you" },
-  { id: "hosting", label: "You're hosting" },
-  { id: "going", label: "You're going" },
-];
+/** The screen is the events near you. Your own are a drawer off the header,
+ *  because they are a different question asked occasionally rather than a
+ *  filter on the thing you came to browse. */
+type Scope = "all" | "mine";
 const when = (iso: string) => `${new Date(iso).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" })} · ${new Date(iso).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}`;
 
 export default function Events() {
@@ -56,17 +51,9 @@ export default function Events() {
     [feed.items, local],
   );
 
-  const scoped = useMemo(
-    () => all.filter((e) =>
-      scope === "all" ? true
-      : scope === "hosting" ? e.host_id === me
-      : seatHeld(e.id)),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [all, scope, me, mySeats.seats, mySeats.live, social.seats],
-  );
-
+  // Near you: the category filter and the search, as before.
   const list = useMemo(
-    () => scoped
+    () => all
       .filter((e) => cat === "all" || e.category === cat)
       // Title, host, venue and the written description: the four things
       // somebody would actually half-remember about a meal they saw.
@@ -77,15 +64,26 @@ export default function Events() {
           .filter(Boolean).join(" ").toLowerCase().includes(needle);
       })
       .sort((a, b) => a.starts_at.localeCompare(b.starts_at)),
-    [cat, scoped, q],
+    [cat, all, q],
   );
 
-  // Your own scopes split in two. An event you hosted last month is not
-  // clutter, it is the only record you have that it happened, but it must not
-  // sit above the one on Saturday.
+  // Yours: hosted and attended, each with the ones still coming first and the
+  // ones already past after them, dimmed. A past event is not clutter, it is
+  // the only record you have that it happened.
   const now = Date.now();
-  const past = scope === "all" ? [] : list.filter((e) => new Date(e.starts_at).getTime() < now).reverse();
-  const ahead = scope === "all" ? list : list.filter((e) => new Date(e.starts_at).getTime() >= now);
+  const byDate = (xs: Event[]) => {
+    const ahead = xs.filter((e) => new Date(e.starts_at).getTime() >= now)
+      .sort((a, b) => a.starts_at.localeCompare(b.starts_at));
+    const gone = xs.filter((e) => new Date(e.starts_at).getTime() < now)
+      .sort((a, b) => b.starts_at.localeCompare(a.starts_at));
+    return { ahead, gone };
+  };
+  const hosted = useMemo(() => byDate(all.filter((e) => e.host_id === me)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [all, me]);
+  const attended = useMemo(() => byDate(all.filter((e) => e.host_id !== me && seatHeld(e.id))),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [all, me, mySeats.seats, mySeats.live, social.seats]);
 
   const create = async (draft: EventDraft) => {
     if (hasBackend) {
@@ -143,52 +141,72 @@ export default function Events() {
     <div className="events">
       <header className="ehead">
         <h1 className="t-title">Events</h1>
-        <button className="btn btn-host btn-sm" onClick={() => setSheet("pick")}>
-          <Icon name="plus" size={16} stroke={2.4} />Host
-        </button>
+        <div className="eacts">
+          <button className={`btn btn-outline btn-sm${scope === "mine" ? " on" : ""}`}
+                  aria-pressed={scope === "mine"}
+                  onClick={() => setScope(scope === "mine" ? "all" : "mine")}>
+            My events
+          </button>
+          <button className="btn btn-host btn-sm" onClick={() => setSheet("pick")}>
+            <Icon name="plus" size={16} stroke={2.4} />Host
+          </button>
+        </div>
       </header>
 
-      <div className="esearch">
-        <SearchBar value={q} onChange={setQ} placeholder="Search events" />
-      </div>
+      {/* Both belong to the list of events near you. Your own are a short
+          list you read rather than search. */}
+      {scope === "all" && (
+        <>
+          <div className="esearch">
+            <SearchBar value={q} onChange={setQ} placeholder="Search events" />
+          </div>
 
-      <div className="chips scopes">
-        {SCOPES.map((sc) => (
-          <button key={sc.id} className={`chip${scope === sc.id ? " on" : ""}`} onClick={() => setScope(sc.id)}>
-            {sc.label}
-          </button>
-        ))}
-      </div>
+          <div className="chips cats">
+            {CATS.map((c) => (
+              <button key={c} className={`chip${cat === c ? " on" : ""}`} onClick={() => setCat(c)}>
+                {c === "all" ? "All" : EVENT_CATEGORY_LABEL[c]}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
 
-      <div className="chips cats">
-        {CATS.map((c) => (
-          <button key={c} className={`chip${cat === c ? " on" : ""}`} onClick={() => setCat(c)}>
-            {c === "all" ? "All" : EVENT_CATEGORY_LABEL[c]}
-          </button>
-        ))}
-      </div>
+      {scope === "mine" ? (
+        <div className="elist">
+          <div className="epast">Events hosted</div>
+          {hosted.ahead.length + hosted.gone.length === 0 ? (
+            <p className="srchnone">You haven&rsquo;t hosted anything yet.</p>
+          ) : (
+            <>
+              {hosted.ahead.map((e) => card(e))}
+              {hosted.gone.map((e) => card(e, true))}
+            </>
+          )}
 
-      <div className="elist">
-        {q.trim() && list.length === 0 && (
-          <p className="srchnone">No events match &ldquo;{q.trim()}&rdquo;.</p>
-        )}
-        {ahead.map((e) => card(e))}
-
-        {past.length > 0 && (
-          <>
-            <div className="epast">Past</div>
-            {past.map((e) => card(e, true))}
-          </>
-        )}
-
-        {!list.length && (
-          scope === "hosting"
-            ? <div className="empty"><div className="t-card">You haven't hosted anything yet.</div><p className="t-caption">Tap Host and pick what it is.</p></div>
-            : scope === "going"
-              ? <div className="empty"><div className="t-card">No seats yet.</div><p className="t-caption">Take one from any event and it shows up here.</p></div>
-              : <div className="empty"><div className="t-card">Quiet in this category.</div><p className="t-caption">Be the first, host one.</p></div>
-        )}
-      </div>
+          <div className="epast">Events attended</div>
+          {attended.ahead.length + attended.gone.length === 0 ? (
+            <p className="srchnone">No seats yet. Take one and it shows up here.</p>
+          ) : (
+            <>
+              {attended.ahead.map((e) => card(e))}
+              {attended.gone.map((e) => card(e, true))}
+            </>
+          )}
+        </div>
+      ) : (
+        <div className="elist">
+          {q.trim() && list.length === 0 && (
+            <p className="srchnone">No events match &ldquo;{q.trim()}&rdquo;.</p>
+          )}
+          {list.map((e) => card(e))}
+          {!list.length && !q.trim() && (
+            <div className="empty">
+              <div className="t-card">Quiet in this category.</div>
+              <p className="t-caption">Be the first, host one.</p>
+            </div>
+          )}
+        </div>
+      )}
 
       {sheet === "pick" && (
         <div className="sheetwrap" onClick={() => setSheet(null)}>

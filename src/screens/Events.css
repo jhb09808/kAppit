@@ -27,14 +27,14 @@
 
 .esearch { padding: 10px 18px 4px; }
 
-/* Which events, before which category. Two rows of chips in a row would read
-   as one long list, so the scopes sit on their own line and the categories
-   stay subordinate to them. */
-.chips.scopes { padding-bottom: 2px; }
-.chips.scopes .chip { font-weight: 600; }
+/* My events sits left of Host, so the two header buttons stay one group and
+   neither pushes the title. */
+.eacts { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+.eacts .btn-outline.on { background: var(--ube); border-color: var(--ube); color: #fff; }
 
-/* Already happened. Dimmed rather than hidden: an event you hosted last month
-   is the only record you have that it happened. */
+/* Section heading, and the marker for what has already happened. Dimmed
+   rather than hidden: an event you hosted last month is the only record you
+   have that it happened. */
 .epast {
   margin: 22px 0 10px;
   padding: 0 18px;

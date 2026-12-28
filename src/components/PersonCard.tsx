@@ -39,6 +39,15 @@ export default function PersonCard({ person, miles, action }: {
   const [full, setFull] = useState<number | "avatar" | null>(null);
   const [more, setMore] = useState(false);
 
+  // Open on the first photo. A snap container restores whatever scroll
+  // position the browser remembers for it, and when the card is reopened for
+  // a different person that is somebody else's slide number.
+  useEffect(() => {
+    const el = strip.current;
+    if (el) el.scrollTop = 0;
+    setAt(0);
+  }, [person.id]);
+
   const open = photos.filter((p) => p.url);
   const locked = unlocked ? 0 : Math.max(0, photoCount - PUBLIC_PHOTOS);
   const total = open.length + locked;

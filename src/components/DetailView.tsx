@@ -14,6 +14,7 @@ import { openDm, openEventThread } from "../lib/messages";
 import { hasBackend } from "../lib/supabase";
 import { blockTarget } from "../lib/safety";
 import PersonCard from "./PersonCard";
+import "./DetailView.css";
 import SafetyMenu from "./SafetyMenu";
 import { thumb, title, subtitle } from "./boardbits";
 
@@ -104,10 +105,16 @@ export default function DetailView({ item, center, onBack, backLabel = "Back" }:
   };
 
   return (
-    <div className="detailview">
-      <button className="back" onClick={onBack}>← {backLabel}</button>
+    <div className={item.kind === "person" ? "detailview bleed" : "detailview"}>
       {item.kind === "person" ? (
         <>
+          {/* Close, not back: this covers the map rather than replacing it. */}
+          <button className="dclose" aria-label="Close" onClick={onBack}>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </button>
           {/* No header row on a person card, so the safety menu floats over
               the photos instead of sitting in one. */}
           <div className="dfloatmenu">
@@ -122,6 +129,7 @@ export default function DetailView({ item, center, onBack, backLabel = "Back" }:
         </>
       ) : (
         <>
+          <button className="back" onClick={onBack}>← {backLabel}</button>
           <div className="dhead">
             {thumb(item)}
             <div className="dtitles">
