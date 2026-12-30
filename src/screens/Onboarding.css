@@ -57,24 +57,6 @@
 }
 .onbhello.on { opacity: 1; transform: translateY(0) scale(1); }
 
-.onbbeats {
-  position: absolute;
-  top: calc(var(--safe-t, 0px) + 14px);
-  left: 18px;
-  right: 18px;
-  z-index: 6;
-  display: flex;
-  gap: 2px;
-}
-.onbbeats i {
-  height: 3px;
-  flex: 1;
-  border-radius: 2px;
-  background: rgba(42, 31, 61, .17);
-  transition: background .3s ease;
-}
-.onbbeats i.on { background: var(--ube); }
-
 .onbskip {
   position: absolute;
   top: calc(var(--safe-t, 0px) + 28px);

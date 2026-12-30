@@ -8,8 +8,9 @@ const KEY = "kappit.booted.v1";
  * React mounting there is otherwise nothing but an empty page, and on a cheap
  * phone over slow data that gap is long enough to see.
  *
- * On a first run the logo is held a moment longer on purpose: it is the one
- * time it is worth looking at. Every run after that it goes the instant React
+ * On a first run the logo is held for three seconds on purpose: it is the one
+ * time it is worth looking at, and it is the opening of a sequence rather
+ * than a progress indicator. Every run after that it goes the instant React
  * is up, because a brand beat that has already landed is just a toll.
  */
 export function dismissBoot() {
@@ -27,5 +28,5 @@ export function dismissBoot() {
   window.setTimeout(() => {
     el.classList.add("gone");
     window.setTimeout(() => el.remove(), 450);
-  }, first ? 1100 : 0);
+  }, first ? 3000 : 0);
 }

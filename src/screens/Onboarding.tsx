@@ -105,12 +105,6 @@ export default function Onboarding() {
         alt="Maligayang pagdating"
       />
 
-      <div className="onbbeats" aria-hidden="true">
-        {Array.from({ length: BEATS }, (_, i) => (
-          <i key={i} className={i <= beat ? "on" : ""} />
-        ))}
-      </div>
-
       <button className="onbskip" onClick={leave}>
         {done ? "Tara na" : "Skip"}
       </button>
