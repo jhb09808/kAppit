@@ -1,8 +1,10 @@
+import type { ReactNode } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { hasOnboarded } from "./lib/onboarded";
 import Shell from "./components/Shell";
 import MapScreen from "./screens/MapScreen";
 import Home from "./screens/Home";
-import Welcome from "./screens/Welcome";
+import Onboarding from "./screens/Onboarding";
 import Events from "./screens/Events";
 import Chats from "./screens/Chats";
 import You from "./screens/You";
@@ -12,11 +14,20 @@ import Moderation from "./screens/Moderation";
 import SignIn from "./screens/SignIn";
 import Legal from "./screens/Legal";
 
+/**
+ * Home is where everyone lands, so it is where the first run is caught. The
+ * gate is only on this one route: a link straight to an event or a profile
+ * should open that thing, not a film.
+ */
+function FirstRun({ children }: { children: ReactNode }) {
+  return hasOnboarded() ? <>{children}</> : <Navigate to="/welcome" replace />;
+}
+
 export default function App() {
   return (
     <BrowserRouter basename={import.meta.env.BASE_URL}>
       <Routes>
-        <Route path="/welcome" element={<Welcome />} />
+        <Route path="/welcome" element={<Onboarding />} />
         <Route path="/signin" element={<SignIn />} />
         {/* Outside the Shell on purpose: readable signed out, and readable by
             someone who has not passed the age gate. You cannot agree to terms
@@ -26,7 +37,7 @@ export default function App() {
         <Route element={<Shell />}>
           {/* Home is the landing screen; the map is a destination of
               its own rather than the toll gate in front of everything. */}
-          <Route path="/" element={<Home />} />
+          <Route path="/" element={<FirstRun><Home /></FirstRun>} />
           <Route path="/map" element={<MapScreen />} />
           <Route path="/events" element={<Events />} />
             <Route path="/chats" element={<Chats />} />
