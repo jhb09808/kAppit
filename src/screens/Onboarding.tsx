@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { markOnboarded } from "../lib/onboarded";
+import OnboardingTalk from "./OnboardingTalk";
 import "./Onboarding.css";
 
 /**
@@ -67,6 +68,8 @@ export default function Onboarding() {
     return () => window.clearTimeout(timer.current);
   }, [ready, calm]);
 
+  const [talking, setTalking] = useState(false);
+
   const leave = () => {
     markOnboarded();
     nav("/", { replace: true });
@@ -75,7 +78,7 @@ export default function Onboarding() {
   const done = beat >= BEATS - 1;
 
   return (
-    <div className="onb" onClick={done ? leave : undefined}>
+    <div className={`onb${talking ? " talking" : ""}`} onClick={done && !talking ? () => setTalking(true) : undefined}>
       <div className="onbstage">
       <div className="onbscene">
         {LAYERS.map((n, i) => {
@@ -105,9 +108,13 @@ export default function Onboarding() {
         alt="Maligayang pagdating"
       />
 
-      <button className="onbskip" onClick={leave}>
-        {done ? "Tara na" : "Skip"}
-      </button>
+      {!talking && (
+        <button className="onbskip" onClick={done ? () => setTalking(true) : leave}>
+          {done ? "Tara na" : "Skip"}
+        </button>
+      )}
+
+      {talking && <OnboardingTalk onDone={leave} />}
       </div>
     </div>
   );

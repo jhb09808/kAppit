@@ -94,3 +94,103 @@
   }
 }
 .onbstage { position: absolute; inset: 0; }
+
+/* ---- Kap's half -------------------------------------------------------
+   The film ends and the picture stays. The bubble and the foliage drop away,
+   Kap crosses to the left and gets bigger rather than tucking into a corner,
+   and the box takes the bottom and never moves again. */
+
+.onb.talking .onbhello { opacity: 0; transform: translateY(22px) scale(.9); }
+.onb.talking .onbfoliage { opacity: 0; transform: translateY(26px); }
+.onb.talking .onbkap { left: -16px; bottom: 84px; width: 214px; }
+.onbkap { transition: opacity .5s ease, left .85s cubic-bezier(.4,.1,.2,1),
+          bottom .85s cubic-bezier(.4,.1,.2,1), width .85s cubic-bezier(.4,.1,.2,1); }
+
+.onbtalk { position: absolute; inset: 0; z-index: 8; transition: transform .25s ease; }
+
+.onbsay {
+  position: absolute; left: 14px; right: 14px; bottom: calc(var(--safe-b, 0px) + 16px);
+  background: var(--linen); border: 1px solid var(--line); border-radius: 22px;
+  box-shadow: 0 8px 26px rgba(42, 31, 61, .2);
+  padding: 19px 21px; font: 400 17px/1.5 var(--font-sans); color: var(--ink);
+  min-height: 112px;
+}
+.onbsay b { color: var(--ube); font-weight: 700; }
+
+/* On the box, not pinned to the phone: a three line question grows the box
+   upward, and a tag at a fixed offset ends up sitting on top of the words. */
+.onbname {
+  position: absolute; right: 24px; top: -15px;
+  padding: 6px 17px; border-radius: 999px; background: var(--ube); color: #fff;
+  font: 600 13px var(--font-sans); letter-spacing: .04em;
+  box-shadow: 0 4px 12px rgba(42, 31, 61, .24);
+}
+.onbgo {
+  position: absolute; right: 20px; bottom: 14px;
+  width: 0; height: 0; border-left: 7px solid transparent; border-right: 7px solid transparent;
+  border-top: 8px solid var(--ube); opacity: .55; animation: onbnudge 1.3s ease-in-out infinite;
+}
+@keyframes onbnudge {
+  0%, 100% { transform: translateY(0); opacity: .4; }
+  50% { transform: translateY(3px); opacity: .85; }
+}
+
+/* bottom-anchored, so a beat with two fields and a button grows upward into
+   the sky rather than down over Kap's line */
+.onbanswer {
+  position: absolute; left: 22px; right: 22px; bottom: calc(var(--safe-b, 0px) + 158px);
+  display: flex; flex-direction: column; gap: 9px;
+}
+.onbfield {
+  width: 100%; background: #fff; border: 1px solid var(--line); border-radius: 14px;
+  box-shadow: 0 5px 16px rgba(42, 31, 61, .16);
+  padding: 13px 16px; font: 400 16px var(--font-sans); color: var(--ink);
+}
+.onbfield::placeholder { color: var(--ink-faint); }
+.onbfield:focus { outline: 2px solid var(--ube); outline-offset: 1px; }
+.onbtall { min-height: 92px; resize: none; line-height: 1.45; font-family: var(--font-sans); }
+.onbsel { appearance: none; background-image: none; }
+
+.onbopts { display: flex; flex-direction: column; gap: 9px; }
+.onbopt {
+  width: 100%; background: var(--linen); border: 1px solid var(--line); border-radius: 999px;
+  box-shadow: 0 5px 16px rgba(42, 31, 61, .16);
+  padding: 14px 16px; font: 600 15.5px var(--font-sans); color: var(--ink); cursor: pointer;
+}
+.onbopt.lead { background: var(--ube); border-color: var(--ube); color: #fff; font-weight: 700; }
+
+/* A grid of loose tiles over an illustration reads as debris, so one panel
+   holds them and the tiles inside step down a tone to stay separate from it. */
+.onbpanel {
+  background: var(--linen); border: 1px solid var(--line); border-radius: 22px;
+  box-shadow: 0 8px 24px rgba(42, 31, 61, .18); padding: 12px;
+}
+.onbtiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.onbtile {
+  aspect-ratio: 1; background: var(--abaca); border: 1px solid var(--line); border-radius: 14px;
+  padding: 8px; font: 600 12.5px/1.25 var(--font-sans); color: var(--ink); cursor: pointer;
+}
+.onbtile.on { background: var(--ube); border-color: var(--ube); color: #fff; }
+
+.onbrow { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+.onbrow.small { grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 9px; }
+.onbshot {
+  aspect-ratio: 1.22; background: var(--abaca); border: 1px solid var(--line); border-radius: 14px;
+  display: grid; place-items: center; font: 600 22px var(--font-sans); color: var(--ink-faint);
+}
+.onbrow.small .onbshot { border-radius: 13px; font-size: 17px; }
+.onbshot.pub { background: var(--ube-100, #efe7f7); border-color: var(--ube); color: var(--ube-700, #4e2d7a); font-size: 12px; }
+.onbcap {
+  display: flex; justify-content: space-between; gap: 8px; margin-top: 9px; padding: 0 2px;
+  font: 600 10px var(--font-sans); letter-spacing: .07em; text-transform: uppercase; color: var(--ink-faint);
+}
+
+.onbnext {
+  width: 100%; background: var(--ube); border: none; border-radius: 999px; padding: 14px;
+  font: 700 15px var(--font-sans); color: #fff; cursor: pointer; margin-top: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .onbgo { animation: none; }
+  .onbkap, .onbtalk { transition: none; }
+}
