@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { splashGone } from "../lib/boot";
 import { markOnboarded } from "../lib/onboarded";
 import OnboardingTalk from "./OnboardingTalk";
 import "./Onboarding.css";
@@ -41,7 +42,9 @@ export default function Onboarding() {
     let live = true;
     const first = new Image();
     first.src = "/onboarding/01.webp";
-    const start = () => live && setReady(true);
+    /* both: the artwork has to be decoded AND the splash has to be out of the
+       way, or the film plays to nobody behind the logo */
+    const start = () => Promise.all([splashGone]).then(() => live && setReady(true));
     first.decode().then(start, start);
     for (const n of [...LAYERS.slice(1), "kap", "hello"]) {
       new Image().src = `/onboarding/${n}.webp`;

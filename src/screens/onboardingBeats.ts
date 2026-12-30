@@ -14,7 +14,7 @@ export interface Answers {
   from: string;
   badges: string[];
   bio: string;
-  photos: number;
+  photos: File[];
   location: boolean | null;
 }
 
@@ -26,7 +26,7 @@ export const BLANK: Answers = {
   from: "",
   badges: [],
   bio: "",
-  photos: 0,
+  photos: [],
   location: null,
 };
 

@@ -16,6 +16,7 @@ interface Props {
 
 /** **bold** only. The lines are written here, so there is nothing else to parse. */
 function Say({ text }: { text: string }) {
+
   return (
     <>
       {text.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
@@ -27,6 +28,33 @@ function Say({ text }: { text: string }) {
 
 export default function OnboardingTalk({ onDone }: Props) {
   const [answers, setAnswers] = useState<Answers>(BLANK);
+  const [previews, setPreviews] = useState<Record<number, string>>({});
+  const previewsRef = useRef(previews);
+  previewsRef.current = previews;
+
+  /* An object URL is a live handle into the browser's memory. Dropping the
+     reference does not free it, so each one is revoked the moment its slot
+     changes and all of them when the screen goes. */
+  function put(i: number, f: File | null) {
+    setPreviews((p) => {
+      if (p[i]) URL.revokeObjectURL(p[i]);
+      const next = { ...p };
+      if (f) next[i] = URL.createObjectURL(f);
+      else delete next[i];
+      return next;
+    });
+    setAnswers((a) => {
+      const photos = a.photos.slice();
+      if (f) photos[i] = f;
+      else delete photos[i];
+      return { ...a, photos };
+    });
+  }
+
+  useEffect(() => () => {
+    for (const u of Object.values(previewsRef.current)) URL.revokeObjectURL(u);
+  }, []);
+
   const [at, setAt] = useState(0);
   const [lift, setLift] = useState(0);
   const inputRef = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null);
@@ -43,12 +71,46 @@ export default function OnboardingTalk({ onDone }: Props) {
     if (!vv) return;
     const onResize = () => setLift(Math.max(0, window.innerHeight - vv.height));
     vv.addEventListener("resize", onResize);
-    return () => vv.removeEventListener("resize", onResize);
+      return () => vv.removeEventListener("resize", onResize);
   }, []);
 
   useEffect(() => {
     if (beat?.kind === "text" || beat?.kind === "longtext") inputRef.current?.focus();
   }, [at, beat?.kind]);
+
+  /**
+   * One photo slot. A label wrapping a hidden file input is the only way to
+   * get a styleable picker: a bare <input type="file"> cannot be made to look
+   * like anything, and tapping it in script is blocked on iOS unless the tap
+   * lands on the input itself. The label IS the tap target.
+   */
+  function Slot({ i, pub }: { i: number; pub?: boolean }) {
+    const file = answers.photos[i];
+    const url = previews[i];
+    return (
+      <label className={"onbshot" + (pub ? " pub" : "") + (file ? " has" : "")}>
+        <input
+          type="file"
+          accept="image/*"
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            e.target.value = "";          /* so picking the same file twice fires */
+            if (f) put(i, f);
+          }}
+        />
+        {url ? <img src={url} alt="" /> : <span>{pub ? "Public" : "+"}</span>}
+        {file && (
+          <button
+            type="button"
+            className="onbdrop"
+            aria-label="Remove photo"
+            onClick={(e) => { e.preventDefault(); put(i, null); }}
+          >&times;</button>
+        )}
+      </label>
+    );
+  }
+
 
   if (!beat) return null;
 
@@ -149,13 +211,10 @@ export default function OnboardingTalk({ onDone }: Props) {
         {beat.kind === "photos" && (
           <div className="onbpanel onbshots">
             <div className="onbrow">
-              <div className="onbshot pub">Public</div>
-              <div className="onbshot pub">Public</div>
+              {[0, 1].map((i) => <Slot key={i} i={i} pub />)}
             </div>
             <div className="onbrow small">
-              <div className="onbshot">+</div>
-              <div className="onbshot">+</div>
-              <div className="onbshot">+</div>
+              {[2, 3, 4].map((i) => <Slot key={i} i={i} />)}
             </div>
             <div className="onbcap">
               <span>Anyone sees these two</span>

@@ -1,5 +1,18 @@
 const KEY = "kappit.booted.v1";
 
+let release: () => void;
+
+/**
+ * Resolves when the splash has actually gone.
+ *
+ * React mounts underneath the splash, so anything that starts on mount starts
+ * behind it. The opening film did exactly that and was several beats in by
+ * the time anyone could see it. Whatever plays first waits on this.
+ */
+export const splashGone = new Promise<void>((r) => {
+  release = r;
+});
+
 /**
  * Takes down the static splash that index.html paints.
  *
@@ -15,7 +28,7 @@ const KEY = "kappit.booted.v1";
  */
 export function dismissBoot() {
   const el = document.getElementById("boot");
-  if (!el) return;
+  if (!el) return release();
 
   let first = false;
   try {
@@ -27,6 +40,7 @@ export function dismissBoot() {
 
   window.setTimeout(() => {
     el.classList.add("gone");
+    release();                         /* the fade is the handover, not the removal */
     window.setTimeout(() => el.remove(), 450);
   }, first ? 3000 : 0);
 }
