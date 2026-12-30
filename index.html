@@ -7,6 +7,32 @@
     <link rel="icon" type="image/svg+xml" href="/brand/mark.svg" />
     <link rel="apple-touch-icon" sizes="180x180" href="/brand/icon-180.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
+
+    <!-- iOS ignores the manifest's background_color when an installed app
+         launches, so without these it opens on white. One per device: the
+         media query has to match exactly or no image is used at all. -->
+    <link rel="apple-touch-startup-image" href="/brand/launch/launch-1320x2868.png"
+          media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="/brand/launch/launch-1206x2622.png"
+          media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="/brand/launch/launch-1290x2796.png"
+          media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="/brand/launch/launch-1179x2556.png"
+          media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="/brand/launch/launch-1284x2778.png"
+          media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="/brand/launch/launch-1170x2532.png"
+          media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="/brand/launch/launch-1125x2436.png"
+          media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="/brand/launch/launch-1242x2688.png"
+          media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="/brand/launch/launch-828x1792.png"
+          media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="/brand/launch/launch-750x1334.png"
+          media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="/brand/launch/launch-1242x2208.png"
+          media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -15,8 +41,22 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Figtree:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet" />
     <title>kAppit — Sakay na, kapit na</title>
+
+    <!-- Painted before any script parses, which is the point: it covers the
+         gap between the launch screen and React mounting. src/lib/boot.ts
+         takes it down. Inline on purpose, so it needs no stylesheet either. -->
+    <style>
+      #boot {
+        position: fixed; inset: 0; z-index: 9999; background: #f5f0e3;
+        display: grid; place-items: center; transition: opacity .4s ease;
+      }
+      #boot.gone { opacity: 0; pointer-events: none; }
+      #boot img { width: min(42vw, 190px); height: auto; }
+      @media (prefers-reduced-motion: reduce) { #boot { transition: none; } }
+    </style>
   </head>
   <body>
+    <div id="boot" aria-hidden="true"><img src="/brand/lockup-stacked.svg" alt="" /></div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
