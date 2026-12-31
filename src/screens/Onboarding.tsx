@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { splashGone } from "../lib/boot";
-import { markOnboarded } from "../lib/onboarded";
+import { introDone, markOnboarded } from "../lib/onboarded";
+import { BLANK, gateIndex } from "./onboardingBeats";
 import OnboardingTalk from "./OnboardingTalk";
 import "./Onboarding.css";
 
@@ -71,7 +72,12 @@ export default function Onboarding() {
     return () => window.clearTimeout(timer.current);
   }, [ready, calm]);
 
-  const [talking, setTalking] = useState(false);
+  /* Coming back from an OAuth redirect, the film has already been watched and
+     the account already made. Replaying it to someone mid-signup is the one
+     thing this screen must not do, so the intro flag sends them straight to
+     Kap's questions, which is where they were. */
+  const resuming = introDone();
+  const [talking, setTalking] = useState(resuming);
 
   const leave = () => {
     markOnboarded();
@@ -117,7 +123,7 @@ export default function Onboarding() {
         </button>
       )}
 
-      {talking && <OnboardingTalk onDone={leave} />}
+      {talking && <OnboardingTalk onDone={leave} resumeAt={resuming ? gateIndex(BLANK) + 1 : 0} />}
       </div>
     </div>
   );

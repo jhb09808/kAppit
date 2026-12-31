@@ -1,6 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { PROVINCES } from "../lib/ph";
 import { BLANK, pathFor, type Answers, type Beat } from "./onboardingBeats";
+import OnboardingAccount from "./OnboardingAccount";
+import { useUserId } from "../lib/auth";
+import { markIntroDone } from "../lib/onboarded";
 
 /**
  * Kap asking, you answering.
@@ -11,7 +14,9 @@ import { BLANK, pathFor, type Answers, type Beat } from "./onboardingBeats";
  */
 
 interface Props {
-  onDone: (a: Answers, account: boolean) => void;
+  onDone: (a: Answers) => void;
+  /** Where to pick up. Non-zero only when returning from an OAuth redirect. */
+  resumeAt?: number;
 }
 
 /** **bold** only. The lines are written here, so there is nothing else to parse. */
@@ -26,7 +31,8 @@ function Say({ text }: { text: string }) {
   );
 }
 
-export default function OnboardingTalk({ onDone }: Props) {
+export default function OnboardingTalk({ onDone, resumeAt = 0 }: Props) {
+  const signedIn = useUserId() !== null;
   const [answers, setAnswers] = useState<Answers>(BLANK);
   const [previews, setPreviews] = useState<Record<number, string>>({});
   const previewsRef = useRef(previews);
@@ -55,7 +61,8 @@ export default function OnboardingTalk({ onDone }: Props) {
     for (const u of Object.values(previewsRef.current)) URL.revokeObjectURL(u);
   }, []);
 
-  const [at, setAt] = useState(0);
+  const [at, setAt] = useState(resumeAt);
+  const [account, setAccount] = useState(false);
   const [lift, setLift] = useState(0);
   const inputRef = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null);
 
@@ -112,18 +119,50 @@ export default function OnboardingTalk({ onDone }: Props) {
   }
 
 
+  /* The same bound the database applies, so the answer is refused here with a
+     reason rather than accepted into a profile that never appears anywhere. */
+  const eighteenYearsAgo = useMemo(() => {
+    const d = new Date();
+    d.setFullYear(d.getFullYear() - 18);
+    return d.toISOString().slice(0, 10);
+  }, []);
+  const tooYoung = answers.birthday !== "" && answers.birthday > eighteenYearsAgo;
+
   if (!beat) return null;
+
+  if (account) {
+    return (
+      <OnboardingAccount
+        onAuthed={(needsBirthday) => {
+          setAnswers((a) => ({ ...a, needsBirthday }));
+          setAccount(false);
+          setAt(at + 1);
+        }}
+      />
+    );
+  }
+
 
   const set = <K extends keyof Answers>(k: K, v: Answers[K]) =>
     setAnswers((a) => ({ ...a, [k]: v }));
 
+  /* The birthday is the one answer that cannot be left behind: both public
+     views gate on it, so an empty or under-18 date means a profile nobody
+     can ever see. Every other beat may be passed over. */
+  const blocked = beat.kind === "date" && (answers.birthday === "" || tooYoung);
+
   const next = () => {
-    if (at >= path.length - 1) return onDone(answers, false);
+    if (blocked) return;
+    if (at >= path.length - 1) return onDone(answers);
+    if (beat.gate && !signedIn) {
+      markIntroDone();
+      return setAccount(true);
+    }
     setAt(at + 1);
   };
 
   const choose = (i: number) => {
-    if (beat.id === "done") return onDone(answers, i === 0);
+
     if (beat.field === "bornPh") set("bornPh", i === 0);
     else if (beat.field === "location") set("location", i === 0);
     next();
@@ -169,6 +208,19 @@ export default function OnboardingTalk({ onDone }: Props) {
               enterKeyHint="next"
               autoComplete="off"
             />
+          </>
+        )}
+
+        {beat.kind === "date" && (
+          <>
+            <input
+              className="onbfield"
+              type="date"
+              value={answers.birthday}
+              max={eighteenYearsAgo}
+              onChange={(e) => setAnswers((a) => ({ ...a, birthday: e.target.value }))}
+            />
+            {tooYoung && <p className="onbwarn">kAppit is for people 18 and over.</p>}
           </>
         )}
 
@@ -224,7 +276,7 @@ export default function OnboardingTalk({ onDone }: Props) {
         )}
 
         {beat.kind !== "choice" && beat.kind !== "continue" && (
-          <button className="onbnext" onClick={next}>Next</button>
+          <button className="onbnext" onClick={next} disabled={blocked}>Next</button>
         )}
       </div>
 
