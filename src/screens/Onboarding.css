@@ -250,3 +250,30 @@
   background: none; border: none; cursor: pointer;
   font: 600 12.5px var(--font-sans); color: var(--ube-700);
 }
+
+/* ---------- iOS date inputs ----------
+   Safari on iOS gives input[type=date] an intrinsic width from the date text
+   it means to render and treats width:100% as a floor rather than a ceiling,
+   so the field grows past its container no matter what the box model says.
+   It is the only control in the flow that does this. Resetting the appearance
+   drops the native sizing, and min-width:0 lets it actually shrink: a flex or
+   grid child defaults to min-width:auto, which refuses to go below its own
+   content and is the other half of why it would not stay put. */
+.onbacctbox label input[type="date"],
+input.onbfield[type="date"] {
+  -webkit-appearance: none;
+  appearance: none;
+  min-width: 0;
+  max-width: 100%;
+}
+/* The calendar button Safari adds sits outside that reset and keeps its own
+   margin, which pushes the field wider again from the inside. */
+.onbacctbox label input[type="date"]::-webkit-date-and-time-value,
+input.onbfield[type="date"]::-webkit-date-and-time-value {
+  text-align: left;
+  margin: 0;
+}
+.onbacctbox label input[type="date"]::-webkit-calendar-picker-indicator,
+input.onbfield[type="date"]::-webkit-calendar-picker-indicator {
+  margin-inline-start: 0;
+}
