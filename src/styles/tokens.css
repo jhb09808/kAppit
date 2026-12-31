@@ -74,12 +74,15 @@
   --weave: repeating-linear-gradient(90deg, transparent, transparent 5px, rgba(255, 255, 255, 0.12) 5px, rgba(255, 255, 255, 0.12) 6px);
 }
 
-@media (min-width: 1500px) {
-  :root { --panel-w: 460px; }
+/* .appscope, not :root: a container query only styles descendants of the
+   container, and :root is the container's ancestor. The scope element sits
+   just inside the frame and the variables inherit down from there. */
+@container app (min-width: 1500px) {
+  .appscope { --panel-w: 460px; }
 }
 
 /* Past this width the nav is a rail on the left, not a pill at the bottom,
    so screens stop reserving room underneath themselves. */
-@media (min-width: 1100px) {
-  :root { --nav-gap: 0px; --nav-clear: 28px; }
+@container app (min-width: 1100px) {
+  .appscope { --nav-gap: 0px; --nav-clear: 28px; }
 }

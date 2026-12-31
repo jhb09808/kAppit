@@ -99,7 +99,7 @@
   place-items: center;
 }
 
-@media (min-width: 1100px) {
+@container app (min-width: 1100px) {
   .nav {
     position: relative;
     left: auto; right: auto; bottom: auto;

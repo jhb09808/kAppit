@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import DesktopFrame from "./components/DesktopFrame";
 import { hasOnboarded } from "./lib/onboarded";
 import Shell from "./components/Shell";
 import MapScreen from "./screens/MapScreen";
@@ -26,6 +27,10 @@ function FirstRun({ children }: { children: ReactNode }) {
 export default function App() {
   return (
     <BrowserRouter basename={import.meta.env.BASE_URL}>
+      {/* Wraps every route, including /welcome and the legal pages, so the
+          phone shape and the panel beside it are the whole desktop
+          experience rather than something only the signed-in app gets. */}
+      <DesktopFrame>
       <Routes>
         <Route path="/welcome" element={<Onboarding />} />
         <Route path="/signin" element={<SignIn />} />
@@ -58,6 +63,7 @@ export default function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>
+      </DesktopFrame>
     </BrowserRouter>
   );
 }

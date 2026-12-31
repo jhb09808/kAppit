@@ -82,7 +82,7 @@
    rather than stretched across a desktop window. Kap and his bubble are
    placed in absolute pixels against that column, so the column has to exist
    for them to land where the artwork puts them. */
-@media (min-width: 560px) {
+@container app (min-width: 560px) {
   .onb { display: grid; place-items: center; background: var(--abaca); }
   .onbstage {
     position: relative;

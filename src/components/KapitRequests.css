@@ -89,7 +89,7 @@
 
 /* Below roughly a small phone the two buttons stop fitting beside the name, so
    they drop under it rather than squeezing the name to nothing. */
-@media (max-width: 380px) {
+@container app (max-width: 380px) {
   .kqrow { flex-wrap: wrap; }
   .kqact { margin-left: 48px; width: 100%; }
 }

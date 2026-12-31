@@ -36,7 +36,7 @@
   box-shadow: 0 3px 10px -2px rgba(42, 31, 61, .5);
 }
 
-@media (min-width: 700px) {
+@container app (min-width: 700px) {
   .pinpriv { left: auto; right: 76px; width: 340px; bottom: calc(var(--safe-b) + 14px); }
 }
 
