@@ -69,12 +69,12 @@
 .visprompt p { margin: 8px 0 16px; }
 .visprompt .row { display: flex; gap: 8px; align-items: center; }
 
-@media (min-width: 768px) {
+@container app (min-width: 768px) {
   .top { padding-left: 24px; padding-right: 24px; }
 }
 
 /* desktop: rail | sidebar | map */
-@media (min-width: 1100px) {
+@container app (min-width: 1100px) {
   /* Desktop has the width for both, so what you tapped sits beside the map
      rather than over it. */
   .mapdetail { inset: 0 auto 0 0; width: var(--panel-w); border-right: 1px solid var(--line); }
@@ -106,7 +106,7 @@
 
 /* Wide enough for the chips to sit beside the search without scrolling,
    which reclaims the whole second row of map. */
-@media (min-width: 1700px) {
+@container app (min-width: 1700px) {
   .searchrow { flex: 0 0 auto; }
   .search { width: 460px; flex: 0 0 auto; }
   .chips { order: 2; flex: 1 1 auto; margin-top: 0; }
@@ -145,7 +145,7 @@
 .chip:disabled { opacity: .4; cursor: not-allowed; }
 
 /* the handrail is a sidebar up here, so nothing is sitting under the controls */
-@media (min-width: 1100px) {
+@container app (min-width: 1100px) {
   .mapctrls { bottom: calc(var(--safe-b) + 48px); }
   /* the handrail is a sidebar up here and never covers the map */
   /* Wide enough for the sheet to sit beside the map rather than over it, so

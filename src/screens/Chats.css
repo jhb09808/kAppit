@@ -94,7 +94,7 @@
 /* ---------- responsive ---------- */
 
 /* phone and small tablet: one pane at a time */
-@media (max-width: 1099px) {
+@container app (max-width: 1099px) {
   .chatscreen { grid-template-columns: 1fr; }
   .chatscreen .chatthread { display: none; }
   .chatscreen.reading .chatlist { display: none; }
@@ -102,7 +102,7 @@
 }
 
 /* desktop: list beside the thread, and the back arrow is redundant */
-@media (min-width: 1100px) {
+@container app (min-width: 1100px) {
   .chatscreen { grid-template-columns: var(--panel-w) 1fr; }
   .tback { display: none; }
 }

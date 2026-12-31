@@ -42,7 +42,7 @@
    
    The header, the photo note and the footer are not sections and must not be
    drawn into the columns, so they sit outside the multi-column element. */
-@media (min-width: 1100px) {
+@container app (min-width: 1100px) {
   .settings {
     padding-left: max(40px, calc((100% - 1240px) / 2));
     padding-right: max(40px, calc((100% - 1240px) / 2));

@@ -260,7 +260,7 @@
 .pcfdots i { width: 7px; height: 7px; border-radius: 999px; background: rgba(255, 255, 255, .3); }
 .pcfdots i.on { background: #fff; }
 
-@media (min-width: 700px) {
+@container app (min-width: 700px) {
   .pcslide { aspect-ratio: 16 / 9; }
 }
 

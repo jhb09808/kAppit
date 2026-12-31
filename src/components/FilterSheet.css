@@ -93,7 +93,7 @@
   background: var(--ube); color: #fff; font-size: 11px; display: grid; place-items: center;
 }
 
-@media (min-width: 700px) {
+@container app (min-width: 700px) {
   .fsbackdrop { align-items: center; }
   .fsheet { border-radius: var(--radius-lg); max-height: 84vh; }
   .fshead { border-radius: var(--radius-lg) var(--radius-lg) 0 0; }

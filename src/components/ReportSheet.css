@@ -43,7 +43,7 @@
 .reportsheet.thanks img { width: 96px; height: auto; }
 .reportsheet.thanks .t-caption { max-width: 32ch; margin-bottom: 10px; }
 
-@media (min-width: 768px) {
+@container app (min-width: 768px) {
   .reportwrap { place-items: center; }
   .reportsheet { border-radius: var(--radius-xl); padding-bottom: 20px; }
 }

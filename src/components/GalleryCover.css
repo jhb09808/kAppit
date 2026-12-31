@@ -91,7 +91,7 @@
    the whole window would be a banner for something that is not there. It
    takes the same measure as the column and gets corners, which also stops
    it reading as a clipped photo. */
-@media (min-width: 660px) {
+@container app (min-width: 660px) {
   .gcov, .gcovempty {
     height: 240px;
     max-width: 620px;
