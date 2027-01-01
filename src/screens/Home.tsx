@@ -73,7 +73,13 @@ export default function Home() {
 
   // Posts have no write path yet, so the feed is still the seed. The rest of
   // this screen is live wherever the server is.
-  const posts = [...mine, ...seedPosts].filter((p) => match(p.body)).slice(0, 8);
+  /* Seed posts only stand in when there is no database. With one connected
+     they were still being listed, and their author ids belong to the seed
+     people rather than to anyone real, so every one of them rendered as
+     "Someone" above borrowed text. */
+  const posts = [...mine, ...(hasBackend ? [] : seedPosts)]
+    .filter((p) => match(p.body))
+    .slice(0, 8);
 
   const open = (id: string) => nav("/map", { state: { open: id } });
 
