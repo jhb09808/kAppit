@@ -32,7 +32,13 @@
    nothing to layout; custom properties inherit through it regardless. */
 .appscope { display: contents; }
 
-@media (min-width: 1040px) {
+/* Two ways to qualify for the frame, and width alone is not one of them.
+   A phone held sideways is 844 or 932 points wide, comfortably past any
+   sensible width threshold, and the last thing somebody wants there is a
+   picture of a phone inside their phone. So: wide enough to stand the panel
+   beside the device, or tall enough to stack them. A phone in landscape is
+   neither, being about 400 points tall. */
+@media (min-width: 1040px), (min-width: 760px) and (min-height: 900px) {
   /* The app locks the page to one screen height, which is right on a phone
      and wrong here: the panel beside the phone is taller than most laptop
      windows, so its last third was unreachable. Nothing to scroll to, no
@@ -42,8 +48,11 @@
 
   .deskstage {
     display: grid;
-    grid-template-columns: auto minmax(340px, 560px);
-    gap: clamp(28px, 4.5vw, 72px);
+    /* One column by default, which is what a tablet held upright gets: there
+       is height to spare there and not enough width for two. */
+    grid-template-columns: auto;
+    justify-items: center;
+    gap: clamp(20px, 3.2vh, 48px);
     justify-content: center;
     align-items: center;
     min-height: 100dvh;
@@ -138,10 +147,14 @@
   .deskinfo {
     display: block;
     max-width: 560px;
-    transform: scale(var(--panelscale, 1));
-    transform-origin: left center;
+    overflow: hidden;
     color: var(--ink);
     font-family: var(--font-sans);
+  }
+
+  .deskinner {
+    transform: scale(var(--panelscale, 1));
+    transform-origin: center top;
   }
 
   .desklogo { width: clamp(104px, 11vh, 148px); height: auto; margin-bottom: clamp(12px, 2.6vh, 26px); }
@@ -242,6 +255,31 @@
 }
 
 /* A short laptop window: let the panel scroll rather than crushing the phone. */
+/* Side by side once there is width for it. Below this the stage stays one
+   column, phone above panel, which only works because a tablet in portrait
+   has the height to spend. */
+@media (min-width: 1040px) {
+  .deskstage {
+    grid-template-columns: auto minmax(340px, 560px);
+    justify-items: start;
+    gap: clamp(28px, 4.5vw, 72px);
+  }
+  .deskinfo { text-align: left; }
+  .desklogo, .desklede, .deskkap { margin-inline: 0; }
+}
+
+/* Stacked: centre what is now a column. Headings and the logo centre, but
+   anything with steps in it stays left, because a numbered list read down the
+   middle is harder to follow than one with its numbers in a line. */
+@media (min-width: 760px) and (max-width: 1039px) and (min-height: 900px) {
+  .deskinfo { text-align: center; max-width: 560px; }
+  .desklogo, .deskkap { margin-inline: auto; }
+  .desklede { margin-inline: auto; }
+  .deskqr,
+  .deskhow section,
+  .desksub { text-align: left; }
+}
+
 /* Everything has to fit in one window: no scrolling, no zooming out. The
    panel gives up its spare room first, and Kap goes when there is none left,
    since he is the one thing on the panel that carries no information. */
@@ -255,6 +293,6 @@
 .deskinfo[data-fit="2"] .deskkap { display: none; }
 .deskinfo[data-fit="2"] .desklede { display: none; }
 .deskinfo[data-fit="2"] .deskhow { gap: 11px; }
-@media (min-width: 1040px) {
+@media (min-width: 1040px), (min-width: 760px) and (min-height: 900px) {
   html, body { overflow-x: hidden; }
 }

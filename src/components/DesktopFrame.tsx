@@ -45,6 +45,7 @@ export default function DesktopFrame({ children }: { children: React.ReactNode }
    */
   const stageRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLElement>(null);
+  const innerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -61,7 +62,11 @@ export default function DesktopFrame({ children }: { children: React.ReactNode }
         : 96;
       const avail = window.innerHeight - pad;
 
-      root.style.setProperty("--deskscale", String(Math.max(0.52, Math.min(1, avail / DEVICE_H))));
+      /* Stacked, the phone cannot have the whole window: the panel sits under
+         it and needs its share. Side by side they are independent. */
+      const stacked = window.innerWidth < 1040;
+      const forPhone = stacked ? avail * 0.56 : avail;
+      root.style.setProperty("--deskscale", String(Math.max(0.42, Math.min(1, forPhone / DEVICE_H))));
 
       /* The panel is measured rather than guessed at.
          Height breakpoints were the wrong tool: every machine has a different
@@ -71,17 +76,37 @@ export default function DesktopFrame({ children }: { children: React.ReactNode }
          Reading scrollHeight forces layout, so each step sees the result of
          the one before it. */
       const panel = panelRef.current;
-      if (!panel) return;
+      const inner = innerRef.current;
+      if (!panel || !inner) return;
+
+      /* What is left after the phone and the gap have taken theirs. */
+      const used = stacked
+        ? DEVICE_H * parseFloat(root.style.getPropertyValue("--deskscale")) +
+          parseFloat(getComputedStyle(stage!).rowGap || "0")
+        : 0;
+      const room = avail - used;
 
       panel.style.removeProperty("--panelscale");
+      panel.style.removeProperty("height");
       for (const step of ["0", "1", "2"]) {
         panel.dataset.fit = step;
-        if (panel.scrollHeight <= avail) break;
+        if (inner.scrollHeight <= room) break;
       }
       /* Still too tall with Kap and the lede gone: shrink what is left,
          which beats a scrollbar on a page that is meant to be one screen. */
-      if (panel.scrollHeight > avail) {
-        panel.style.setProperty("--panelscale", String(avail / panel.scrollHeight));
+      if (inner.scrollHeight > room) {
+        /* Two elements, not one, and the reason is the order the browser does
+           things in. overflow:hidden clips against the element's own unscaled
+           box and the transform is applied to the result, so a single element
+           carrying both a shorter height and a scale had its content cut off
+           before it ever shrank. The outer box takes the height and the
+           clipping, the inner one takes the scale, and nothing is lost.
+           A transform does not change layout either, which is why the outer
+           box has to be told the new height at all: otherwise the panel still
+           reserves its full size and the page keeps a scrollbar that nothing
+           on screen accounts for. */
+        panel.style.setProperty("--panelscale", String(room / inner.scrollHeight));
+        panel.style.height = room + "px";
       }
     };
     fit();
@@ -100,6 +125,7 @@ export default function DesktopFrame({ children }: { children: React.ReactNode }
       </div>
 
       <aside className="deskinfo" ref={panelRef} data-fit="0">
+        <div className="deskinner" ref={innerRef}>
         <img className="desklogo" src="/brand/lockup-stacked.svg" alt="kAppit" />
 
         <h1 className="deskhead">A map of who&rsquo;s already near you.</h1>
@@ -158,6 +184,7 @@ export default function DesktopFrame({ children }: { children: React.ReactNode }
         <p className="deskfoot">
           <span>Sakay na, kapit na!</span> {SITE.replace("https://", "")}
         </p>
+        </div>
       </aside>
     </div>
   );
