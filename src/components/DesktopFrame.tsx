@@ -1,4 +1,3 @@
-import { useEffect, useState } from "react";
 import "./DesktopFrame.css";
 
 /**
@@ -21,34 +20,13 @@ import "./DesktopFrame.css";
 
 const SITE = "https://kappit-beta.vercel.app";
 
-/** Chrome's install prompt, which is not in TypeScript's DOM types. */
-type InstallPrompt = Event & {
-  prompt: () => Promise<void>;
-  userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
-};
-
 export default function DesktopFrame({ children }: { children: React.ReactNode }) {
-  const [install, setInstall] = useState<InstallPrompt | null>(null);
-
-  /**
-   * Chrome fires this instead of showing its own install bar, and only when
-   * the app actually qualifies: served over https, a manifest, a service
-   * worker. Safari never fires it, which is why the iOS card below is written
-   * out by hand rather than hidden behind a button that would never appear.
-   */
-  useEffect(() => {
-    const onPrompt = (e: Event) => {
-      e.preventDefault();
-      setInstall(e as InstallPrompt);
-    };
-    window.addEventListener("beforeinstallprompt", onPrompt);
-    return () => window.removeEventListener("beforeinstallprompt", onPrompt);
-  }, []);
-
   return (
     <div className="deskstage">
-      <div className="deskphone">
-        <div className="appscope">{children}</div>
+      <div className="deskdevice">
+        <div className="deskphone">
+          <div className="appscope">{children}</div>
+        </div>
       </div>
 
       <aside className="deskinfo">
@@ -103,19 +81,6 @@ export default function DesktopFrame({ children }: { children: React.ReactNode }
                 Choose <b>Install app</b> or <b>Add to Home screen</b>
               </li>
             </ol>
-            {install && (
-              <button
-                className="deskinstall"
-                onClick={async () => {
-                  await install.prompt();
-                  await install.userChoice;
-                  /* The prompt is single use, so the button goes either way. */
-                  setInstall(null);
-                }}
-              >
-                Install on this computer
-              </button>
-            )}
           </section>
         </div>
 
