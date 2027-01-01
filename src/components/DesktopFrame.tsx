@@ -86,6 +86,33 @@ export default function DesktopFrame({ children }: { children: React.ReactNode }
         : 0;
       const room = avail - used;
 
+      /* Put the boot splash over the device rather than over the window.
+         It lives in index.html, outside React, because it has to paint before
+         any script parses. That also means it knows nothing about the frame,
+         so the frame tells it where to be. */
+      const boot = document.getElementById("boot");
+      if (boot) {
+        /* The screen, not the whole device: the bezel should stay a bezel
+           while the app behind it is still loading. */
+        const d = stage?.querySelector(".deskphone")?.getBoundingClientRect();
+        if (d && d.width > 0) {
+          const sc = parseFloat(root.style.getPropertyValue("--deskscale")) || 1;
+          /* inset first. The stylesheet sets inset: 0, and inset is shorthand
+             for all four edges, so written after left and top it resets them
+             both to auto and the splash goes back to the corner. */
+          boot.style.cssText =
+            `inset:auto;left:${d.left}px;top:${d.top}px;` +
+            `width:${d.width}px;height:${d.height}px;border-radius:${40 * sc}px;`;
+          boot.classList.add("placed");
+        } else {
+          /* No frame here, so the splash covers the window as it always has.
+             The device is display: contents on a phone and reports no box at
+             all, which would otherwise size the splash to nothing. */
+          boot.style.cssText = "";
+          boot.classList.remove("placed");
+        }
+      }
+
       panel.style.removeProperty("--panelscale");
       panel.style.removeProperty("height");
       for (const step of ["0", "1", "2"]) {
