@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { splashGone } from "../lib/boot";
+import { useUserId } from "../lib/auth";
 import { introDone, markOnboarded } from "../lib/onboarded";
 import { BLANK, gateIndex } from "./onboardingBeats";
 import OnboardingTalk from "./OnboardingTalk";
@@ -76,11 +77,12 @@ export default function Onboarding() {
      the account already made. Replaying it to someone mid-signup is the one
      thing this screen must not do, so the intro flag sends them straight to
      Kap's questions, which is where they were. */
+  const uid = useUserId();
   const resuming = introDone();
   const [talking, setTalking] = useState(resuming);
 
   const leave = () => {
-    markOnboarded();
+    markOnboarded(uid);
     nav("/", { replace: true });
   };
 

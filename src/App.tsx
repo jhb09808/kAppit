@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import DesktopFrame from "./components/DesktopFrame";
+import { useUserId } from "./lib/auth";
 import { hasOnboarded } from "./lib/onboarded";
 import Shell from "./components/Shell";
 import MapScreen from "./screens/MapScreen";
@@ -21,7 +22,10 @@ import Legal from "./screens/Legal";
  * should open that thing, not a film.
  */
 function FirstRun({ children }: { children: ReactNode }) {
-  return hasOnboarded() ? <>{children}</> : <Navigate to="/welcome" replace />;
+  /* Asked per account rather than per device, so a new sign-in on a browser
+     that has seen the flow before still gets it. */
+  const uid = useUserId();
+  return hasOnboarded(uid) ? <>{children}</> : <Navigate to="/welcome" replace />;
 }
 
 export default function App() {
