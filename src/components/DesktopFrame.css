@@ -138,6 +138,8 @@
   .deskinfo {
     display: block;
     max-width: 560px;
+    transform: scale(var(--panelscale, 1));
+    transform-origin: left center;
     color: var(--ink);
     font-family: var(--font-sans);
   }
@@ -243,15 +245,16 @@
 /* Everything has to fit in one window: no scrolling, no zooming out. The
    panel gives up its spare room first, and Kap goes when there is none left,
    since he is the one thing on the panel that carries no information. */
-/* Kap goes first when room runs out: he is the one thing on the panel that
-   carries no information. Then the lede, which the heading already says. */
-@media (min-width: 1040px) and (max-height: 840px) {
-  .deskkap { display: none; }
-}
-@media (min-width: 1040px) and (max-height: 700px) {
-  .desklede { display: none; }
-  .deskhow { gap: 11px; }
-}
+/* What gets dropped when the window is too short, in order. Which step
+   applies is decided by measuring the panel, not by a height breakpoint:
+   browser chrome differs from machine to machine, so any number written here
+   is wrong on somebody's screen by the height of their toolbar.
+   Kap goes first, being the one thing here that carries no information, then
+   the lede, which the heading already says. */
+.deskinfo[data-fit="1"] .deskkap,
+.deskinfo[data-fit="2"] .deskkap { display: none; }
+.deskinfo[data-fit="2"] .desklede { display: none; }
+.deskinfo[data-fit="2"] .deskhow { gap: 11px; }
 @media (min-width: 1040px) {
   html, body { overflow-x: hidden; }
 }

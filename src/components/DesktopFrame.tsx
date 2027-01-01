@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import "./DesktopFrame.css";
 
 /**
@@ -43,12 +43,46 @@ export default function DesktopFrame({ children }: { children: React.ReactNode }
    * CSS cannot do this alone: a ratio of two lengths is a length, not the
    * unitless number scale() needs.
    */
+  const stageRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLElement>(null);
+
   useEffect(() => {
     const root = document.documentElement;
     const fit = () => {
-      const pad = window.innerWidth >= 1180 ? 88 : 64;
-      const s = Math.min(1, (window.innerHeight - pad) / DEVICE_H);
-      root.style.setProperty("--deskscale", String(Math.max(0.52, s)));
+      /* Read the stage's real padding rather than repeating the number here.
+         The CSS value is a clamp against viewport height, so any constant
+         written in this file is wrong at most window sizes, and when it is
+         too small the page gains a few pixels of scroll that nothing on
+         screen explains. */
+      const stage = stageRef.current;
+      const cs = stage ? getComputedStyle(stage) : null;
+      const pad = cs
+        ? parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom)
+        : 96;
+      const avail = window.innerHeight - pad;
+
+      root.style.setProperty("--deskscale", String(Math.max(0.52, Math.min(1, avail / DEVICE_H))));
+
+      /* The panel is measured rather than guessed at.
+         Height breakpoints were the wrong tool: every machine has a different
+         amount of browser chrome above the page, so a number picked here is
+         wrong on somebody else's screen by however tall their toolbar is.
+         Asking the panel how tall it actually is cannot be wrong.
+         Reading scrollHeight forces layout, so each step sees the result of
+         the one before it. */
+      const panel = panelRef.current;
+      if (!panel) return;
+
+      panel.style.removeProperty("--panelscale");
+      for (const step of ["0", "1", "2"]) {
+        panel.dataset.fit = step;
+        if (panel.scrollHeight <= avail) break;
+      }
+      /* Still too tall with Kap and the lede gone: shrink what is left,
+         which beats a scrollbar on a page that is meant to be one screen. */
+      if (panel.scrollHeight > avail) {
+        panel.style.setProperty("--panelscale", String(avail / panel.scrollHeight));
+      }
     };
     fit();
     window.addEventListener("resize", fit);
@@ -56,7 +90,7 @@ export default function DesktopFrame({ children }: { children: React.ReactNode }
   }, []);
 
   return (
-    <div className="deskstage">
+    <div className="deskstage" ref={stageRef}>
       <div className="deskslot">
         <div className="deskdevice">
           <div className="deskphone">
@@ -65,7 +99,7 @@ export default function DesktopFrame({ children }: { children: React.ReactNode }
         </div>
       </div>
 
-      <aside className="deskinfo">
+      <aside className="deskinfo" ref={panelRef} data-fit="0">
         <img className="desklogo" src="/brand/lockup-stacked.svg" alt="kAppit" />
 
         <h1 className="deskhead">A map of who&rsquo;s already near you.</h1>
