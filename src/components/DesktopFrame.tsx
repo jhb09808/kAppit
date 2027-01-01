@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import "./DesktopFrame.css";
 
 /**
@@ -20,12 +21,47 @@ import "./DesktopFrame.css";
 
 const SITE = "https://kappit-beta.vercel.app";
 
+/* A phone, at the size a phone actually is. The app inside always lays out
+   against 390x844 whatever the window does, which is the whole point: a real
+   screen does not grow when you drag a window. */
+const SCREEN_H = 844;   /* with SCREEN_W 390, kept in the stylesheet */
+const BEZEL = 12;
+const DEVICE_H = SCREEN_H + BEZEL * 2;
+
 export default function DesktopFrame({ children }: { children: React.ReactNode }) {
+  /**
+   * Fit the device to the window by scaling the whole thing, never by
+   * changing the screen.
+   *
+   * 844 plus bezels does not fit in a 768-tall laptop, so something has to
+   * give. Shrinking the screen would mean the app re-laid itself out at a
+   * height no phone has. Scaling the device keeps the layout identical to a
+   * real handset and only changes how big it looks, the way a photograph of
+   * a phone does. Container queries measure layout size rather than painted
+   * size, so the app still sees exactly 390 regardless of the scale.
+   *
+   * CSS cannot do this alone: a ratio of two lengths is a length, not the
+   * unitless number scale() needs.
+   */
+  useEffect(() => {
+    const root = document.documentElement;
+    const fit = () => {
+      const pad = window.innerWidth >= 1180 ? 88 : 64;
+      const s = Math.min(1, (window.innerHeight - pad) / DEVICE_H);
+      root.style.setProperty("--deskscale", String(Math.max(0.52, s)));
+    };
+    fit();
+    window.addEventListener("resize", fit);
+    return () => window.removeEventListener("resize", fit);
+  }, []);
+
   return (
     <div className="deskstage">
-      <div className="deskdevice">
-        <div className="deskphone">
-          <div className="appscope">{children}</div>
+      <div className="deskslot">
+        <div className="deskdevice">
+          <div className="deskphone">
+            <div className="appscope">{children}</div>
+          </div>
         </div>
       </div>
 
