@@ -174,7 +174,7 @@ export default function Home() {
         {!q.trim() && (
         <button type="button" className="hmcompose" onClick={() => setWriting(true)}>
           <Avatar name={map.name} photoUrl={map.photoUrl} size={34} />
-          <span>Share something with kababayan near you</span>
+          <span className="hmctext">Share something with kababayan near you</span>
           <span className="hmcbtn" aria-hidden="true"><Icon name="plus" size={18} /></span>
         </button>
         )}
