@@ -3,6 +3,7 @@ import { PROVINCES } from "../lib/ph";
 import { BLANK, pathFor, type Answers, type Beat } from "./onboardingBeats";
 import OnboardingAccount from "./OnboardingAccount";
 import { useUserId } from "../lib/auth";
+import { saveBeat, savePhotos } from "../lib/onboardingSave";
 import { markIntroDone } from "../lib/onboarded";
 
 /**
@@ -32,7 +33,8 @@ function Say({ text }: { text: string }) {
 }
 
 export default function OnboardingTalk({ onDone, resumeAt = 0 }: Props) {
-  const signedIn = useUserId() !== null;
+  const uid = useUserId();
+  const signedIn = uid !== null;
   const [answers, setAnswers] = useState<Answers>(BLANK);
   const [previews, setPreviews] = useState<Record<number, string>>({});
   const previewsRef = useRef(previews);
@@ -153,13 +155,43 @@ export default function OnboardingTalk({ onDone, resumeAt = 0 }: Props) {
 
   const next = () => {
     if (blocked) return;
-    if (at >= path.length - 1) return onDone(answers);
+
+    /* Written as it is given, not collected and posted at the end. The
+       account exists from the gate onward, so there is a row to write into,
+       and leaving halfway then costs only the unanswered half.
+       Not awaited: a profile write must never be the reason Kap pauses
+       between two sentences. A failure is logged and the answer is still in
+       hand for the final pass to retry. */
+    if (uid) {
+      saveBeat(uid, beat.id, answers).catch((e) =>
+        console.warn("kAppit: could not save", beat.id, e),
+      );
+    }
+
+    if (at >= path.length - 1) return finish();
     if (beat.gate && !signedIn) {
       markIntroDone();
       return setAccount(true);
     }
     setAt(at + 1);
   };
+
+  /**
+   * The last beat. Photos go here rather than at their own beat because they
+   * are the slow part and nobody should watch an upload bar mid-conversation.
+   * Everything else is already saved by now, so a failure here costs the
+   * photos and not the profile.
+   */
+  async function finish() {
+    if (uid && answers.photos.length) {
+      try {
+        await savePhotos(uid, answers.photos);
+      } catch (e) {
+        console.warn("kAppit: photos did not upload", e);
+      }
+    }
+    onDone(answers);
+  }
 
   const choose = (i: number) => {
 
