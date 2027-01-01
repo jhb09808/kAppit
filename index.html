@@ -53,6 +53,19 @@
       #boot.gone { opacity: 0; pointer-events: none; }
       #boot img { width: min(42vw, 190px); height: auto; }
       @media (prefers-reduced-motion: reduce) { #boot { transition: none; } }
+
+      /* Beside a phone frame the splash belongs inside the phone, not over
+         the whole window: the panel next to it is static and has nothing to
+         wait for. Where the frame applies the splash starts invisible and
+         DesktopFrame places it over the device, which is the first thing it
+         can do that needs React to have measured anything. Hidden rather than
+         transparent so there is no full-window flash first. The conditions
+         here match the frame's own, and on a phone none of it applies. */
+      @media (min-width: 1040px), (min-width: 760px) and (min-height: 900px) {
+        #boot { visibility: hidden; }
+        #boot.placed { visibility: visible; }
+        #boot.placed img { width: 46%; }
+      }
     </style>
   </head>
   <body>

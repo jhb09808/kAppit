@@ -157,7 +157,11 @@
   border-radius: var(--radius-pill);
   text-decoration: none;
 }
-.hmcompose > span:first-of-type {
+/* Not > span:first-of-type. Avatar renders a span, so that selector hit the
+   avatar instead of the label and handed it flex:1 with min-width:0, which
+   is how a 34px avatar ended up 1px wide on a phone and 379px on a tablet.
+   The label gets its own class and the avatar keeps its size. */
+.hmctext {
   flex: 1; min-width: 0;
   font: 400 14px var(--font-sans);
   color: var(--ink-faint);

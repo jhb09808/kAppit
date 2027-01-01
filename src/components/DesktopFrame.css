@@ -9,7 +9,9 @@
    sheet in the app.
    --------------------------------------------------------------------------- */
 
-.deskstage { display: contents; }
+.deskstage,
+.deskslot,
+.deskdevice { display: contents; }
 .deskinfo { display: none; }
 
 /* The container, on every screen size.
@@ -30,52 +32,114 @@
    nothing to layout; custom properties inherit through it regardless. */
 .appscope { display: contents; }
 
-@media (min-width: 1040px) {
+/* Two ways to qualify for the frame, and width alone is not one of them.
+   A phone held sideways is 844 or 932 points wide, comfortably past any
+   sensible width threshold, and the last thing somebody wants there is a
+   picture of a phone inside their phone. So: wide enough to stand the panel
+   beside the device, or tall enough to stack them. A phone in landscape is
+   neither, being about 400 points tall. */
+@media (min-width: 1040px), (min-width: 760px) and (min-height: 900px) {
+  /* The app locks the page to one screen height, which is right on a phone
+     and wrong here: the panel beside the phone is taller than most laptop
+     windows, so its last third was unreachable. Nothing to scroll to, no
+     scrollbar, just gone. */
+  html, body { height: auto; min-height: 100%; }
+  #root { height: auto; min-height: 100dvh; }
+
   .deskstage {
     display: grid;
-    grid-template-columns: 420px minmax(360px, 560px);
-    gap: clamp(32px, 5vw, 76px);
+    /* One column by default, which is what a tablet held upright gets: there
+       is height to spare there and not enough width for two. */
+    grid-template-columns: auto;
+    justify-items: center;
+    gap: clamp(20px, 3.2vh, 48px);
     justify-content: center;
     align-items: center;
     min-height: 100dvh;
-    padding: 40px clamp(24px, 4vw, 64px);
+    padding: clamp(28px, 4vh, 56px) clamp(20px, 4vw, 64px);
     box-sizing: border-box;
 
-    /* The weave, at low contrast, so the panel and the phone both sit on
-       something that belongs to the brand rather than on flat grey. */
     background:
       radial-gradient(1200px 700px at 12% 0%, rgba(106, 63, 160, .13), transparent 62%),
       radial-gradient(900px 600px at 92% 100%, rgba(242, 169, 59, .15), transparent 58%),
       var(--abaca);
   }
 
-  .deskphone {
+  /* ---- the device ----
+     A plain phone, not a copy of any particular one: a dark bezel, rounded
+     corners and two side buttons. No notch, which would date it and would be
+     drawing somebody else's hardware. */
+  .deskdevice {
     display: block;
     position: relative;
-    width: 420px;
-    height: min(880px, calc(100dvh - 80px));
-    overflow: hidden;
-    border-radius: 34px;
-    background: var(--linen);
-    border: 1px solid var(--line);
-    box-shadow: 0 30px 80px rgba(42, 31, 61, .22), 0 2px 8px rgba(42, 31, 61, .1);
+    padding: 12px;
+    border-radius: 52px;
+    background: linear-gradient(160deg, #3a3147, #221b2e 38%, #2c2439);
+    box-shadow:
+      0 0 0 1.5px rgba(255, 255, 255, .07) inset,
+      0 36px 90px rgba(42, 31, 61, .32),
+      0 4px 14px rgba(42, 31, 61, .18);
+  }
+  /* Volume pair on the left, power on the right. */
+  .deskdevice::before,
+  .deskdevice::after {
+    content: "";
+    position: absolute;
+    width: 3px;
+    background: #322a40;
+    border-radius: 3px;
+  }
+  .deskdevice::before { left: -3px; top: 124px; height: 96px; }
+  .deskdevice::after  { right: -3px; top: 150px; height: 62px; }
 
-    /* This is the load-bearing line.
-       A transform makes the element a containing block for descendants with
+  /* A scaled element still occupies its full layout box, so the slot reserves
+     the painted size and the device scales down inside it from the top left.
+     Without this the grid would hold a gap the size of an unscaled phone. */
+  .deskslot {
+    display: block;
+    position: relative;
+    width: calc(414px * var(--deskscale, 1));
+    height: calc(868px * var(--deskscale, 1));
+  }
+  .deskdevice {
+    /* Taken out of flow and given its true size. Left in flow it would have
+       taken its width from the slot, which is already the scaled size, and
+       then been scaled again: a 254px bezel around a 306px screen, with the
+       app spilling out the right-hand side. */
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 414px;
+    height: 868px;
+    box-sizing: border-box;
+    transform: scale(var(--deskscale, 1));
+    transform-origin: top left;
+  }
+
+  .deskphone {
+    /* Fixed. A phone screen is 390 by 844 and stays 390 by 844. */
+    width: 390px;
+    height: 844px;
+    overflow: hidden;
+    border-radius: 40px;
+    background: var(--linen);
+
+    /* Load-bearing.
+       A transform makes this a containing block for descendants with
        position:fixed, so the nav bar, the sheets and the photo viewer pin to
        the phone instead of escaping to the corners of the browser window.
-       Nine stylesheets in this app use position:fixed and none of them need
-       to know this frame exists. */
+       Nine stylesheets here use position:fixed and none of them need to know
+       this frame exists. */
     transform: translateZ(0);
   }
 
-  /* #root is 100dvh and the app's own screens measure against it, but inside
-     the frame the honest height is the frame's. */
   .deskphone > * { height: 100%; max-height: 100%; }
 
-  /* The onboarding film already builds its own 420px column at 560px up,
-     with a height of min(920px, 100dvh). Inside the frame that dvh is the
-     browser's, not the frame's, so the stage would run out the bottom. */
+
+
+  /* The onboarding film builds its own column at 560px up, at a height of
+     min(920px, 100dvh). Inside the frame that dvh is the browser's, not the
+     frame's, so the stage would run out the bottom. */
   .deskphone .onbstage { height: 100%; border-radius: 0; box-shadow: none; }
 
   /* ---- the panel ---- */
@@ -83,23 +147,29 @@
   .deskinfo {
     display: block;
     max-width: 560px;
+    overflow: hidden;
     color: var(--ink);
     font-family: var(--font-sans);
   }
 
-  .desklogo { width: 148px; height: auto; margin-bottom: 26px; }
+  .deskinner {
+    transform: scale(var(--panelscale, 1));
+    transform-origin: center top;
+  }
+
+  .desklogo { width: clamp(104px, 11vh, 148px); height: auto; margin-bottom: clamp(12px, 2.6vh, 26px); }
 
   .deskhead {
-    margin: 0 0 12px;
-    font: 400 clamp(32px, 3.2vw, 44px)/1.08 var(--font-serif);
+    margin: 0 0 clamp(7px, 1.3vh, 12px);
+    font: 400 clamp(27px, min(3.2vw, 4.6vh), 44px)/1.08 var(--font-serif);
     text-wrap: balance;
   }
 
   .desklede {
-    margin: 0 0 26px;
+    margin: 0 0 clamp(14px, 2.7vh, 26px);
     max-width: 48ch;
-    font-size: 15.5px;
-    line-height: 1.55;
+    font-size: clamp(13.5px, 1.75vh, 15.5px);
+    line-height: 1.5;
     color: var(--ink-dim);
   }
 
@@ -107,19 +177,19 @@
     display: flex;
     gap: 18px;
     align-items: center;
-    padding: 16px;
-    margin-bottom: 30px;
+    padding: clamp(11px, 1.7vh, 16px);
+    margin-bottom: clamp(15px, 3vh, 30px);
     background: var(--linen);
     border: 1px solid var(--line);
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-card);
   }
-  .deskqr img { width: 104px; height: 104px; flex: none; }
+  .deskqr img { width: clamp(74px, 11vh, 104px); height: clamp(74px, 11vh, 104px); flex: none; }
   .deskqr h2 { margin: 0 0 4px; font: 600 15px var(--font-sans); }
   .deskqr p { margin: 0; font-size: 13.5px; line-height: 1.45; color: var(--ink-dim); }
 
   .desksub {
-    margin: 0 0 14px;
+    margin: 0 0 clamp(8px, 1.5vh, 14px);
     font: 600 11px var(--font-sans);
     letter-spacing: .1em;
     text-transform: uppercase;
@@ -132,14 +202,14 @@
     gap: 16px;
   }
   .deskhow section {
-    padding: 15px 16px 16px;
+    padding: clamp(10px, 1.6vh, 15px) 14px clamp(11px, 1.7vh, 16px);
     background: rgba(255, 255, 255, .62);
     border: 1px solid var(--line-soft);
     border-radius: var(--radius-md);
   }
   .deskhow h3 { margin: 0 0 9px; font: 600 13.5px var(--font-sans); }
   .deskhow ol { margin: 0; padding-left: 17px; }
-  .deskhow li { font-size: 13.5px; line-height: 1.5; color: var(--ink-dim); }
+  .deskhow li { font-size: clamp(12.2px, 1.55vh, 13.5px); line-height: 1.45; color: var(--ink-dim); }
   .deskhow li + li { margin-top: 3px; }
   .deskhow b { color: var(--ink); font-weight: 600; }
 
@@ -167,9 +237,9 @@
      this one appearance and stays small enough not to become furniture. */
   .deskkap {
     display: block;
-    width: 92px;
+    width: clamp(58px, 9vh, 92px);
     height: auto;
-    margin: 28px 0 -8px;
+    margin: clamp(12px, 2.6vh, 26px) 0 clamp(5px, 1vh, 10px);
   }
 
   .deskfoot {
@@ -185,7 +255,44 @@
 }
 
 /* A short laptop window: let the panel scroll rather than crushing the phone. */
-@media (min-width: 1040px) and (max-height: 820px) {
-  .deskstage { align-items: start; }
-  .deskinfo { padding-bottom: 24px; }
+/* Side by side once there is width for it. Below this the stage stays one
+   column, phone above panel, which only works because a tablet in portrait
+   has the height to spend. */
+@media (min-width: 1040px) {
+  .deskstage {
+    grid-template-columns: auto minmax(340px, 560px);
+    justify-items: start;
+    gap: clamp(28px, 4.5vw, 72px);
+  }
+  .deskinfo { text-align: left; }
+  .desklogo, .desklede, .deskkap { margin-inline: 0; }
+}
+
+/* Stacked: centre what is now a column. Headings and the logo centre, but
+   anything with steps in it stays left, because a numbered list read down the
+   middle is harder to follow than one with its numbers in a line. */
+@media (min-width: 760px) and (max-width: 1039px) and (min-height: 900px) {
+  .deskinfo { text-align: center; max-width: 560px; }
+  .desklogo, .deskkap { margin-inline: auto; }
+  .desklede { margin-inline: auto; }
+  .deskqr,
+  .deskhow section,
+  .desksub { text-align: left; }
+}
+
+/* Everything has to fit in one window: no scrolling, no zooming out. The
+   panel gives up its spare room first, and Kap goes when there is none left,
+   since he is the one thing on the panel that carries no information. */
+/* What gets dropped when the window is too short, in order. Which step
+   applies is decided by measuring the panel, not by a height breakpoint:
+   browser chrome differs from machine to machine, so any number written here
+   is wrong on somebody's screen by the height of their toolbar.
+   Kap goes first, being the one thing here that carries no information, then
+   the lede, which the heading already says. */
+.deskinfo[data-fit="1"] .deskkap,
+.deskinfo[data-fit="2"] .deskkap { display: none; }
+.deskinfo[data-fit="2"] .desklede { display: none; }
+.deskinfo[data-fit="2"] .deskhow { gap: 11px; }
+@media (min-width: 1040px), (min-width: 760px) and (min-height: 900px) {
+  html, body { overflow-x: hidden; }
 }
