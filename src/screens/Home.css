@@ -211,3 +211,12 @@
   .home { padding-left: max(24px, calc((100% - 760px) / 2)); padding-right: max(24px, calc((100% - 760px) / 2)); }
   .hmcard { flex-basis: 46%; }
 }
+
+/* Shown where the feed would be, once the seed posts stopped standing in for
+   a real one. An empty section that still offers the composer beats a
+   section that disappears. */
+.hmempty {
+  margin: 10px 2px 2px;
+  font: 400 14px/1.5 var(--font-sans);
+  color: var(--ink-faint);
+}

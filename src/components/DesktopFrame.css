@@ -135,6 +135,12 @@
 
   .deskphone > * { height: 100%; max-height: 100%; }
 
+  /* A phone shows no scrollbar until you are scrolling, and a desktop browser
+     shows a permanent one on anything scrollable. Inside the frame that put a
+     grey rail down the side of a picture of a phone, which no phone has. */
+  .deskphone * { scrollbar-width: none; }
+  .deskphone *::-webkit-scrollbar { width: 0; height: 0; display: none; }
+
 
 
   /* The onboarding film builds its own column at 560px up, at a height of

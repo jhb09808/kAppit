@@ -73,7 +73,13 @@ export default function Home() {
 
   // Posts have no write path yet, so the feed is still the seed. The rest of
   // this screen is live wherever the server is.
-  const posts = [...mine, ...seedPosts].filter((p) => match(p.body)).slice(0, 8);
+  /* Seed posts only stand in when there is no database. With one connected
+     they were still being listed, and their author ids belong to the seed
+     people rather than to anyone real, so every one of them rendered as
+     "Someone" above borrowed text. */
+  const posts = [...mine, ...(hasBackend ? [] : seedPosts)]
+    .filter((p) => match(p.body))
+    .slice(0, 8);
 
   const open = (id: string) => nav("/map", { state: { open: id } });
 
@@ -163,7 +169,12 @@ export default function Home() {
         </section>
       )}
 
-      {posts.length > 0 && (
+      {/* Not gated on there being posts. The composer lives in here, so
+          hiding the section when the feed is empty took away the only way to
+          write the first one, which is exactly the moment somebody needs it.
+          A search with no matches still hides it, because then the section
+          is answering a question rather than inviting anything. */}
+      {(!q.trim() || posts.length > 0) && (
       <section className="hmsec">
         <div className="hmsechead"><h2>From kababayan near you</h2></div>
 
@@ -177,6 +188,10 @@ export default function Home() {
           <span className="hmctext">Share something with kababayan near you</span>
           <span className="hmcbtn" aria-hidden="true"><Icon name="plus" size={18} /></span>
         </button>
+        )}
+
+        {posts.length === 0 && !q.trim() && (
+          <p className="hmempty">Nobody has posted near you yet. Be the first.</p>
         )}
 
         {posts.map((p) => {
